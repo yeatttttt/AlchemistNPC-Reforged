@@ -6,22 +6,11 @@
   <Import Project="$(TModLoaderTargetsPath)" />
   <PropertyGroup>
     <AssemblyName>AlchemistNPCRebornAgain</AssemblyName>
+    <CalamityModAssemblyPath Condition="'$(CalamityModAssemblyPath)' == ''">..\libs\CalamityMod.dll</CalamityModAssemblyPath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="CalamityMod">
-      <HintPath>..\libs\CalamityMod.dll</HintPath>
-    </Reference>
-    <Reference Include="FargowiltasSouls">
-      <HintPath>..\libs\FargowiltasSouls.dll</HintPath>
-    </Reference>
-    <Reference Include="ThoriumMod">
-      <HintPath>..\libs\ThoriumMod.dll</HintPath>
-    </Reference>
-    <Reference Include="SpiritMod">
-      <HintPath>..\libs\SpiritMod.dll</HintPath>
-    </Reference>
-    <Reference Include="Redemption">
-      <HintPath>..\libs\Redemption.dll</HintPath>
+      <HintPath>$(CalamityModAssemblyPath)</HintPath>
     </Reference>
   </ItemGroup>
 </Project>
