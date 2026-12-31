@@ -837,20 +837,17 @@ namespace AlchemistNPCRebornAgain.NPCs
 			}
 			if (player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type) && !npc.friendly && npc.type != 14 && npc.type != 135 && !npc.SpawnedFromStatue && npc.type != 1 && npc.type != 535)
 			{
-				if (ModLoader.GetMod("Redemption") != null)
+				// Optional mods and renamed content may not exist. GetMod/Find throw, preventing
+				// the NPC death event from completing; exclude OozeBlob only if actually present.
+				bool excluded = ModLoader.TryGetMod("Redemption", out Mod redemption) &&
+					redemption.TryFind<ModNPC>("OozeBlob", out ModNPC oozeBlob) && npc.type == oozeBlob.Type;
+				if (!excluded)
 				{
-					if (npc.type != ModLoader.GetMod("Redemption").Find<ModNPC>("OozeBlob").Type) 
-					{
-						player.GetModPlayer<AlchemistNPCRebornPlayer>().SnatcherCounter++;
-						if (Main.netMode == 2)
+					AlchemistNPCRebornPlayer counter = player.GetModPlayer<AlchemistNPCRebornPlayer>();
+					if (counter.SnatcherCounter < int.MaxValue)
+						counter.SnatcherCounter++;
+					if (Main.netMode == NetmodeID.Server)
 						SyncPlayerVariables(player);
-					}
-				}
-				if (ModLoader.GetMod("Redemption") == null)
-				{
-					player.GetModPlayer<AlchemistNPCRebornPlayer>().SnatcherCounter++;
-					if (Main.netMode == 2)
-					SyncPlayerVariables(player);
 				}
 			}
 
