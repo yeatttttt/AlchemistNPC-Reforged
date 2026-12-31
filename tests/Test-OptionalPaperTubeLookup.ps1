@@ -44,7 +44,7 @@ $expectedDisabled=@"
 //if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("IlluminantMaster").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
 "@
 $a=$s.IndexOf('RegisterVanillaPaperTubes(npc.type, npcLoot);')
-$b=$s.IndexOf('if (npc.type == NPCID.EyeofCthulhu && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)', $a)
+$b=$s.IndexOf('if (npc.type == NPCID.EyeofCthulhu)', $a)
 if($a -lt 0 -or $b -le $a){throw 'Optional tube table not found'}
 $table=$s.Substring($a,$b-$a)
 $pattern='(?m)^\s*if \(MatchesOptionalLootNpc\((Calamity|Thorium|Spirit), "([^"\r\n]+)", npc\.type\)\) npcLoot\.Add\(ItemDropRule\.Common\(Mod\.FindItem\("(PaperTube[23]?)"\)\.Type(, [0-9]+)?\)\);'

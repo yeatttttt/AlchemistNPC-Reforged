@@ -1115,6 +1115,12 @@ namespace AlchemistNPCRebornAgain.NPCs
             public string GetConditionDescription() => null;
         }
 
+        private static void AddTornNoteDrop(NPCLoot loot, int item)
+        {
+            LeadingConditionRule notesEnabled = new(new TornNotesEnabledCondition());
+            notesEnabled.OnSuccess(ItemDropRule.NotScalingWithLuck(item, 1));
+            loot.Add(notesEnabled);
+        }
         private sealed class TinkererEnabledCondition : IItemDropRuleCondition
         {
             public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TinkererSpawn == true;
@@ -1244,25 +1250,25 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 			}
 			
-			if (npc.type == NPCID.EyeofCthulhu && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.EyeofCthulhu)
 			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote1>(), 1));
+                AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote1>());
 			}
-			if (npc.type == NPCID.Creeper && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.Creeper)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote2Piece>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
 			}
-			if (npc.type == NPCID.EaterofWorldsBody && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.EaterofWorldsBody)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote2Piece>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
 			}
-			if (npc.type == NPCID.SkeletronHead && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.SkeletronHead)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote3>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote3>());
 			}
-			if (npc.type == NPCID.SkeletronPrime && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.SkeletronPrime)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote4>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote4>());
 			}
 
             if (npc.type == NPCID.Spazmatism || npc.type == NPCID.Retinazer)
@@ -1273,17 +1279,17 @@ namespace AlchemistNPCRebornAgain.NPCs
                 notesEnabled.OnSuccess(finalTwin);
                 npcLoot.Add(notesEnabled);
             }
-			if (npc.type == NPCID.TheDestroyer && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.TheDestroyer)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote6>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote6>());
 			}
-			if (npc.type == NPCID.Plantera && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.Plantera)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote7>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote7>());
 			}
-			if (npc.type == NPCID.Golem && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
+			if (npc.type == NPCID.Golem)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote8>(), 1));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote8>());
 			}
 
 
@@ -1350,10 +1356,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
             if (npc.type == NPCID.MoonLordCore)
 			{
-				if (AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-				{
-					npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote9>(), 1));
-				}
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote9>());
 			}
 			
                 
