@@ -42,7 +42,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
             itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BillSoul").Type));
             if (Main.rand.NextBool(5))
                 itemLoot.Add(ItemDropRule.Common(Mod.FindItem("MysticAmulet").Type));
-            itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, 10));
+            itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, chanceDenominator: 1, minimumDropped: 10, maximumDropped: 10));
         }
     }
 }

@@ -36,7 +36,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 			itemLoot.Add(ItemDropRule.Common(ItemType<Weapons.UgandanTotem>()));
 			itemLoot.Add(ItemDropRule.Common(ItemType<Equippable.AutoinjectorMK2>()));
 			
-			itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, 25));
+			itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, chanceDenominator: 1, minimumDropped: 25, maximumDropped: 25));
 		}
 	}
 }
