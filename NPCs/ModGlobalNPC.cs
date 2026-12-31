@@ -1058,6 +1058,70 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        // Register once; Expert mode, configuration and boss completion are evaluated per drop.
+        private sealed class ReversivityCoinCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) =>
+                info.IsExpertMode && AlchemistNPCRebornAgain.modConfiguration?.CoinsDrop == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => new Terraria.GameContent.ItemDropRules.Conditions.IsExpert().GetConditionDescription();
+        }
+
+        private static void AddVanillaCoinDrop(NPCLoot loot, int item, int minimum, int maximum,
+            IItemDropRuleCondition completion = null)
+        {
+            IItemDropRule coins = ItemDropRule.NotScalingWithLuck(item, 1, minimum, maximum);
+            LeadingConditionRule allowed = new(new ReversivityCoinCondition());
+            if (completion == null)
+                allowed.OnSuccess(coins);
+            else
+            {
+                LeadingConditionRule completed = new(completion);
+                completed.OnSuccess(coins);
+                allowed.OnSuccess(completed);
+            }
+            loot.Add(allowed);
+        }
+
+        private static void RegisterVanillaReversivityCoins(int type, NPCLoot loot)
+        {
+            int tier1 = ItemType<Items.Misc.ReversivityCoinTier1>();
+            int tier2 = ItemType<Items.Misc.ReversivityCoinTier2>();
+            int tier3 = ItemType<Items.Misc.ReversivityCoinTier3>();
+            int tier4 = ItemType<Items.Misc.ReversivityCoinTier4>();
+            switch (type)
+            {
+                case NPCID.KingSlime: AddVanillaCoinDrop(loot, tier1, 1, 2); break;
+                case NPCID.EyeofCthulhu: AddVanillaCoinDrop(loot, tier1, 3, 5); break;
+                case NPCID.BrainofCthulhu: AddVanillaCoinDrop(loot, tier1, 6, 8); break;
+                case NPCID.EaterofWorldsHead:
+                case NPCID.EaterofWorldsBody:
+                case NPCID.EaterofWorldsTail:
+                    AddVanillaCoinDrop(loot, tier1, 6, 8, new Terraria.GameContent.ItemDropRules.Conditions.LegacyHack_IsABoss()); break;
+                case NPCID.Deerclops: AddVanillaCoinDrop(loot, tier1, 5, 7); break;
+                case NPCID.QueenBee: AddVanillaCoinDrop(loot, tier1, 9, 11); break;
+                case NPCID.SkeletronHead: AddVanillaCoinDrop(loot, tier1, 12, 14); break;
+                case NPCID.DD2DarkMageT1:
+                case NPCID.DD2DarkMageT3: AddVanillaCoinDrop(loot, tier1, 12, 14); break;
+                case NPCID.WallofFlesh: AddVanillaCoinDrop(loot, tier2, 4, 5); break;
+                case NPCID.QueenSlimeBoss: AddVanillaCoinDrop(loot, tier2, 6, 7); break;
+                case NPCID.SkeletronPrime:
+                case NPCID.TheDestroyer: AddVanillaCoinDrop(loot, tier3, 2, 2); break;
+                case NPCID.Spazmatism:
+                case NPCID.Retinazer:
+                    AddVanillaCoinDrop(loot, tier3, 2, 2, new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin()); break;
+                case NPCID.DD2OgreT2:
+                case NPCID.DD2OgreT3: AddVanillaCoinDrop(loot, tier3, 3, 5); break;
+                case NPCID.Plantera: AddVanillaCoinDrop(loot, tier3, 5, 5); break;
+                case NPCID.Golem: AddVanillaCoinDrop(loot, tier4, 2, 2); break;
+                case NPCID.DD2Betsy: AddVanillaCoinDrop(loot, tier4, 3, 5); break;
+                case NPCID.HallowBoss: AddVanillaCoinDrop(loot, tier4, 5, 9); break;
+                case NPCID.DukeFishron:
+                case NPCID.CultistBoss: AddVanillaCoinDrop(loot, tier4, 6, 8); break;
+                case NPCID.MoonLordCore: AddVanillaCoinDrop(loot, tier4, 12, 14); break;
+            }
+        }
+
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             base.ModifyNPCLoot(npc, npcLoot);
@@ -1231,70 +1295,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 			}
 
 
-			if (npc.type == NPCID.KingSlime)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,3)));
-			}
-			if (npc.type == NPCID.EyeofCthulhu)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));
-			}
-			if (npc.type == NPCID.Deerclops)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(5,8)));
-			}
-			if (npc.type == NPCID.QueenBee)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));
-			}
-			if (npc.type == NPCID.SkeletronHead)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(12,15)));
-			}
-			if (npc.type == NPCID.WallofFlesh)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(4,6)));
-			}
-			if (npc.type == NPCID.QueenSlimeBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(6,8)));
-			}
-			if (npc.type == NPCID.SkeletronPrime)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));
-			}
-			if (npc.type == NPCID.TheDestroyer)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));
-			}
-			if (npc.type == NPCID.Spazmatism)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(1,2)));
-			}
-			if (npc.type == NPCID.Retinazer)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(1,2)));
-			}		
-			if (npc.type == NPCID.Plantera)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(5,6)));
-			}
-			if (npc.type == NPCID.Golem)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(2,3)));
-			}
-			if (npc.type == NPCID.HallowBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(5,10)));
-			}
-			if (npc.type == NPCID.DukeFishron)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));
-			}
-			if (npc.type == NPCID.CultistBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));
-			}
+            RegisterVanillaReversivityCoins(npc.type, npcLoot);
 
 			if (Calamity != null)
 			{
