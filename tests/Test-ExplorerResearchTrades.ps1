@@ -16,7 +16,8 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ExplorerFixture {
  public class Item {
-  public int type,stack,identity;
+  public int type,stack,identity,prefix,modMetadata;
+  public bool favorited;
   public bool IsAir=>type<=0||stack<=0;
   public static bool InvalidOutput;
   public Item() {}
@@ -76,7 +77,7 @@ namespace ExplorerFixture {
   static void Click(Actual a,bool first=false){string shop="";a.OnChatButtonClicked(first,ref shop);if(first)Check(shop=="Shop","first button shop unchanged");}
   static int Count(Player p,int type)=>p.inventory.Where(x=>x!=null&&!x.IsAir&&x.type==type).Sum(x=>x.stack);
   static int Rewards(Player p)=>Enumerable.Range(201,8).Sum(t=>Count(p,t));
-  static string Snapshot(Player p)=>string.Join("|",p.inventory.Select(x=>x==null?"null":x.type+":"+x.stack+":"+x.identity));
+  static string Snapshot(Player p)=>string.Join("|",p.inventory.Select(x=>x==null?"null":x.type+":"+x.stack+":"+x.identity+":"+x.prefix+":"+x.favorited+":"+x.modMetadata));
   static void NoChange(Actual a,Player p,string label){string before=Snapshot(p);Click(a);Check(Snapshot(p)==before,label);}
   public static int Run(){
    for(int recipe=0;recipe<8;recipe++){
@@ -149,6 +150,31 @@ namespace ExplorerFixture {
     Check(Show(a)!="","display before inventory replaced");
     ItemLoader.Hook=(i,q)=>{if(i.type==113)q.inventory=(Item[])q.inventory.Clone();return true;};
     Click(a);Check(Rewards(p)==0&&Inputs[2].All(t=>Count(p,t)==1),"inventory reference changed, no own writes");
+   }
+   {
+    var a=new Actual();var p=Setup(Inputs[2],3);
+    Item retained=p.inventory[0];retained.prefix=4;retained.favorited=true;retained.modMetadata=11;
+    Check(Show(a)!="","display before metadata mutation");
+    ItemLoader.Hook=(i,q)=>{if(i.type==113){retained.prefix=7;retained.favorited=false;retained.modMetadata=42;}return true;};
+    Click(a);Check(ReferenceEquals(p.inventory[0],retained)&&retained.stack==2&&retained.prefix==7&&!retained.favorited&&retained.modMetadata==42&&Rewards(p)==1,"partial identity and hook metadata retained");
+    foreach(int t in Inputs[2])Check(Count(p,t)==2,"metadata path consumes exactly one");
+   }
+   {
+    var a=new Actual();var p=Setup(Inputs[2]);
+    Check(Show(a)!="","display before type mutation");
+    ItemLoader.Hook=(i,q)=>{if(i.type==113)q.inventory[0].type=999;return true;};
+    Click(a);Check(Rewards(p)==0&&Count(p,999)==1&&Inputs[2].Skip(1).All(t=>Count(p,t)==1),"external type mutation preserved");
+    p=Setup(Inputs[2]);
+    Check(Show(a)!="","display before input reference mutation");
+    Item replacement=new Item(8){identity=777};
+    ItemLoader.Hook=(i,q)=>{if(i.type==113)q.inventory[0]=replacement;return true;};
+    Click(a);Check(Rewards(p)==0&&ReferenceEquals(p.inventory[0],replacement)&&Inputs[2].All(t=>Count(p,t)==1),"external input reference preserved");
+   }
+   {
+    var a=new Actual();var p=Setup(Inputs[2]);
+    Check(Show(a)!="","display before opening shop");
+    Click(a,true);NoChange(a,p,"shop click invalidates stale research selection");
+    Check(Show(a)!="","fresh redisplay after shop");Click(a);Check(Rewards(p)==1,"fresh research works");
    }
    {
     var p=Setup(Inputs[2]);string before=Snapshot(p);

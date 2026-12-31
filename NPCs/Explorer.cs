@@ -276,10 +276,9 @@ namespace AlchemistNPCRebornAgain.NPCs
             Item output = new Item(trade.Output);
             if (output.IsAir || output.type != trade.Output || output.stack != 1)
                 return false;
-            Item[] replacements = inputs.Select(item => item.stack == 1 ? new Item() : item.Clone()).ToArray();
-            for (int i = 0; i < replacements.Length; i++)
-                if (stacks[i] > 1)
-                    replacements[i].stack = stacks[i] - 1;
+            // Only spent slots need replacement. Retain the identity and arbitrary metadata
+            // of partially consumed items, including modifications made by consume hooks.
+            Item[] emptySlots = inputs.Select(item => item.stack == 1 ? new Item() : null).ToArray();
 
             bool InputsUnchanged()
             {
@@ -307,9 +306,14 @@ namespace AlchemistNPCRebornAgain.NPCs
             if (!InputsUnchanged())
                 return false;
 
-            // Array assignments only: no spawn/drop call or external hook can partially grant a reward.
+            // Scalar/array assignments only: nothing fallible runs after mutation starts.
             for (int i = 0; i < slots.Length; i++)
-                inventory[slots[i]] = replacements[i];
+            {
+                if (stacks[i] == 1)
+                    inventory[slots[i]] = emptySlots[i];
+                else
+                    inputs[i].stack = stacks[i] - 1;
+            }
             inventory[destination] = output;
             return true;
         }
@@ -354,6 +358,8 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             if (firstButton)
             {
+                displayedResearch = 0;
+                displayedResearchPlayer = null;
                 shop = "Shop";
                 return;
             }
