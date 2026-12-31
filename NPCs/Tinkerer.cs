@@ -220,7 +220,11 @@ namespace AlchemistNPCRebornAgain.NPCs
                 .Add(new Item(ItemID.LuckyCoin) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundLuckyCoin))
                 .Add(new Item(ItemID.DiscountCard) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundDiscountCard))
 				.Add(new Item(ItemID.Shackle) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundShackle))
-				.Add(new Item(ItemID.ObsidianRose) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundObsidianRose));
+				.Add(new Item(ItemID.ObsidianRose) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundObsidianRose))
+                .Add(new Item(ItemType<Items.Misc.MenacingToken>()), Condition.Hardmode)
+                .Add(new Item(ItemType<Items.Misc.LuckyToken>()), Condition.Hardmode)
+                .Add(new Item(ItemType<Items.Misc.ViolentToken>()), Condition.Hardmode)
+                .Add(new Item(ItemType<Items.Misc.WardingToken>()), Condition.Hardmode);
             shop.Register();
 
             shop = new NPCShop(Type, Shop2)
