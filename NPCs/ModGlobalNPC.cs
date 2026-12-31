@@ -1130,6 +1130,13 @@ namespace AlchemistNPCRebornAgain.NPCs
             public string GetConditionDescription() => null;
         }
 
+        private sealed class TornNotesEnabledCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TornNotesDrop == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             base.ModifyNPCLoot(npc, npcLoot);
@@ -1280,14 +1287,15 @@ namespace AlchemistNPCRebornAgain.NPCs
 			{
 				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote4>(), 1));
 			}
-			if (npc.type == NPCID.Spazmatism && !NPC.AnyNPCs(NPCID.Retinazer) && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote5>(), 1));
-			}
-			if (npc.type == NPCID.Retinazer && !NPC.AnyNPCs(NPCID.Spazmatism) && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote5>(), 1));
-			}
+
+            if (npc.type == NPCID.Spazmatism || npc.type == NPCID.Retinazer)
+            {
+                LeadingConditionRule notesEnabled = new(new TornNotesEnabledCondition());
+                LeadingConditionRule finalTwin = new(new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin());
+                finalTwin.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<Items.Notes.TornNote5>(), 1));
+                notesEnabled.OnSuccess(finalTwin);
+                npcLoot.Add(notesEnabled);
+            }
 			if (npc.type == NPCID.TheDestroyer && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
 			{
 				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote6>(), 1));
