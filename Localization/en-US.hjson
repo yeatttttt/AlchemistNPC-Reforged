@@ -722,11 +722,14 @@ Mods: {
 		TinkererButton1: Movement/Misc
 		TinkererButton2: Combat
 		TinkererBlueprintRequired: Blueprint discovered
-		TinkererCombatReward: Combat / Reward
+		TinkererCombatTrade: Combat / Exchange
 		TinkererReward: Claim reward
 		TinkererRewardUnavailable: The reward is not available.
 		TinkererRewardClaimed: You have earned your reward for finding all blueprints!
 		TinkererTradeInventoryFull: Make room in your inventory first.
+		TinkererSellTube: "Sell tier {0} tube ({1} gold)"
+		TinkererSaleUnavailable: No eligible spare tube can be sold.
+		TinkererSaleComplete: Thank you for the spare blueprint!
 		EntryT1: Do you need something special? Just say if so...
 		EntryT2: Have you seen my elder sister yet? She is more Steampunker than Tinkerer...
 		EntryT3: If you seen Paper Tube somewhere, bring it to me and I will unlock it for you.

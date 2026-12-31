@@ -25,7 +25,8 @@ namespace AlchemistNPCRebornAgain.NPCs
     {
         public static string Shop1 = "MovementMisc";
         public static string Shop2 = "Combat";
-        private bool showRewardMenu;
+        private bool showTradeMenu;
+        private int selectedTradeTier; // 0 is the one-time reward, 1..3 are tube exchanges.
         public override string Texture
         {
             get
@@ -141,7 +142,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string GetChat()
         {                                           //npc chat
-            showRewardMenu = false;
+            showTradeMenu = false;
             string EntryT1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT1");
             string EntryT2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT2");
             string EntryT3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT3");
@@ -189,36 +190,140 @@ namespace AlchemistNPCRebornAgain.NPCs
             return "RewardClaimed";
         }
 
+        private static bool CanTrade(Player player) =>
+            Main.netMode == NetmodeID.SinglePlayer && player.active && !player.dead;
+
+        private static int TubeType(int tier) => tier switch
+        {
+            1 => ItemType<Items.Misc.PaperTube>(),
+            2 => ItemType<Items.Misc.PaperTube2>(),
+            3 => ItemType<Items.Misc.PaperTube3>(),
+            _ => 0
+        };
+
+        private static int GoldPrice(int tier) => tier switch
+        {
+            1 => 2,
+            2 => 5,
+            3 => 8,
+            _ => 0
+        };
+
+        private static bool TierComplete(int tier) => tier switch
+        {
+            1 => AlchemistNPCRebornWorld.foundT1,
+            2 => AlchemistNPCRebornWorld.foundT2,
+            3 => AlchemistNPCRebornWorld.foundT3,
+            _ => false
+        };
+
+        private static int FindTube(Player player, int tier)
+        {
+            if (!CanTrade(player) || !TierComplete(tier))
+                return -1;
+            int type = TubeType(tier);
+            for (int i = 0; i < Math.Min(50, player.inventory.Length); i++)
+                if (player.inventory[i].type == type && player.inventory[i].stack > 0)
+                    return i;
+            return -1;
+        }
+
+        private static int FindSaleTier(Player player)
+        {
+            for (int tier = 1; tier <= 3; tier++)
+                if (FindTube(player, tier) >= 0)
+                    return tier;
+            return -1;
+        }
+
+        private static int FindGoldSpace(Player player, int tubeSlot, int price)
+        {
+            // Normal inventory and coin slots only. Prefer existing compatible stacks.
+            for (int i = 0; i < Math.Min(54, player.inventory.Length); i++)
+            {
+                Item item = player.inventory[i];
+                if (item.type == ItemID.GoldCoin && item.stack > 0 && item.maxStack - item.stack >= price)
+                    return i;
+            }
+            for (int i = 0; i < Math.Min(54, player.inventory.Length); i++)
+                if (player.inventory[i].IsAir || (i == tubeSlot && player.inventory[i].stack == 1))
+                    return i;
+            return -1;
+        }
+
+        private static string SellTube(Player player, int tier)
+        {
+            int tubeSlot = FindTube(player, tier);
+            if (tubeSlot < 0)
+                return "SaleUnavailable";
+            int price = GoldPrice(tier);
+            int goldSlot = FindGoldSpace(player, tubeSlot, price);
+            if (goldSlot < 0)
+                return "TradeInventoryFull";
+            Item tube = player.inventory[tubeSlot];
+            Item destination = player.inventory[goldSlot];
+            int tubeStack = tube.stack;
+            int goldStack = destination.stack;
+            int goldType = destination.type;
+            // Respect consume vetoes and recheck all reserved slots before writing inventory.
+            if (!ItemLoader.ConsumeItem(tube, player))
+                return "SaleUnavailable";
+            if (!CanTrade(player) || !TierComplete(tier) ||
+                !ReferenceEquals(player.inventory[tubeSlot], tube) || tube.type != TubeType(tier) || tube.stack != tubeStack ||
+                !ReferenceEquals(player.inventory[goldSlot], destination) || destination.type != goldType || destination.stack != goldStack ||
+                FindGoldSpace(player, tubeSlot, price) != goldSlot)
+                return "SaleUnavailable";
+            Item coins = new Item(ItemID.GoldCoin, price);
+            if (--tube.stack == 0)
+                tube.TurnToAir();
+            if (goldType == ItemID.GoldCoin && goldStack > 0)
+                destination.stack += price;
+            else
+                player.inventory[goldSlot] = coins;
+            return "SaleComplete";
+        }
+
         public override void SetChatButtons(ref string button, ref string button2)
         {
-            if (showRewardMenu)
+            if (showTradeMenu)
             {
                 button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("TinkererReward"));
+                button2 = selectedTradeTier == 0
+                    ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererReward"))
+                    : Language.GetTextValue(Mod.GetLocalizationKey("TinkererSellTube"), selectedTradeTier, GoldPrice(selectedTradeTier));
                 return;
             }
             button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton1");
-            button2 = CanClaimReward(Main.LocalPlayer)
-                ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererCombatReward"))
+            button2 = CanClaimReward(Main.LocalPlayer) || FindSaleTier(Main.LocalPlayer) > 0
+                ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererCombatTrade"))
                 : Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
         {
-            if (showRewardMenu)
+            if (showTradeMenu)
             {
-                showRewardMenu = false;
+                showTradeMenu = false;
                 if (firstButton)
                     shopName = Shop2;
                 else
-                    Main.npcChatText = Language.GetTextValue(Mod.GetLocalizationKey("Tinkerer" + ClaimReward(Main.LocalPlayer)));
+                {
+                    string result = selectedTradeTier == 0
+                        ? ClaimReward(Main.LocalPlayer)
+                        : SellTube(Main.LocalPlayer, selectedTradeTier);
+                    Main.npcChatText = Language.GetTextValue(Mod.GetLocalizationKey("Tinkerer" + result));
+                }
             }
             else if (firstButton)
                 shopName = Shop1;
-            else if (CanClaimReward(Main.LocalPlayer))
-                showRewardMenu = true;
             else
-                shopName = Shop2;
+            {
+                selectedTradeTier = CanClaimReward(Main.LocalPlayer) ? 0 : FindSaleTier(Main.LocalPlayer);
+                if (selectedTradeTier >= 0)
+                    showTradeMenu = true;
+                else
+                    shopName = Shop2;
+            }
         }
 
         // Blueprint discovery is evaluated when the shop is opened, not at registration.
