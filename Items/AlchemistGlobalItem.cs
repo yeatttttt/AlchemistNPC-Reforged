@@ -1825,8 +1825,18 @@ namespace AlchemistNPCRebornAgain.Items
                 itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BloodMoonStockings").Type));
             }
 
-            if (NPC.downedMoonlord && Main.rand.NextBool(300))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("StrangeTopHat").Type));
+            // Register once for every boss bag; gate and roll when that bag is opened.
+            // The former Main.rand.NextBool(300) did not scale with player luck.
+            var postMoonLord = new LeadingConditionRule(new MoonLordDefeatedDropCondition());
+            postMoonLord.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<Armor.StrangeTopHat>(), 300));
+            itemLoot.Add(postMoonLord);
+        }
+
+        private sealed class MoonLordDefeatedDropCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => Condition.DownedMoonLord.IsMet();
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => Condition.DownedMoonLord.Description.Value;
         }
 
         public override void VerticalWingSpeeds(Item item, Player player, ref float ascentWhenFalling, ref float ascentWhenRising, ref float maxCanAscendMultiplier, ref float maxAscentMultiplier, ref float constantAscend)
