@@ -628,7 +628,7 @@ namespace AlchemistNPCRebornAgain
 			foundAntiBuffMode = flags10[1];
 			foundFlyingCarpet = flags10[2];
 			foundDivingHelmet = flags10[3];
-			foundDivingHelmet = flags10[4];
+			foundPMirror = flags10[4];
 
             BitsByte flags11 = reader.ReadByte();
             downedDOGPumpking = flags11[0];
