@@ -86,6 +86,12 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 			return true;
 		}
 		
+		public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+		{
+			// tML 1.4 passes Shoot arguments by value; change the projectile before spawning.
+			type = 638;
+		}
+
 		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
 		{
 			player.statLife -= 3;
@@ -96,7 +102,6 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 				if (!player.Male) damageSource = PlayerDeathReason.ByCustomReason(player.name + " drained herself to death.");
 				player.KillMe(damageSource, 1.0, 0, false);
 			}
-			type = 638;
 			return true;
 		}
 
