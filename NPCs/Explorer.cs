@@ -864,73 +864,43 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override void ModifyActiveShop(string shopName, Item[] items)
         {
+            // An empty registered shop supplies null slots, not initialized Items.
+            // Populate fully constructed entries and never repeat ammo for duplicate weapons.
             int nextSlot = 0;
-            items[nextSlot].type = (ModContent.ItemType<Items.ExplorersBrew>());
-            items[nextSlot].shopCustomPrice = 250000;
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.PerfectDiscordPotion>());
-            items[nextSlot].shopCustomPrice = 330000;
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Misc.GlobalTeleporterUp>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Materials.ChromaticCrystal>());
-            items[nextSlot].shopCustomPrice = 500000;
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Materials.NyctosythiaCrystal>());
-            items[nextSlot].shopCustomPrice = 500000;
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Materials.SunkroveraCrystal>());
-            items[nextSlot].shopCustomPrice = 500000;
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote1>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote2>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote3>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote4>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote5>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote6>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote7>());
-            nextSlot++;
-            items[nextSlot].type = (ModContent.ItemType<Items.Notes.ResearchNote8>());
-            nextSlot++;
-            Player player = Main.player[Main.myPlayer];
-            if (player.active)
+            void Add(int type, int? customPrice = null)
             {
-                for (int j = 0; j < player.inventory.Length; j++)
-                {
-                    if (player.inventory[j].type == Mod.FindItem("QuantumDestabilizer").Type)
-                    {
-                        items[nextSlot].type = (ModContent.ItemType<Items.Weapons.EnergyCell>());
-                        nextSlot++;
-                    }
-
-                    if (player.inventory[j].type == Mod.FindItem("Tritantrum").Type)
-                    {
-                        items[nextSlot].type = (ModContent.ItemType<Items.Weapons.PlasmaRound>());
-                        nextSlot++;
-                    }
-
-                    if (player.inventory[j].type == Mod.FindItem("ChaingunMeatGrinder").Type)
-                    {
-                        items[nextSlot].type = (ModContent.ItemType<Items.Weapons.MGB>());
-                        nextSlot++;
-                    }
-
-                    if (player.inventory[j].type == Mod.FindItem("PortalGun").Type || player.inventory[j].type == Mod.FindItem("OverloadedPortalGun").Type)
-                    {
-                        items[nextSlot].type = (ModContent.ItemType<Items.Weapons.EnergyCapsule>());
-                        nextSlot++;
-                    }
-                }
+                if (nextSlot >= items.Length)
+                    return;
+                items[nextSlot++] = new Item(type) { shopCustomPrice = customPrice };
             }
 
-            items[nextSlot].type = (ModContent.ItemType<Items.Summoning.RealityPiercer>());
-            nextSlot++;
+            Add(ModContent.ItemType<Items.ExplorersBrew>(), 250000);
+            Add(ModContent.ItemType<Items.PerfectDiscordPotion>(), 330000);
+            Add(ModContent.ItemType<Items.Misc.GlobalTeleporterUp>());
+            Add(ModContent.ItemType<Items.Materials.ChromaticCrystal>(), 500000);
+            Add(ModContent.ItemType<Items.Materials.NyctosythiaCrystal>(), 500000);
+            Add(ModContent.ItemType<Items.Materials.SunkroveraCrystal>(), 500000);
+            Add(ModContent.ItemType<Items.Notes.ResearchNote1>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote2>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote3>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote4>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote5>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote6>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote7>());
+            Add(ModContent.ItemType<Items.Notes.ResearchNote8>());
+            Player player = Main.LocalPlayer;
+            if (player.active)
+            {
+                if (player.HasItem(ModContent.ItemType<Items.Weapons.QuantumDestabilizer>()))
+                    Add(ModContent.ItemType<Items.Weapons.EnergyCell>());
+                if (player.HasItem(ModContent.ItemType<Items.Weapons.Tritantrum>()))
+                    Add(ModContent.ItemType<Items.Weapons.PlasmaRound>());
+                if (player.HasItem(ModContent.ItemType<Items.Weapons.ChaingunMeatGrinder>()))
+                    Add(ModContent.ItemType<Items.Weapons.MGB>());
+                if (player.HasItem(ModContent.ItemType<Items.Weapons.PortalGun>()) || player.HasItem(ModContent.ItemType<Items.Weapons.OverloadedPortalGun>()))
+                    Add(ModContent.ItemType<Items.Weapons.EnergyCapsule>());
+            }
+            Add(ModContent.ItemType<Items.Summoning.RealityPiercer>());
         }
     }
 }
