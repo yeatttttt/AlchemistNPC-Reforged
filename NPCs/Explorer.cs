@@ -22,96 +22,14 @@ namespace AlchemistNPCRebornAgain.NPCs
     [AutoloadHead]
     public class Explorer : ModNPC
     {
-        public static bool C11 = false;
-        public static bool C12 = false;
-        public static bool C13 = false;
-        public static bool C14 = false;
-        public static bool C15 = false;
-        public static bool C21 = false;
-        public static bool C22 = false;
-        public static bool C23 = false;
-        public static bool C24 = false;
-        public static bool C25 = false;
-        public static bool C26 = false;
-        public static bool C31 = false;
-        public static bool C32 = false;
-        public static bool C33 = false;
-        public static bool C34 = false;
-        public static bool C35 = false;
-        public static bool C41 = false;
-        public static bool C42 = false;
-        public static bool C43 = false;
-        public static bool C44 = false;
-        public static bool C45 = false;
-        public static bool C51 = false;
-        public static bool C52 = false;
-        public static bool C53 = false;
-        public static bool C54 = false;
-        public static bool C55 = false;
-        public static bool C61 = false;
-        public static bool C62 = false;
-        public static bool C63 = false;
-        public static bool C64 = false;
-        public static bool C65 = false;
-        public static bool C71 = false;
-        public static bool C72 = false;
-        public static bool C73 = false;
-        public static bool C74 = false;
-        public static bool C75 = false;
-        public static bool C81 = false;
-        public static bool C82 = false;
-        public static bool C83 = false;
-        public static bool C84 = false;
+        // Only the recipe actually displayed to the current single-player client may be claimed.
+        private int displayedResearch;
+        private Player displayedResearchPlayer;
 
         public override string Texture
         {
             get { return "AlchemistNPCRebornAgain/NPCs/Explorer"; }
         }
-
-        public override void ResetEffects()
-        {
-            C11 = false;
-            C12 = false;
-            C13 = false;
-            C14 = false;
-            C15 = false;
-            C21 = false;
-            C22 = false;
-            C23 = false;
-            C24 = false;
-            C25 = false;
-            C26 = false;
-            C31 = false;
-            C32 = false;
-            C33 = false;
-            C34 = false;
-            C35 = false;
-            C41 = false;
-            C42 = false;
-            C43 = false;
-            C44 = false;
-            C45 = false;
-            C51 = false;
-            C52 = false;
-            C53 = false;
-            C54 = false;
-            C55 = false;
-            C61 = false;
-            C62 = false;
-            C63 = false;
-            C64 = false;
-            C65 = false;
-            C71 = false;
-            C72 = false;
-            C73 = false;
-            C74 = false;
-            C75 = false;
-            C81 = false;
-            C82 = false;
-            C83 = false;
-            C84 = false;
-        }
-
 
         public override void SetStaticDefaults()
         {
@@ -280,215 +198,139 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        private sealed class ResearchTrade
+        {
+            public readonly int Number, Output;
+            public readonly int[] Inputs;
+            public ResearchTrade(int number, int output, params int[] inputs)
+            {
+                Number = number;
+                Output = output;
+                Inputs = inputs;
+            }
+        }
+
+        // Preserve the eight existing exchange recipes: one of each input for one result.
+        private static ResearchTrade[] ResearchTrades() => new[]
+        {
+            new ResearchTrade(1, ModContent.ItemType<Items.Weapons.Sasscade>(), ItemID.Terrarian, ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ItemID.RodofDiscord, ItemID.YoyoBag, ModContent.ItemType<Items.Notes.ResearchNote1>()),
+            new ResearchTrade(2, ModContent.ItemType<Items.Weapons.MagicWand>(), ItemID.RainbowRod, ItemID.LastPrism, ItemID.AngelWings, ItemID.ButterflyDust, ModContent.ItemType<Items.Summoning.CaughtUnicorn>(), ModContent.ItemType<Items.Notes.ResearchNote2>()),
+            new ResearchTrade(3, ModContent.ItemType<Items.Weapons.QuantumDestabilizer>(), ItemID.ChargedBlasterCannon, ItemID.HeatRay, ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ItemID.SniperScope, ModContent.ItemType<Items.Notes.ResearchNote3>()),
+            new ResearchTrade(4, ModContent.ItemType<Items.Weapons.EyeOfJudgement>(), ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ItemID.SkeletronTrophy, ModContent.ItemType<Items.Materials.HateVial>(), ModContent.ItemType<Items.RainbowFlask>(), ModContent.ItemType<Items.Notes.ResearchNote4>()),
+            new ResearchTrade(5, ModContent.ItemType<Items.Weapons.PandoraPF422>(), ItemID.PiranhaGun, ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ModContent.ItemType<Items.RainbowFlask>(), ItemID.MoonStone, ModContent.ItemType<Items.Notes.ResearchNote5>()),
+            new ResearchTrade(6, ModContent.ItemType<Items.Weapons.Akumu>(), ItemID.DeathSickle, ModContent.ItemType<Items.Materials.HateVial>(), ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ItemID.CelestialStone, ModContent.ItemType<Items.Notes.ResearchNote6>()),
+            new ResearchTrade(7, ModContent.ItemType<Items.Weapons.PortalGun>(), ItemID.PortalGun, ModContent.ItemType<Items.Materials.AlchemicalBundle>(), ItemID.MoonlordTurretStaff, ItemID.REK, ModContent.ItemType<Items.Notes.ResearchNote7>()),
+            new ResearchTrade(8, ModContent.ItemType<Items.Weapons.TurretStaff>(), ItemID.PortalGun, ItemID.CompanionCube, ItemID.DD2FlameburstTowerT3Popper, ModContent.ItemType<Items.Notes.ResearchNote8>())
+        };
+
+        private static bool IsResearchPlayer(Player player) =>
+            Main.netMode == NetmodeID.SinglePlayer && player != null &&
+            player == Main.LocalPlayer && player.active && !player.dead;
+
+        private static bool TryPlanResearch(Item[] inventory, ResearchTrade trade, out int[] slots, out int destination)
+        {
+            slots = null;
+            destination = -1;
+            if (inventory == null || trade == null || trade.Number < 1 || trade.Number > 8 ||
+                trade.Output <= 0 || trade.Inputs.Length == 0 || trade.Inputs.Contains(trade.Output) ||
+                trade.Inputs.Any(type => type <= 0) || trade.Inputs.Distinct().Count() != trade.Inputs.Length)
+                return false;
+            int limit = Math.Min(50, inventory.Length);
+            slots = new int[trade.Inputs.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = Array.FindIndex(inventory, 0, limit, item =>
+                    item != null && !item.IsAir && item.type == trade.Inputs[i] && item.stack > 0);
+                if (slots[i] < 0)
+                    return false;
+            }
+
+            // Prefer a free inventory slot, otherwise one deliberately freed by the exchange.
+            destination = Array.FindIndex(inventory, 0, limit, item => item != null && item.IsAir);
+            if (destination < 0)
+                destination = slots.FirstOrDefault(slot => inventory[slot].stack == 1, -1);
+            return destination >= 0;
+        }
+
+        private static ResearchTrade FindResearchTrade(Item[] inventory)
+        {
+            // Legacy SetChatButtons overwrote the label in ascending order, so the highest wins.
+            return ResearchTrades().Reverse().FirstOrDefault(trade =>
+                TryPlanResearch(inventory, trade, out _, out _));
+        }
+
+        private static bool ExchangeResearch(Player player, ResearchTrade trade)
+        {
+            if (!IsResearchPlayer(player))
+                return false;
+            Item[] inventory = player.inventory;
+            if (!TryPlanResearch(inventory, trade, out int[] slots, out int destination))
+                return false;
+
+            Item[] inputs = slots.Select(slot => inventory[slot]).ToArray();
+            int[] stacks = inputs.Select(item => item.stack).ToArray();
+            Item destinationBefore = inventory[destination];
+            int destinationType = destinationBefore.type;
+            int destinationStack = destinationBefore.stack;
+            // Prepare independent item objects and run all consume hooks before our first write.
+            Item output = new Item(trade.Output);
+            if (output.IsAir || output.type != trade.Output || output.stack != 1)
+                return false;
+            Item[] replacements = inputs.Select(item => item.stack == 1 ? new Item() : item.Clone()).ToArray();
+            for (int i = 0; i < replacements.Length; i++)
+                if (stacks[i] > 1)
+                    replacements[i].stack = stacks[i] - 1;
+
+            bool InputsUnchanged()
+            {
+                if (!IsResearchPlayer(player) || !ReferenceEquals(player.inventory, inventory))
+                    return false;
+                for (int i = 0; i < inputs.Length; i++)
+                    if (!ReferenceEquals(inventory[slots[i]], inputs[i]) ||
+                        inputs[i].type != trade.Inputs[i] || inputs[i].stack != stacks[i])
+                        return false;
+                return ReferenceEquals(inventory[destination], destinationBefore) &&
+                    destinationBefore.type == destinationType && destinationBefore.stack == destinationStack;
+            }
+
+            try
+            {
+                for (int i = 0; i < inputs.Length; i++)
+                    if (!InputsUnchanged() || !ItemLoader.ConsumeItem(inputs[i], player))
+                        return false;
+            }
+            catch (Exception)
+            {
+                // A failed external consume hook must not grant a reward or decrement our inputs.
+                return false;
+            }
+            if (!InputsUnchanged())
+                return false;
+
+            // Array assignments only: no spawn/drop call or external hook can partially grant a reward.
+            for (int i = 0; i < slots.Length; i++)
+                inventory[slots[i]] = replacements[i];
+            inventory[destination] = output;
+            return true;
+        }
+
         public override void SetChatButtons(ref string button, ref string button2)
         {
             button = Language.GetTextValue("LegacyInterface.28");
-            Player player = Main.player[Main.myPlayer];
-            if (player.active)
+            button2 = "";
+            displayedResearch = 0;
+            displayedResearchPlayer = null;
+            if (Main.netMode != NetmodeID.SinglePlayer)
+                return;
+            Player player = Main.LocalPlayer;
+            if (!IsResearchPlayer(player))
+                return;
+            ResearchTrade trade = FindResearchTrade(player.inventory);
+            if (trade != null)
             {
-                foreach (var t in player.inventory)
-                {
-                    if (t.type == ItemID.Terrarian)
-                    {
-                        C11 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C12 = true;
-                    }
-                    else if (t.type == ItemID.RodofDiscord)
-                    {
-                        C13 = true;
-                    }
-                    else if (t.type == ItemID.YoyoBag)
-                    {
-                        C14 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote1>())
-                    {
-                        C15 = true;
-                    }
-                    else if (t.type == ItemID.RainbowRod)
-                    {
-                        C21 = true;
-                    }
-                    else if (t.type == ItemID.LastPrism)
-                    {
-                        C22 = true;
-                    }
-                    else if (t.type == ItemID.AngelWings)
-                    {
-                        C23 = true;
-                    }
-                    else if (t.type == ItemID.ButterflyDust)
-                    {
-                        C24 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Summoning.CaughtUnicorn>())
-                    {
-                        C25 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote2>())
-                    {
-                        C26 = true;
-                    }
-                    else if (t.type == ItemID.ChargedBlasterCannon)
-                    {
-                        C31 = true;
-                    }
-                    else if (t.type == ItemID.HeatRay)
-                    {
-                        C32 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C33 = true;
-                    }
-                    else if (t.type == ItemID.SniperScope)
-                    {
-                        C34 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote3>())
-                    {
-                        C35 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C41 = true;
-                    }
-                    else if (t.type == ItemID.SkeletronTrophy)
-                    {
-                        C42 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.HateVial>())
-                    {
-                        C43 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.RainbowFlask>())
-                    {
-                        C44 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote4>())
-                    {
-                        C45 = true;
-                    }
-                    else if (t.type == ItemID.PiranhaGun)
-                    {
-                        C51 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C52 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.RainbowFlask>())
-                    {
-                        C53 = true;
-                    }
-                    else if (t.type == ItemID.MoonStone)
-                    {
-                        C54 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote5>())
-                    {
-                        C55 = true;
-                    }
-                    else if (t.type == ItemID.DeathSickle)
-                    {
-                        C61 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.HateVial>())
-                    {
-                        C62 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C63 = true;
-                    }
-                    else if (t.type == ItemID.CelestialStone)
-                    {
-                        C64 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote6>())
-                    {
-                        C65 = true;
-                    }
-                    else if (t.type == ItemID.PortalGun)
-                    {
-                        C71 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Materials.AlchemicalBundle>())
-                    {
-                        C72 = true;
-                    }
-                    else if (t.type == ItemID.MoonlordTurretStaff)
-                    {
-                        C73 = true;
-                    }
-                    else if (t.type == ItemID.REK)
-                    {
-                        C74 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote7>())
-                    {
-                        C75 = true;
-                    }
-                    else if (t.type == ItemID.PortalGun)
-                    {
-                        C81 = true;
-                    }
-                    else if (t.type == ItemID.CompanionCube)
-                    {
-                        C82 = true;
-                    }
-                    else if (t.type == ItemID.DD2FlameburstTowerT3Popper)
-                    {
-                        C83 = true;
-                    }
-                    else if (t.type == ModContent.ItemType<Items.Notes.ResearchNote8>())
-                    {
-                        C84 = true;
-                    }
-                }
-            }
-
-            if (C11 && C12 && C13 && C14 && C15)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create1"));
-            }
-
-            if (C21 && C22 && C23 && C24 && C25 && C26)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create2"));
-            }
-
-            if (C31 && C32 && C33 && C34 && C35)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create3"));
-            }
-
-            if (C41 && C42 && C43 && C44 && C45)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create4"));
-            }
-
-            if (C51 && C52 && C53 && C54 && C55)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create5"));
-            }
-
-            if (C61 && C62 && C63 && C64 && C65)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create6"));
-            }
-
-            if (C71 && C72 && C73 && C74 && C75)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create7"));
-            }
-
-            if (C81 && C82 && C83 && C84)
-            {
-                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create8"));
+                displayedResearch = trade.Number;
+                displayedResearchPlayer = player;
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Explorer.Create" + trade.Number));
             }
         }
 
@@ -513,353 +355,18 @@ namespace AlchemistNPCRebornAgain.NPCs
             if (firstButton)
             {
                 shop = "Shop";
+                return;
             }
-            else
-            {
-                if (C11 && C12 && C13 && C14 && C15)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.Sasscade>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.Terrarian))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.Terrarian && C11)
-                            {
-                                inventory[k].stack--;
-                                C11 = false;
-                            }
 
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C12)
-                            {
-                                inventory[k].stack--;
-                                C12 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.RodofDiscord && C13)
-                            {
-                                inventory[k].stack--;
-                                C13 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.YoyoBag && C14)
-                            {
-                                inventory[k].stack--;
-                                C14 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote1>() && C15)
-                            {
-                                inventory[k].stack--;
-                                C15 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C21 && C22 && C23 && C24 && C25 && C26)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.MagicWand>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.RainbowRod))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.RainbowRod && C21)
-                            {
-                                inventory[k].stack--;
-                                C21 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.LastPrism && C22)
-                            {
-                                inventory[k].stack--;
-                                C22 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.AngelWings && C23)
-                            {
-                                inventory[k].stack--;
-                                C23 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.ButterflyDust && C24)
-                            {
-                                inventory[k].stack--;
-                                C24 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Summoning.CaughtUnicorn>() && C25)
-                            {
-                                inventory[k].stack--;
-                                C25 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote2>() && C26)
-                            {
-                                inventory[k].stack--;
-                                C26 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C31 && C32 && C33 && C34 && C35)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.QuantumDestabilizer>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.ChargedBlasterCannon))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.ChargedBlasterCannon && C31)
-                            {
-                                inventory[k].stack--;
-                                C31 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.HeatRay && C32)
-                            {
-                                inventory[k].stack--;
-                                C32 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C33)
-                            {
-                                inventory[k].stack--;
-                                C33 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.SniperScope && C34)
-                            {
-                                inventory[k].stack--;
-                                C34 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote3>() && C35)
-                            {
-                                inventory[k].stack--;
-                                C35 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C41 && C42 && C43 && C44 && C45)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.EyeOfJudgement>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.SkeletronTrophy))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C41)
-                            {
-                                inventory[k].stack--;
-                                C41 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.SkeletronTrophy && C42)
-                            {
-                                inventory[k].stack--;
-                                C42 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.HateVial>() && C43)
-                            {
-                                inventory[k].stack--;
-                                C43 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.RainbowFlask>() && C44)
-                            {
-                                inventory[k].stack--;
-                                C44 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote4>() && C45)
-                            {
-                                inventory[k].stack--;
-                                C45 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C51 && C52 && C53 && C54 && C55)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.PandoraPF422>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.PiranhaGun))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.PiranhaGun && C51)
-                            {
-                                inventory[k].stack--;
-                                C51 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C52)
-                            {
-                                inventory[k].stack--;
-                                C52 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.RainbowFlask>() && C53)
-                            {
-                                inventory[k].stack--;
-                                C53 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.MoonStone && C54)
-                            {
-                                inventory[k].stack--;
-                                C54 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote5>() && C55)
-                            {
-                                inventory[k].stack--;
-                                C55 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C61 && C62 && C63 && C64 && C65)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.Akumu>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.DeathSickle))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.DeathSickle && C61)
-                            {
-                                inventory[k].stack--;
-                                C61 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.HateVial>() && C62)
-                            {
-                                inventory[k].stack--;
-                                C62 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C63)
-                            {
-                                inventory[k].stack--;
-                                C63 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.CelestialStone && C64)
-                            {
-                                inventory[k].stack--;
-                                C64 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote6>() && C65)
-                            {
-                                inventory[k].stack--;
-                                C65 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C71 && C72 && C73 && C74 && C75)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.PortalGun>());
-                    if (Main.player[Main.myPlayer].HasItem( ItemID.PortalGun))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.PortalGun && C71)
-                            {
-                                inventory[k].stack--;
-                                C71 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Materials.AlchemicalBundle>() && C72)
-                            {
-                                inventory[k].stack--;
-                                C72 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.MoonlordTurretStaff && C73)
-                            {
-                                inventory[k].stack--;
-                                C73 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.REK && C74)
-                            {
-                                inventory[k].stack--;
-                                C74 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote7>() && C75)
-                            {
-                                inventory[k].stack--;
-                                C75 = false;
-                            }
-                        }
-                    }
-                }
-
-                if (C81 && C82 && C83 && C84)
-                {
-                    Player player = Main.player[Main.myPlayer];
-                    var source = player.GetSource_FromAI();
-                    player.QuickSpawnItem(source, ModContent.ItemType<Items.Weapons.TurretStaff>());
-                    if (Main.player[Main.myPlayer].HasItem(ItemID.PortalGun))
-                    {
-                        Item[] inventory = Main.player[Main.myPlayer].inventory;
-                        for (int k = 0; k < inventory.Length; k++)
-                        {
-                            if (inventory[k].type == ItemID.PortalGun && C81)
-                            {
-                                inventory[k].stack--;
-                                C81 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.CompanionCube && C82)
-                            {
-                                inventory[k].stack--;
-                                C82 = false;
-                            }
-
-                            if (inventory[k].type == ItemID.DD2FlameburstTowerT3Popper && C83)
-                            {
-                                inventory[k].stack--;
-                                C83 = false;
-                            }
-
-                            if (inventory[k].type == ModContent.ItemType<Items.Notes.ResearchNote8>() && C84)
-                            {
-                                inventory[k].stack--;
-                                C84 = false;
-                            }
-                        }
-                    }
-                }
-            }
+            int number = displayedResearch;
+            Player player = displayedResearchPlayer;
+            displayedResearch = 0;
+            displayedResearchPlayer = null;
+            if (!IsResearchPlayer(player) || number < 1 || number > 8)
+                return;
+            ResearchTrade trade = ResearchTrades()[number - 1];
+            // Revalidate this exact displayed recipe, never another newly eligible exchange.
+            ExchangeResearch(player, trade);
         }
 
         public override void ModifyActiveShop(string shopName, Item[] items)
