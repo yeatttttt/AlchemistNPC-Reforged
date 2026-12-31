@@ -110,7 +110,7 @@ namespace AlchemistNPCRebornAgain.Projectiles.Minions
 				{
                     if (!Main.dedServ)
 			        {
-			        	SoundStyle soundStyle = new SoundStyle("AlchemistNPCRebornAgain/Sounds/Item/ThereYouAre", (SoundType) 0);
+                        SoundStyle soundStyle = SoundID.Mech with { Volume = 0.55f, Pitch = 0.2f };
 			        	SoundEngine.PlaySound(soundStyle, new Vector2?(((Entity) player).Center));
 			        }
 				}
