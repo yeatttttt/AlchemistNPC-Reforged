@@ -25,6 +25,7 @@ namespace AlchemistNPCRebornAgain.NPCs
     {
         public static string Shop1 = "MovementMisc";
         public static string Shop2 = "Combat";
+        private bool showRewardMenu;
         public override string Texture
         {
             get
@@ -140,6 +141,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string GetChat()
         {                                           //npc chat
+            showRewardMenu = false;
             string EntryT1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT1");
             string EntryT2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT2");
             string EntryT3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT3");
@@ -160,22 +162,63 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        private static bool CanClaimReward(Player player) =>
+            Main.netMode == NetmodeID.SinglePlayer && player.active && !player.dead &&
+            NPC.downedMoonlord && !AlchemistNPCRebornWorld.foundMP7 &&
+            AlchemistNPCRebornWorld.foundT1 && AlchemistNPCRebornWorld.foundT2 && AlchemistNPCRebornWorld.foundT3;
+
+        private static string ClaimReward(Player player)
+        {
+            if (!CanClaimReward(player))
+                return "RewardUnavailable";
+            int type = ItemType<Items.Weapons.MP7>();
+            int empty = -1;
+            for (int i = 0; i < Math.Min(50, player.inventory.Length); i++)
+            {
+                Item item = player.inventory[i];
+                if (item.type == type && item.stack > 0)
+                    return "RewardUnavailable";
+                if (empty < 0 && item.IsAir)
+                    empty = i;
+            }
+            if (empty < 0)
+                return "TradeInventoryFull";
+            Item reward = new Item(type);
+            player.inventory[empty] = reward;
+            AlchemistNPCRebornWorld.foundMP7 = true;
+            return "RewardClaimed";
+        }
+
         public override void SetChatButtons(ref string button, ref string button2)
         {
+            if (showRewardMenu)
+            {
+                button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("TinkererReward"));
+                return;
+            }
             button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton1");
-            button2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
+            button2 = CanClaimReward(Main.LocalPlayer)
+                ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererCombatReward"))
+                : Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
         {
-            if (firstButton)
+            if (showRewardMenu)
             {
+                showRewardMenu = false;
+                if (firstButton)
+                    shopName = Shop2;
+                else
+                    Main.npcChatText = Language.GetTextValue(Mod.GetLocalizationKey("Tinkerer" + ClaimReward(Main.LocalPlayer)));
+            }
+            else if (firstButton)
                 shopName = Shop1;
-            }
+            else if (CanClaimReward(Main.LocalPlayer))
+                showRewardMenu = true;
             else
-            {
                 shopName = Shop2;
-            }
         }
 
         // Blueprint discovery is evaluated when the shop is opened, not at registration.
