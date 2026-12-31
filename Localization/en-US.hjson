@@ -943,6 +943,9 @@ Mods: {
 				Actions: {
 					ArenaShop: Arena Shop
 					Combine: Combine notes
+					CombineSuccess: Here is your combined note.
+					CombineUnavailable: I cannot combine these notes right now. Nothing was exchanged.
+					CombineNoSpace: You need a free inventory slot or a note stack that will be used up.
 				}
 
 				Text: {

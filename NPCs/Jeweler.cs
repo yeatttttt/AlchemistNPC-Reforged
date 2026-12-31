@@ -198,6 +198,74 @@ namespace AlchemistNPCRebornAgain.NPCs
             string ArenaShop = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ArenaShop");
             button = Language.GetTextValue("LegacyInterface.28");
             button2 = ArenaShop;
+            if (Main.netMode == NetmodeID.SinglePlayer && FindNoteTrade(Main.LocalPlayer.inventory) != null)
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Jewler.Actions.Combine"));
+        }
+
+        // The four original recipe steps, evaluated from the current inventory on each click.
+        private sealed record NoteTrade(int Output, int[] Inputs);
+
+        private static int FindNoteSlot(Item[] inventory, int type)
+        {
+            for (int i = 0; i < Math.Min(50, inventory.Length); i++)
+                if (inventory[i].type == type && inventory[i].stack > 0)
+                    return i;
+            return -1;
+        }
+
+        private static NoteTrade FindNoteTrade(Item[] inventory)
+        {
+            var trades = new[]
+            {
+                new NoteTrade(ModContent.ItemType<Items.Notes.SecretNote>(), new[] { ModContent.ItemType<Items.Notes.TornNote1>(), ModContent.ItemType<Items.Notes.TornNote2>(), ModContent.ItemType<Items.Notes.TornNote3>() }),
+                new NoteTrade(ModContent.ItemType<Items.Notes.SecretNote2>(), new[] { ModContent.ItemType<Items.Notes.TornNote4>(), ModContent.ItemType<Items.Notes.TornNote5>(), ModContent.ItemType<Items.Notes.TornNote6>() }),
+                new NoteTrade(ModContent.ItemType<Items.Notes.SecretNote3>(), new[] { ModContent.ItemType<Items.Notes.TornNote7>(), ModContent.ItemType<Items.Notes.TornNote8>(), ModContent.ItemType<Items.Notes.TornNote9>() }),
+                new NoteTrade(ModContent.ItemType<Items.Summoning.NotesBook>(), new[] { ModContent.ItemType<Items.Notes.SecretNote>(), ModContent.ItemType<Items.Notes.SecretNote2>(), ModContent.ItemType<Items.Notes.SecretNote3>() })
+            };
+            return trades.FirstOrDefault(trade => FindNoteSlot(inventory, trade.Output) < 0 && trade.Inputs.All(type => FindNoteSlot(inventory, type) >= 0));
+        }
+
+        // Inventory mutations are single-player only until a reviewed multiplayer transaction exists.
+        // Preflight slots, output room, and every consume hook before changing any stack ourselves.
+        private static string CombineNotes(Player player, NoteTrade trade)
+        {
+            if (Main.netMode != NetmodeID.SinglePlayer || player != Main.LocalPlayer || !player.active || player.dead)
+                return "CombineUnavailable";
+            Item[] inventory = player.inventory;
+            int[] slots = trade.Inputs.Select(type => FindNoteSlot(inventory, type)).ToArray();
+            if (slots.Any(slot => slot < 0) || slots.Distinct().Count() != 3 || FindNoteSlot(inventory, trade.Output) >= 0)
+                return "CombineUnavailable";
+            Item[] inputs = slots.Select(slot => inventory[slot]).ToArray();
+            int[] stacks = inputs.Select(item => item.stack).ToArray();
+            int destination = Array.FindIndex(inventory, 0, Math.Min(50, inventory.Length), item => item.IsAir);
+            if (destination < 0)
+                destination = slots.Where((slot, index) => stacks[index] == 1).DefaultIfEmpty(-1).First();
+            if (destination < 0)
+                return "CombineNoSpace";
+            Item destinationBefore = inventory[destination];
+            int destinationStack = destinationBefore.stack;
+            Item output = new Item(trade.Output);
+            if (output.IsAir || output.type != trade.Output || output.stack != 1)
+                return "CombineUnavailable";
+            var replacements = inputs.Select(item => item.stack == 1 ? new Item() : item.Clone()).ToArray();
+            for (int i = 0; i < replacements.Length; i++)
+                if (stacks[i] > 1)
+                    replacements[i].stack = stacks[i] - 1;
+            for (int i = 0; i < inputs.Length; i++)
+            {
+                if (!ReferenceEquals(inventory[slots[i]], inputs[i]) || inputs[i].type != trade.Inputs[i] || inputs[i].stack != stacks[i] || !ItemLoader.ConsumeItem(inputs[i], player))
+                    return "CombineUnavailable";
+            }
+            // Another mod may have modified an inventory slot inside a hook. Never overwrite it.
+            for (int i = 0; i < inputs.Length; i++)
+                if (!ReferenceEquals(inventory[slots[i]], inputs[i]) || inputs[i].type != trade.Inputs[i] || inputs[i].stack != stacks[i])
+                    return "CombineUnavailable";
+            if (!ReferenceEquals(inventory[destination], destinationBefore) || destinationBefore.stack != destinationStack || FindNoteSlot(inventory, trade.Output) >= 0)
+                return "CombineUnavailable";
+            for (int i = 0; i < slots.Length; i++)
+                inventory[slots[i]] = replacements[i];
+            inventory[destination] = output;
+            return "CombineSuccess";
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
@@ -210,6 +278,16 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
             else
             {
+                if (Main.netMode == NetmodeID.SinglePlayer)
+                {
+                    NoteTrade trade = FindNoteTrade(Main.LocalPlayer.inventory);
+                    if (trade != null)
+                    {
+                        string result = CombineNotes(Main.LocalPlayer, trade);
+                        Main.npcChatText = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Jewler.Actions." + result));
+                        return;
+                    }
+                }
                 OH = false;
                 AS = true;
                 shopName = Arena;
