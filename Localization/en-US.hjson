@@ -778,7 +778,10 @@ Mods: {
 				Tilyorn: Tilyorn
 				Nicolas: Nicolas
 				Gregg: Gregg
-				BrewElixir: Brew Life Elixer
+				BrewElixir: Brew Life Elixir
+				BrewSuccess: Here is your Life Elixir. Keep the Philosopher's Stone.
+				BrewUnavailable: I cannot brew this elixir right now. Nothing was exchanged.
+				BrewNoSpace: You need room for your Life Elixir.
 				EntryA1: My Healing potions will cure your deepest wounds.
 				EntryA2: My Mana potions will restore your magic power.
 				EntryA3: Restoration potions... I'm not sure if I trust them...
