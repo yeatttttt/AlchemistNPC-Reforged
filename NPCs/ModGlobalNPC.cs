@@ -1128,6 +1128,13 @@ namespace AlchemistNPCRebornAgain.NPCs
             public string GetConditionDescription() => null;
         }
 
+        private static void AddOptionalPaperTubeRule(NPCLoot loot, IItemDropRule existingRule)
+        {
+            LeadingConditionRule allowed = new(new TinkererEnabledCondition());
+            allowed.OnSuccess(existingRule);
+            loot.Add(allowed);
+        }
+
         private static void AddVanillaPaperTubeDrop(NPCLoot loot, int item, int count,
             IItemDropRuleCondition completion = null)
         {
@@ -1195,36 +1202,36 @@ namespace AlchemistNPCRebornAgain.NPCs
 
             RegisterVanillaPaperTubes(npc.type, npcLoot);
 
-			if (npc.boss && AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
+			if (npc.boss)
 			{
 				if (Calamity != null)
 				{
-					if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type));
-					if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-					if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type));
+					if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 				
 				if (Thorium != null)
 				{
-					if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-					if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-					if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 				//if (ModLoader.GetMod("Redemption") != null)
 				//{
@@ -1239,14 +1246,14 @@ namespace AlchemistNPCRebornAgain.NPCs
 				//}
 				if (Spirit != null)
 				{
-					if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
 					//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SpiritCore").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
 					//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("IlluminantMaster").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 			}
 			
