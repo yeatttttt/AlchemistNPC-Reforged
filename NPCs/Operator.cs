@@ -483,10 +483,27 @@ namespace AlchemistNPCRebornAgain.NPCs
             {
                 button = ModdedTreasureBagsShop3;
             }
+
+            if (Main.LocalPlayer.HasItem(ModContent.ItemType<Items.Misc.SymbioteMeteorite>()))
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("OperatorMeteoriteExchange"));
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
         {
+            // Chat callbacks are local; a successful ConsumeItem can still mean consumption was vetoed.
+            if (!firstButton)
+            {
+                Player player = Main.LocalPlayer;
+                int meteorite = ModContent.ItemType<Items.Misc.SymbioteMeteorite>();
+                int before = player.CountItem(meteorite);
+                if (before > 0)
+                {
+                    if (player.ConsumeItem(meteorite) && player.CountItem(meteorite) == before - 1)
+                        player.QuickSpawnItem(player.GetSource_GiftOrReward(), ModContent.ItemType<Items.Equippable.Symbiote>());
+                    return;
+                }
+            }
+
             if (firstButton)
             {
                 if (!Main.expertMode)
