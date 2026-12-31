@@ -1039,10 +1039,6 @@ namespace AlchemistNPCRebornAgain.NPCs
 				{
 					Item.NewItem(source,(int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("TheSecretVR").Type, 1);
 				}
-				if (AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
-				{
-					Item.NewItem(source,(int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("PaperTube3").Type, 3);
-				}
 			}
 
             if (npc.type == NPCID.SandElemental)
