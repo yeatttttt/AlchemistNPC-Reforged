@@ -305,9 +305,9 @@ namespace AlchemistNPCRebornAgain.Buffs
             }
             if (modPlayer.IceGolemBooster == 1)
             {
-                player.buffImmune[44] = true;
-                player.buffImmune[46] = true;
-                player.buffImmune[46] = true;
+                player.buffImmune[BuffID.Frostburn] = true;
+                player.buffImmune[BuffID.Chilled] = true;
+                player.buffImmune[BuffID.Frozen] = true;
             }
             if (modPlayer.PigronBooster == 1)
             {
