@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -862,9 +862,23 @@ namespace AlchemistNPCRebornAgain.NPCs
 			{
 				Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("HateVial").Type);
 			}
-			if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).TimeTwist && npc.boss == false && Main.rand.NextBool(4))
+			// Reroll item drop rules only. NPCLoot calls OnKill and processes world progression again.
+			if (Main.netMode != NetmodeID.MultiplayerClient && !npc.boss && !npc.friendly && !npc.SpawnedFromStatue &&
+				npc.lastInteraction >= 0 && npc.lastInteraction < Main.maxPlayers)
 			{
-				npc.NPCLoot();
+				Player looter = Main.player[npc.lastInteraction];
+				if (looter.active && looter.GetModPlayer<AlchemistNPCRebornPlayer>().TimeTwist && Main.rand.NextBool(4))
+				{
+					Main.ItemDropSolver.TryDropping(new DropAttemptInfo
+					{
+						npc = npc,
+						player = looter,
+						rng = Main.rand,
+						IsExpertMode = Main.expertMode,
+						IsMasterMode = Main.masterMode,
+						IsInSimulation = false
+					});
+				}
 			}
 
 			if (WorldGen.crimson)
