@@ -1122,6 +1122,14 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        // Loot runs before the world first-defeat flag changes.
+        private sealed class FirstEyeDefeatCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => !NPC.downedBoss1;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             base.ModifyNPCLoot(npc, npcLoot);
@@ -1130,13 +1138,12 @@ namespace AlchemistNPCRebornAgain.NPCs
 			ModLoader.TryGetMod("ThoriumMod", out Mod Thorium);
 			ModLoader.TryGetMod("SpiritMod", out Mod Spirit);
 
-        	if (npc.type == NPCID.EyeofCthulhu)
-        	{
-        		if (!NPC.downedBoss1)
-        		{
-				    npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.AlchemistCharmTier1>(), 1));
-        		}
-        	}
+            if (npc.type == NPCID.EyeofCthulhu)
+            {
+                LeadingConditionRule firstEye = new(new FirstEyeDefeatCondition());
+                firstEye.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<Items.Misc.AlchemistCharmTier1>(), 1));
+                npcLoot.Add(firstEye);
+            }
 
 			if (npc.boss && AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
 			{
