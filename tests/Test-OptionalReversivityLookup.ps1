@@ -55,7 +55,7 @@ $expectedDisabled=@"
 $a=$s.IndexOf('RegisterVanillaReversivityCoins(npc.type, npcLoot);')
 if($a -lt 0){throw 'Optional coin table not found'}
 $table=$s.Substring($a)
-$pattern='(?m)^\s*if \(MatchesOptionalReversivityNpc\((Calamity|Thorium|Spirit), "([^"\r\n]+)", npc\.type\)\) \{npcLoot\.Add\(ItemDropRule\.Common\(ModContent\.ItemType<Items\.Misc\.ReversivityCoinTier([1-6])>\(\),\s*(.*?)\)\);\}'
+$pattern='(?m)^\s*if \(MatchesOptionalLootNpc\((Calamity|Thorium|Spirit), "([^"\r\n]+)", npc\.type\)\) \{npcLoot\.Add\(ItemDropRule\.Common\(ModContent\.ItemType<Items\.Misc\.ReversivityCoinTier([1-6])>\(\),\s*(.*?)\)\);\}'
 $rows=[regex]::Matches($table,$pattern)
 if($rows.Count -ne 44){throw 'Expected exactly 44 active rows'}
 $actual=($rows|ForEach-Object {$_.Groups[1].Value+'|'+$_.Groups[2].Value+'|'+$_.Groups[3].Value+'|'+$_.Groups[4].Value}) -join "`n"
@@ -63,7 +63,7 @@ if($actual -cne ($expected -replace '\r\n',"`n")){throw 'Optional loot tuple or 
 $disabled=($table -split '\r?\n' | Where-Object {$_ -match '^\s*//if .*ReversivityCoinTier'}|ForEach-Object {$_.Trim()}) -join "`n"
 if($disabled -cne ($expectedDisabled -replace '\r\n',"`n")){throw 'Disabled legacy rows changed'}
 if($table -match '(?m)^\s*if\s*\(npc\.type.*\.Find<ModNPC>\('){throw 'An active throwing lookup remains in optional coin table'}
-$start=$s.IndexOf('private static bool MatchesOptionalReversivityNpc(')
+$start=$s.IndexOf('private static bool MatchesOptionalLootNpc(')
 $end=$s.IndexOf('public override void ModifyNPCLoot(', $start)
 if($start -lt 0 -or $end -le $start){throw 'Matcher boundary missing'}
 $helper=$s.Substring($start,$end-$start)
@@ -80,12 +80,12 @@ namespace OptionalCoinContract {
   static int checks;
   static void Check(bool result,string label){if(!result)throw new Exception(label);checks++;}
   public static int Run(){foreach(int id in new[]{1,10,678,4096})foreach(string name in new[]{"DesertScourgeHead","QueenJelly","Atlas"}){
-    Check(!MatchesOptionalReversivityNpc(null,name,id),"missing mod");
+    Check(!MatchesOptionalLootNpc(null,name,id),"missing mod");
     Mod mod=new Mod{RegisteredName="Renamed",Registered=new ModNPC{Type=id}};
-    Check(!MatchesOptionalReversivityNpc(mod,name,id),"renamed NPC");Check(mod.Calls==1,"one lookup");
-    mod=new Mod{RegisteredName=name,Registered=new object()};Check(!MatchesOptionalReversivityNpc(mod,name,id),"wrong content kind");
-    mod=new Mod{RegisteredName=name,Registered=new ModNPC{Type=id+1}};Check(!MatchesOptionalReversivityNpc(mod,name,id),"wrong NPC type");
-    mod=new Mod{RegisteredName=name,Registered=new ModNPC{Type=id}};Check(MatchesOptionalReversivityNpc(mod,name,id),"exact NPC type");
+    Check(!MatchesOptionalLootNpc(mod,name,id),"renamed NPC");Check(mod.Calls==1,"one lookup");
+    mod=new Mod{RegisteredName=name,Registered=new object()};Check(!MatchesOptionalLootNpc(mod,name,id),"wrong content kind");
+    mod=new Mod{RegisteredName=name,Registered=new ModNPC{Type=id+1}};Check(!MatchesOptionalLootNpc(mod,name,id),"wrong NPC type");
+    mod=new Mod{RegisteredName=name,Registered=new ModNPC{Type=id}};Check(MatchesOptionalLootNpc(mod,name,id),"exact NPC type");
   }return checks;}
  }
 }
