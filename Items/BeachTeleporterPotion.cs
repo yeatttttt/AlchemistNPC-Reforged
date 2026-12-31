@@ -27,8 +27,11 @@ namespace AlchemistNPCRebornAgain.Items
             return;
         }
 
+        public override bool ConsumeItem(Player player) => TeleportClass.IsSinglePlayer;
+
         public override bool? UseItem(Player player)
         {
+            if (!TeleportClass.IsSinglePlayer) return false;
             if (Main.myPlayer == player.whoAmI)
             {
                 return true;
@@ -38,11 +41,13 @@ namespace AlchemistNPCRebornAgain.Items
 
         public override bool AltFunctionUse(Player player)
         {
+            if (!TeleportClass.IsSinglePlayer) return false;
             return true;
         }
 
         public override bool CanUseItem(Player player)
         {
+            if (!TeleportClass.IsSinglePlayer) return false;
             if (player.altFunctionUse == 2)
             {
                 if (Main.myPlayer == player.whoAmI)
@@ -64,11 +69,12 @@ namespace AlchemistNPCRebornAgain.Items
 
         public override bool CanRightClick()
         {
-            return true;
+            return TeleportClass.IsSinglePlayer;
         }
 
         public override void RightClick(Player player)
         {
+            if (!TeleportClass.IsSinglePlayer) return;
             if (Main.myPlayer == player.whoAmI)
             {
                 TeleportClass.HandleTeleport(3);

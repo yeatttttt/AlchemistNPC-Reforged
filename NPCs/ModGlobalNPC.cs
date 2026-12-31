@@ -80,22 +80,6 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
-		public void SyncPlayerVariables(Player player)
-		{
-			AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
-			ModPacket packet = Mod.GetPacket();
-			packet.Write((byte)player.whoAmI);
-			packet.Write(modPlayer.RCT1);
-			packet.Write(modPlayer.RCT2);
-			packet.Write(modPlayer.RCT3);
-			packet.Write(modPlayer.RCT4);
-			packet.Write(modPlayer.RCT5);
-			packet.Write(modPlayer.RCT6);
-			packet.Write(modPlayer.BBP);
-			packet.Write(modPlayer.SnatcherCounter);
-			packet.Send();
-		}
-
         public override void ResetEffects(NPC npc)
 		{
 			banned = false;
@@ -835,7 +819,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 				source = npc.GetSource_FromAI();
 				Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.Present);
 			}
-			if (player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type) && !npc.friendly && npc.type != 14 && npc.type != 135 && !npc.SpawnedFromStatue && npc.type != 1 && npc.type != 535)
+			if (Main.netMode == NetmodeID.SinglePlayer && player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type) && !npc.friendly && npc.type != 14 && npc.type != 135 && !npc.SpawnedFromStatue && npc.type != 1 && npc.type != 535)
 			{
 				// Optional mods and renamed content may not exist. GetMod/Find throw, preventing
 				// the NPC death event from completing; exclude OozeBlob only if actually present.
@@ -846,8 +830,6 @@ namespace AlchemistNPCRebornAgain.NPCs
 					AlchemistNPCRebornPlayer counter = player.GetModPlayer<AlchemistNPCRebornPlayer>();
 					if (counter.SnatcherCounter < int.MaxValue)
 						counter.SnatcherCounter++;
-					if (Main.netMode == NetmodeID.Server)
-						SyncPlayerVariables(player);
 				}
 			}
 

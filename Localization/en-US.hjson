@@ -1,5 +1,9 @@
 Mods: {
 	AlchemistNPCRebornAgain: {
+		MultiplayerSafety: {
+			TeleportUnavailable: Teleportation is temporarily unavailable in multiplayer.
+			SnatcherProgressUnavailable: Soul collection is temporarily unavailable in multiplayer.
+		}
 		Misc: {
 			TheRagnarok: The Ragnarok Treasure Bag
 			AbyssionTheForgottenOne: Abyssion, The Forgotten One Treasure Bag

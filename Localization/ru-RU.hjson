@@ -1,0 +1,8 @@
+Mods: {
+    AlchemistNPCRebornAgain: {
+        MultiplayerSafety: {
+            TeleportUnavailable: Телепортация временно недоступна в многопользовательской игре.
+            SnatcherProgressUnavailable: Сбор душ временно недоступен в многопользовательской игре.
+        }
+    }
+}

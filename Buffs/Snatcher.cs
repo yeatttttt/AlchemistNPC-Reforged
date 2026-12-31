@@ -137,6 +137,8 @@ namespace AlchemistNPCRebornAgain.Buffs
             {
                 tipline = tip;
             }
+            if (Main.netMode != NetmodeID.SinglePlayer)
+                tipline += "\n" + Language.GetTextValue(Mod.GetLocalizationKey("MultiplayerSafety.SnatcherProgressUnavailable"));
         }
 
         public override void Update(Player player, ref int buffIndex)
