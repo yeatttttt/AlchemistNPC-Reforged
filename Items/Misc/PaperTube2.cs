@@ -119,6 +119,15 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 				Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("PaperTubeT2Info1")), 100,149,237);
 				return true;
 			}
+			// A stale tier completion flag can leave no eligible blueprint to roll.
+			if (randomAcc.Count == 0)
+			{
+				Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("PaperTubeT2Info4")), 0, 255, 0);
+				AlchemistNPCRebornWorld.foundT2 = true;
+				if (Main.netMode == NetmodeID.Server) NetMessage.SendData(MessageID.WorldData);
+				return false;
+			}
+
 			if (Main.rand.NextBool(5))
 			{
 				Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("PaperTubeT2Info2")), 100,149,237);
