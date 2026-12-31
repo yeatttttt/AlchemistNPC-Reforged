@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -178,105 +178,89 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        // Blueprint discovery is evaluated when the shop is opened, not at registration.
+        private static Condition BlueprintFound(Func<bool> isFound) =>
+            new Condition("Mods.AlchemistNPCRebornAgain.TinkererBlueprintRequired", isFound);
+
         public override void AddShops()
         {
             var shop = new NPCShop(Type, Shop1)
-                .Add(new Item(ItemID.Aglet) { shopCustomPrice = 20000 })
-                .Add(new Item(ItemID.AnkletoftheWind) { shopCustomPrice = 50000 },
-                    Condition.DownedQueenBee)
-                .Add(new Item(ItemID.ClimbingClaws) { shopCustomPrice = 20000 })
-                .Add(new Item(ItemID.ShoeSpikes) { shopCustomPrice = 30000 })
-                .Add(new Item(ItemID.HermesBoots) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.WaterWalkingBoots) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.FlowerBoots) { shopCustomPrice = 50000 },
-                    Condition.DownedQueenBee)
-                .Add(new Item(ItemID.IceSkates) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.FlyingCarpet) { shopCustomPrice = 150000 },
-                    Condition.DownedSkeletron)
-                .Add(new Item(ItemID.Tabi) { shopCustomPrice = 250000 },
-                    Condition.DownedGolem)
-				.Add(new Item(ItemID.BlackBelt) { shopCustomPrice = 250000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.FrogLeg) { shopCustomPrice = 50000 },
-                    Condition.DownedSkeletron)
-                .Add(new Item(ItemID.JellyfishNecklace) { shopCustomPrice = 30000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.Flipper) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.DivingHelmet) { shopCustomPrice = 250000 })
-                .Add(new Item(ItemID.NeptunesShell) { shopCustomPrice = 250000 },
-                    new Condition("", () => NPC.downedPlantBoss))
-                .Add(new Item(ItemID.LuckyHorseshoe) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.ShinyRedBalloon) { shopCustomPrice = 50000 })
-                .Add(new Item(ItemID.CloudinaBottle) { shopCustomPrice = 30000 })
-                .Add(new Item(ItemID.BlizzardinaBottle) { shopCustomPrice = 40000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.SandstorminaBottle) { shopCustomPrice = 50000 },
-                    Condition.DownedSkeletron)
-                .Add(new Item(ItemID.BalloonPufferfish) { shopCustomPrice = 50000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.TsunamiInABottle) { shopCustomPrice = 50000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.LavaCharm) { shopCustomPrice = 50000 },
-                    Condition.DownedSkeletron)
+                .Add(new Item(ItemID.Aglet) { shopCustomPrice = 20000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundAglet))
+                .Add(new Item(ItemID.AnkletoftheWind) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundAnklet))
+                .Add(new Item(ItemID.ClimbingClaws) { shopCustomPrice = 20000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundClimbingClaws))
+                .Add(new Item(ItemID.ShoeSpikes) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundShoeSpikes))
+                .Add(new Item(ItemID.HermesBoots) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundHermesBoots))
+                .Add(new Item(ItemID.WaterWalkingBoots) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundWWB))
+                .Add(new Item(ItemID.FlowerBoots) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFlowerBoots))
+                .Add(new Item(ItemID.IceSkates) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundIceSkates))
+                .Add(new Item(ItemID.FlyingCarpet) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFlyingCarpet))
+                .Add(new Item(ItemID.Tabi) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundTabi))
+				.Add(new Item(ItemID.BlackBelt) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundBlackBelt))
+                .Add(new Item(ItemID.FrogLeg) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFrogLeg))
+                .Add(new Item(ItemID.JellyfishNecklace) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundJFNeck))
+                .Add(new Item(ItemID.Flipper) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFlippers))
+                .Add(new Item(ItemID.DivingHelmet) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundDivingHelmet))
+                .Add(new Item(ItemID.NeptunesShell) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundNeptuneShell))
+                .Add(new Item(ItemID.LuckyHorseshoe) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundHorseshoe))
+                .Add(new Item(ItemID.ShinyRedBalloon) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundBalloon))
+                .Add(new Item(ItemID.CloudinaBottle) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundCloud))
+                .Add(new Item(ItemID.BlizzardinaBottle) { shopCustomPrice = 40000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundBlizzard))
+                .Add(new Item(ItemID.SandstorminaBottle) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundSandstorm))
+                .Add(new Item(ItemID.BalloonPufferfish) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPuffer))
+                .Add(new Item(ItemID.TsunamiInABottle) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundTsunami))
+                .Add(new Item(ItemID.LavaCharm) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundLavaCharm))
                 .Add(new Item(ItemID.FlameWakerBoots) { shopCustomPrice = 50000 },
                     Condition.DownedSkeletron)
-                .Add(new Item(ItemID.CelestialMagnet) { shopCustomPrice = 200000 },
-                    Condition.Hardmode)
-                .Add(new Item(ItemID.PhilosophersStone) { shopCustomPrice = 250000 },
-                    Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.HighTestFishingLine) { shopCustomPrice = 100000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.AnglerEarring) { shopCustomPrice = 100000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.TackleBox) { shopCustomPrice = 100000 },
-                    Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.GoldRing) { shopCustomPrice = 330000 },
-                    Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.LuckyCoin) { shopCustomPrice = 330000 },
-                    Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.DiscountCard) { shopCustomPrice = 330000 },
-                    Condition.DownedMechBossAny)
-				.Add(new Item(ItemID.Shackle) { shopCustomPrice = 30000 })
-				.Add(new Item(ItemID.ObsidianRose) { shopCustomPrice = 150000 }, Condition.DownedSkeletron);
+                .Add(new Item(ItemID.CelestialMagnet) { shopCustomPrice = 200000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundCMagnet))
+                .Add(new Item(ItemID.PhilosophersStone) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPStone))
+                .Add(new Item(ItemID.HighTestFishingLine) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundHTFL))
+                .Add(new Item(ItemID.AnglerEarring) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundAnglerEarring))
+                .Add(new Item(ItemID.TackleBox) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundTackleBox))
+                .Add(new Item(ItemID.GoldRing) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundGoldRing))
+                .Add(new Item(ItemID.LuckyCoin) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundLuckyCoin))
+                .Add(new Item(ItemID.DiscountCard) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundDiscountCard))
+				.Add(new Item(ItemID.Shackle) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundShackle))
+				.Add(new Item(ItemID.ObsidianRose) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundObsidianRose));
             shop.Register();
 
             shop = new NPCShop(Type, Shop2)
-                .Add(new Item(ItemID.WhiteString) { shopCustomPrice = 30000 })
-                .Add(new Item(ItemID.GreenCounterweight) { shopCustomPrice = 50000 }, Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.YoYoGlove) { shopCustomPrice = 500000 }, Condition.Hardmode)
-                .Add(new Item(ItemID.Blindfold) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.PocketMirror) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.ArmorPolish) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.Vitamins) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.Bezoar) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.AdhesiveBandage) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.FastClock) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.TrifoldMap) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.Megaphone) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.Nazar) { shopCustomPrice = 50000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.SorcererEmblem) { shopCustomPrice = 250000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.WarriorEmblem) { shopCustomPrice = 250000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.RangerEmblem) { shopCustomPrice = 250000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.SummonerEmblem) { shopCustomPrice = 250000 }, Condition.DownedMechBossAll)
-                .Add(new Item(ItemID.FeralClaws) { shopCustomPrice = 150000 }, Condition.DownedQueenBee)
-                .Add(new Item(ItemID.TitanGlove) { shopCustomPrice = 250000 }, Condition.Hardmode)
-                .Add(new Item(ItemID.MagmaStone) { shopCustomPrice = 150000 }, Condition.Hardmode)
-                .Add(new Item(ItemID.SharkToothNecklace) { shopCustomPrice = 100000 }, Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.MoonCharm) { shopCustomPrice = 300000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.SunStone) { shopCustomPrice = 350000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.MoonStone) { shopCustomPrice = 350000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.RifleScope) { shopCustomPrice = 250000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.CobaltShield) { shopCustomPrice = 100000 }, Condition.Hardmode)
-                .Add(new Item(ItemID.PaladinsShield) { shopCustomPrice = 150000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.FrozenTurtleShell) { shopCustomPrice = 350000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.PutridScent) { shopCustomPrice = 250000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.FleshKnuckles) { shopCustomPrice = 250000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.MagicQuiver) { shopCustomPrice = 200000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.PanicNecklace) { shopCustomPrice = 50000 }, Condition.DownedEowOrBoc)
-                .Add(new Item(ItemID.CrossNecklace) { shopCustomPrice = 100000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.StarCloak) { shopCustomPrice = 150000 }, Condition.DownedMechBossAny)
-                .Add(new Item(ItemID.HerculesBeetle) { shopCustomPrice = 330000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.PygmyNecklace) { shopCustomPrice = 330000 }, Condition.DownedGolem)
-                .Add(new Item(ItemID.NecromanticScroll) { shopCustomPrice = 330000 }, Condition.DownedGolem);
+                .Add(new Item(ItemID.WhiteString) { shopCustomPrice = 30000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundString))
+                .Add(new Item(ItemID.GreenCounterweight) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundGreenCW))
+                .Add(new Item(ItemID.YoYoGlove) { shopCustomPrice = 500000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundYoyoGlove))
+                .Add(new Item(ItemID.Blindfold) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundBlindfold))
+                .Add(new Item(ItemID.PocketMirror) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPMirror))
+                .Add(new Item(ItemID.ArmorPolish) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundArmorPolish))
+                .Add(new Item(ItemID.Vitamins) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundVitamins))
+                .Add(new Item(ItemID.Bezoar) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundBezoar))
+                .Add(new Item(ItemID.AdhesiveBandage) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundAdhesiveBandage))
+                .Add(new Item(ItemID.FastClock) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFastClock))
+                .Add(new Item(ItemID.TrifoldMap) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundTrifoldMap))
+                .Add(new Item(ItemID.Megaphone) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundMegaphone))
+                .Add(new Item(ItemID.Nazar) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundNazar))
+                .Add(new Item(ItemID.SorcererEmblem) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundSorcE))
+                .Add(new Item(ItemID.WarriorEmblem) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundWE))
+                .Add(new Item(ItemID.RangerEmblem) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundRE))
+                .Add(new Item(ItemID.SummonerEmblem) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundSumE))
+                .Add(new Item(ItemID.FeralClaws) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFeralClaw))
+                .Add(new Item(ItemID.TitanGlove) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundTitanGlove))
+                .Add(new Item(ItemID.MagmaStone) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundMagmaStone))
+                .Add(new Item(ItemID.SharkToothNecklace) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundSharkTooth))
+                .Add(new Item(ItemID.MoonCharm) { shopCustomPrice = 300000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundMoonCharm))
+                .Add(new Item(ItemID.SunStone) { shopCustomPrice = 350000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundSunStone))
+                .Add(new Item(ItemID.MoonStone) { shopCustomPrice = 350000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundMoonStone))
+                .Add(new Item(ItemID.RifleScope) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundRifleScope))
+                .Add(new Item(ItemID.CobaltShield) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundCobaltShield))
+                .Add(new Item(ItemID.PaladinsShield) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPaladinShield))
+                .Add(new Item(ItemID.FrozenTurtleShell) { shopCustomPrice = 350000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFrozenTurtleShell))
+                .Add(new Item(ItemID.PutridScent) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPutridScent))
+                .Add(new Item(ItemID.FleshKnuckles) { shopCustomPrice = 250000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundFleshKnuckles))
+                .Add(new Item(ItemID.MagicQuiver) { shopCustomPrice = 200000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundMagicQuiver))
+                .Add(new Item(ItemID.PanicNecklace) { shopCustomPrice = 50000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPanicNecklace))
+                .Add(new Item(ItemID.CrossNecklace) { shopCustomPrice = 100000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundCrossNecklace))
+                .Add(new Item(ItemID.StarCloak) { shopCustomPrice = 150000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundStarCloak))
+                .Add(new Item(ItemID.HerculesBeetle) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundHerculesBeetle))
+                .Add(new Item(ItemID.PygmyNecklace) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundPygmyNecklace))
+                .Add(new Item(ItemID.NecromanticScroll) { shopCustomPrice = 330000 }, BlueprintFound(() => AlchemistNPCRebornWorld.foundNecromanticScroll));
             shop.Register();
         }
     }

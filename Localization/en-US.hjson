@@ -721,6 +721,7 @@ Mods: {
 		Peter: Peter
 		TinkererButton1: Movement/Misc
 		TinkererButton2: Combat
+		TinkererBlueprintRequired: Blueprint discovered
 		EntryT1: Do you need something special? Just say if so...
 		EntryT2: Have you seen my elder sister yet? She is more Steampunker than Tinkerer...
 		EntryT3: If you seen Paper Tube somewhere, bring it to me and I will unlock it for you.
