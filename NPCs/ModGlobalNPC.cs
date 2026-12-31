@@ -1137,6 +1137,58 @@ namespace AlchemistNPCRebornAgain.NPCs
             public string GetConditionDescription() => null;
         }
 
+        private sealed class TinkererEnabledCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TinkererSpawn == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
+        private static void AddVanillaPaperTubeDrop(NPCLoot loot, int item, int count,
+            IItemDropRuleCondition completion = null)
+        {
+            IItemDropRule tubes = ItemDropRule.NotScalingWithLuck(item, 1, count, count);
+            LeadingConditionRule allowed = new(new TinkererEnabledCondition());
+            if (completion == null)
+                allowed.OnSuccess(tubes);
+            else
+            {
+                LeadingConditionRule completed = new(completion);
+                completed.OnSuccess(tubes);
+                allowed.OnSuccess(completed);
+            }
+            loot.Add(allowed);
+        }
+
+        private static void RegisterVanillaPaperTubes(int type, NPCLoot loot)
+        {
+            int tier1 = ItemType<Items.Misc.PaperTube>();
+            int tier2 = ItemType<Items.Misc.PaperTube2>();
+            int tier3 = ItemType<Items.Misc.PaperTube3>();
+            switch (type)
+            {
+                case NPCID.KingSlime: AddVanillaPaperTubeDrop(loot, tier1, 1); break;
+                case NPCID.EyeofCthulhu:
+                case NPCID.BrainofCthulhu: AddVanillaPaperTubeDrop(loot, tier1, 2); break;
+                case NPCID.EaterofWorldsHead:
+                case NPCID.EaterofWorldsBody:
+                case NPCID.EaterofWorldsTail:
+                    AddVanillaPaperTubeDrop(loot, tier1, 2, new Terraria.GameContent.ItemDropRules.Conditions.LegacyHack_IsABoss()); break;
+                case NPCID.QueenBee:
+                case NPCID.SkeletronHead: AddVanillaPaperTubeDrop(loot, tier1, 3); break;
+                case NPCID.WallofFlesh: AddVanillaPaperTubeDrop(loot, tier2, 2); break;
+                case NPCID.SkeletronPrime:
+                case NPCID.TheDestroyer: AddVanillaPaperTubeDrop(loot, tier2, 3); break;
+                case NPCID.Spazmatism:
+                case NPCID.Retinazer:
+                    AddVanillaPaperTubeDrop(loot, tier2, 3, new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin()); break;
+                case NPCID.Plantera: AddVanillaPaperTubeDrop(loot, tier3, 1); break;
+                case NPCID.Golem:
+                case NPCID.DukeFishron: AddVanillaPaperTubeDrop(loot, tier3, 2); break;
+                case NPCID.MoonLordCore: AddVanillaPaperTubeDrop(loot, tier3, 3); break;
+            }
+        }
+
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             base.ModifyNPCLoot(npc, npcLoot);
@@ -1152,68 +1204,10 @@ namespace AlchemistNPCRebornAgain.NPCs
                 npcLoot.Add(firstEye);
             }
 
+            RegisterVanillaPaperTubes(npc.type, npcLoot);
+
 			if (npc.boss && AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
 			{
-				if (npc.type == NPCID.KingSlime)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-				}
-				if (npc.type == NPCID.EyeofCthulhu)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.BrainofCthulhu)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.EaterofWorldsHead && !NPC.AnyNPCs(NPCID.EaterofWorldsTail))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.EaterofWorldsTail && !NPC.AnyNPCs(NPCID.EaterofWorldsHead))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.QueenBee)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-				}
-				if (npc.type == NPCID.SkeletronHead)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-				}
-				if (npc.type == NPCID.WallofFlesh)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-				}
-				if (npc.type == NPCID.SkeletronPrime)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Spazmatism && !NPC.AnyNPCs(NPCID.Retinazer))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Retinazer && !NPC.AnyNPCs(NPCID.Spazmatism))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.TheDestroyer)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Plantera)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 1));
-				}
-				if (npc.type == NPCID.Golem)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-				}
-				if (npc.type == NPCID.DukeFishron)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-				}
 				if (Calamity != null)
 				{
 					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("DesertScourgeHead").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
