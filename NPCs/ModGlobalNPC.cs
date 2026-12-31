@@ -221,7 +221,7 @@ namespace AlchemistNPCRebornAgain.NPCs
                         {
                             if (AlchemistNPCRebornAgain.modConfiguration.RevPrices && CalamityModRevengeance)
                             {
-                                item.shopCustomPrice += item.shopCustomPrice;
+                                item.shopCustomPrice += item.shopCustomPrice / 2;
                             }
                         }
                         if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).AlchemistCharmTier4)
@@ -1395,7 +1395,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             get {
 				ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
                 if(Calamity != null) {
-                    return (bool)Calamity.Call("GetDifficultyActive", "revengeance");
+                    return Calamity.Call("GetDifficultyActive", "revengeance") is bool enabled && enabled;
                 }
                 return false;
             }
