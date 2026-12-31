@@ -856,13 +856,15 @@ namespace AlchemistNPCRebornAgain
                 MoonLordBooster = 1;
             }
 
+            // Legacy saves contain the counter as a one-element string list. Parse the full
+            // nonnegative Int32 range instead of silently losing progress above 9,998 souls.
             IList<string> snatcherC = tag.GetList<string>("snatcherC");
-            for (int i = 0; i < 9999; i++)
+            SnatcherCounter = 0;
+            foreach (string savedCounter in snatcherC)
             {
-                if (snatcherC.Contains(i.ToString()))
-                {
-                    SnatcherCounter = i;
-                }
+                if (int.TryParse(savedCounter, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int parsed) && parsed >= 0)
+                    SnatcherCounter = Math.Max(SnatcherCounter, parsed);
             }
 
             IList<string> lifeC = tag.GetList<string>("lifeC");
