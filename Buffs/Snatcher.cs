@@ -192,7 +192,7 @@ namespace AlchemistNPCReforged.Buffs
                 player.GetCritChance(DamageClass.Melee) += 5;
                 player.GetCritChance(DamageClass.Ranged) += 5;
                 player.GetCritChance(DamageClass.Magic) += 5;
-                player.GetCritChance(DamageClass.Summon) += 5;
+                player.GetCritChance(DamageClass.Throwing) += 5;
                 Mod Calamity = ModLoader.GetMod("CalamityMod");
                 if (Calamity != null)
                 {
