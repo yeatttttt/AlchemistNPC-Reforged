@@ -2,15 +2,15 @@
 # No engine startup, saves, purchases or network.
 $ErrorActionPreference='Stop'
 $s=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../NPCs/Operator.cs')
-$a=$s.IndexOf('private static bool TryGetLegacyVanillaBagPrice')
-$b=$s.IndexOf('public override void AddShops()',$a)
+$a=$s.IndexOf('private static bool TryGetLegacyBossBagPrice')
+$b=$s.IndexOf('private static bool TryResolveLegacyCalamityBag',$a)
 if($a -lt 0 -or $b -le $a){throw 'Missing exact native entry helper'}
 $helpers=$s.Substring($a,$b-$a)
 $a=$s.IndexOf('shop = new NPCShop(Type, VanillaBagsShop)')
 $b=$s.IndexOf('shop.Register();',$a)
 if($a -lt 0 -or $b -le $a){throw 'Missing native vanilla bags shop registration'}
 $shop=$s.Substring($a,$b-$a)
-if([regex]::Matches($shop,'\.Add\(CreateLegacyVanillaBagOffer\(').Count -ne 15){throw 'Expected all 15 shared legacy bag entries exactly once'}
+if([regex]::Matches($shop,'\.Add\(CreateLegacyBossBagOffer\(').Count -ne 15){throw 'Expected all 15 shared legacy bag entries exactly once'}
 $fixture=@"
 using System;
 using System.Collections.Generic;
@@ -52,12 +52,14 @@ namespace LegacyVanillaBagPriceFixture {
  public class ModConfiguration {public bool CoinsDrop;}
  public static class AlchemistNPCRebornAgain {
   public static ModConfiguration modConfiguration;
-  public static int ReversivityCoinTier1ID=17,ReversivityCoinTier2ID=23,ReversivityCoinTier3ID=41,ReversivityCoinTier4ID=52;
+  public static int ReversivityCoinTier1ID=17,ReversivityCoinTier2ID=23,ReversivityCoinTier3ID=41,ReversivityCoinTier4ID=52,ReversivityCoinTier5ID=65,ReversivityCoinTier6ID=79;
  }
  public class ReversivityCoinTier1Data:Terraria.GameContent.UI.CustomCurrencySystem{}
  public class ReversivityCoinTier2Data:Terraria.GameContent.UI.CustomCurrencySystem{}
  public class ReversivityCoinTier3Data:Terraria.GameContent.UI.CustomCurrencySystem{}
  public class ReversivityCoinTier4Data:Terraria.GameContent.UI.CustomCurrencySystem{}
+ public class ReversivityCoinTier5Data:Terraria.GameContent.UI.CustomCurrencySystem{}
+ public class ReversivityCoinTier6Data:Terraria.GameContent.UI.CustomCurrencySystem{}
  public static class Actual {
   public static int Type=100;public static string VanillaBagsShop="VanillaBags";public static object ThoriumMod=new object();
   $helpers
