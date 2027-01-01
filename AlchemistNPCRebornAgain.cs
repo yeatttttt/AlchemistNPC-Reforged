@@ -300,6 +300,23 @@ namespace AlchemistNPCRebornAgain
                 .AddIngredient(ItemID.PixieDust)
                 .AddTile(TileID.Bottles)
                 .Register();
+            // Original material exchange: ten fragments for two of any one lunar pillar material.
+            Recipe.Create(ItemID.FragmentStardust, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentNebula, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentVortex, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentSolar, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
         }
 
         //SBMW:Transtation method
