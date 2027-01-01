@@ -12,7 +12,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ObjectData;
 using System.Collections.Generic;
 
-namespace AlchemistNPCRebornAgain.Tiles
+namespace AlchemistNPCReforged.Tiles
 {
 	public class AlchemistGlobalTiles : GlobalTile
 	{

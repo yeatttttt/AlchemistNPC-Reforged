@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using Terraria.Audio;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class CorrosiveFlask : ModProjectile
 	{

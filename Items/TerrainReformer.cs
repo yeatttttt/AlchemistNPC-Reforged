@@ -6,7 +6,7 @@ using static Terraria.ModLoader.ModContent;
 //using Terraria.World.Generation;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
 	public class TerrainReformer : ModItem
 	{

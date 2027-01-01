@@ -7,10 +7,10 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Terraria.Audio;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
 	public class AntiBuffItem : ModItem
 	{

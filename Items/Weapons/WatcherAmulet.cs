@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class WatcherAmulet : ModItem
 	{
@@ -46,7 +46,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		{
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(null, "OtherworldlyAmulet", 1);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 25);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 25);
 			recipe.AddIngredient(ItemID.ChlorophyteBar, 25);
 			recipe.AddIngredient(ItemID.ShroomiteBar, 25);
 			recipe.AddIngredient(ItemID.SpectreBar, 25);

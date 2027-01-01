@@ -7,9 +7,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.Projectiles;
+using AlchemistNPCReforged.Projectiles;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class EyeOfJudgement : ModItem
 	{

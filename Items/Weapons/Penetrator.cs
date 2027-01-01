@@ -8,7 +8,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Terraria.Utilities;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class Penetrator : ModItem
 	{

@@ -7,11 +7,11 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
-using AlchemistNPCRebornAgain.Items.Weapons;
+using AlchemistNPCReforged.Items.Weapons;
 using Terraria.Audio;
 using Terraria.GameContent;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class AkumuThrow : ModProjectile
 	{

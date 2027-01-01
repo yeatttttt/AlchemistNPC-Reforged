@@ -8,7 +8,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	public class SupremeRampageComponents : ModItem
 	{

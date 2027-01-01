@@ -50,7 +50,7 @@ namespace LegacyVanillaBagPriceFixture {
  namespace Items.Notes {public class InformatingNote{}}
  public static class ModContent {public static int ItemType<T>()=>19;}
  public class ModConfiguration {public bool CoinsDrop;}
- public static class AlchemistNPCRebornAgain {
+ public static class AlchemistNPCReforged {
   public static ModConfiguration modConfiguration;
   public static int ReversivityCoinTier1ID=17,ReversivityCoinTier2ID=23,ReversivityCoinTier3ID=41,ReversivityCoinTier4ID=52,ReversivityCoinTier5ID=65,ReversivityCoinTier6ID=79;
  }
@@ -72,7 +72,7 @@ namespace LegacyVanillaBagPriceFixture {
   }
   static int checks;
   static void Assert(bool ok,string label){if(!ok)throw new Exception(label);checks++;}
-  static void Config(bool? setting)=>AlchemistNPCRebornAgain.modConfiguration=setting.HasValue?new ModConfiguration{CoinsDrop=setting.Value}:null;
+  static void Config(bool? setting)=>AlchemistNPCReforged.modConfiguration=setting.HasValue?new ModConfiguration{CoinsDrop=setting.Value}:null;
   static bool Has(Progress p,Progress required)=>(p&required)==required;
   static void State(Progress p,bool expert){
    Main.expertMode=expert;Main.hardMode=Has(p,Progress.Hardmode);

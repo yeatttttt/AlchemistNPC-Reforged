@@ -1,4 +1,4 @@
-﻿using AlchemistNPCRebornAgain.Extensions;
+﻿using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -8,7 +8,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Terraria.Utilities;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class MP7 : ModItem
 	{

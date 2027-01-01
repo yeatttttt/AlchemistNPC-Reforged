@@ -7,13 +7,13 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Utilities;
 using Terraria.Localization;
 using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
-using AlchemistNPCRebornAgain.ExternalHelpers;
-using AlchemistNPCRebornAgain.Items;
+using AlchemistNPCReforged.Extensions;
+using AlchemistNPCReforged.ExternalHelpers;
+using AlchemistNPCReforged.Items;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadHead]
     public class Alchemist : ModNPC
@@ -23,7 +23,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string Texture
         {
-            get { return "AlchemistNPCRebornAgain/NPCs/Alchemist"; }
+            get { return "AlchemistNPCReforged/NPCs/Alchemist"; }
         }
         // Probably Removed
         // public override bool Autoload(ref string name)
@@ -63,7 +63,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Underground,
-                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCRebornAgain.Bestiary.Alchemist")
+                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCReforged.Bestiary.Alchemist")
             });
         }
 
@@ -85,7 +85,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override bool CanTownNPCSpawn(int numTownNPCs) /* tModPorter Suggestion: Copy the implementation of NPC.SpawnAllowed_Merchant in vanilla if you to count money, and be sure to set a flag when unlocked, so you don't count every tick. */
         {
-            if (NPC.downedBoss1 && AlchemistNPCRebornAgain.modConfiguration.AlchemistSpawn)
+            if (NPC.downedBoss1 && AlchemistNPCReforged.modConfiguration.AlchemistSpawn)
             {
                 return true;
             }
@@ -96,12 +96,12 @@ namespace AlchemistNPCRebornAgain.NPCs
         public override List<string> SetNPCNameList()
         {
             //NPC names
-            string Edward = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Edward");
-            string Severus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Severus");
-            string Horace = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Horace");
-            string Tilyorn = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Tilyorn");
-            string Nicolas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Nicolas");
-            string Gregg = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Gregg");
+            string Edward = Language.GetTextValue("Mods.AlchemistNPCReforged.Edward");
+            string Severus = Language.GetTextValue("Mods.AlchemistNPCReforged.Severus");
+            string Horace = Language.GetTextValue("Mods.AlchemistNPCReforged.Horace");
+            string Tilyorn = Language.GetTextValue("Mods.AlchemistNPCReforged.Tilyorn");
+            string Nicolas = Language.GetTextValue("Mods.AlchemistNPCReforged.Nicolas");
+            string Gregg = Language.GetTextValue("Mods.AlchemistNPCReforged.Gregg");
 
             return new List<string>()
             {
@@ -163,33 +163,33 @@ namespace AlchemistNPCRebornAgain.NPCs
         public override string GetChat()
         {
             //npc chat
-            string EntryA1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA1");
-            string EntryA2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA2");
-            string EntryA3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA3");
-            string EntryA4 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA4");
-            string EntryA5 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA5");
-            string EntryA6 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA6");
-            string EntryA7 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA7");
-            string EntryA8 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA8");
-            string EntryA9 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA9");
-            string EntryA10 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA10");
-            string EntryA11 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA11");
-            string EntryA12 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA12");
-            string EntryA13 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA13");
-            string EntryA14 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA14");
-            string EntryA15 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA15");
-            string EntryA16 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA16");
-            string EntryA17 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA17");
-            string EntryA18 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA18");
-            string EntryA19 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA19");
-            string EntryA20 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA20");
-            string EntryA21 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA21");
-            string EntryA22 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA22");
-            string EntryA23 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA23");
-            string EntryA24 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA24");
-            string EntryA25 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA25");
-            string EntryA26 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA26");
-            string EntryA27 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryA27");
+            string EntryA1 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA1");
+            string EntryA2 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA2");
+            string EntryA3 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA3");
+            string EntryA4 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA4");
+            string EntryA5 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA5");
+            string EntryA6 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA6");
+            string EntryA7 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA7");
+            string EntryA8 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA8");
+            string EntryA9 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA9");
+            string EntryA10 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA10");
+            string EntryA11 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA11");
+            string EntryA12 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA12");
+            string EntryA13 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA13");
+            string EntryA14 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA14");
+            string EntryA15 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA15");
+            string EntryA16 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA16");
+            string EntryA17 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA17");
+            string EntryA18 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA18");
+            string EntryA19 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA19");
+            string EntryA20 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA20");
+            string EntryA21 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA21");
+            string EntryA22 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA22");
+            string EntryA23 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA23");
+            string EntryA24 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA24");
+            string EntryA25 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA25");
+            string EntryA26 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA26");
+            string EntryA27 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryA27");
             int Brewer = NPC.FindFirstNPC(ModContent.NPCType<Brewer>());
             int partyGirl = NPC.FindFirstNPC(NPCID.PartyGirl);
             int witchDoctor = NPC.FindFirstNPC(NPCID.WitchDoctor);
@@ -295,8 +295,8 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override void SetChatButtons(ref string button, ref string button2)
         {
-            string PlantsShop = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.PlantsShop");
-            string GetCharm = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.GetCharm");
+            string PlantsShop = Language.GetTextValue("Mods.AlchemistNPCReforged.PlantsShop");
+            string GetCharm = Language.GetTextValue("Mods.AlchemistNPCReforged.GetCharm");
             button = Language.GetTextValue("LegacyInterface.28");
             button2 = PlantsShop;
 

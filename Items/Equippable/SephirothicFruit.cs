@@ -7,9 +7,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	public class SephirothicFruit : ModItem
 	{

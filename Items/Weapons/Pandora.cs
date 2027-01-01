@@ -1,14 +1,14 @@
 ﻿using Microsoft.Xna.Framework;
 using Terraria;
 using System.Linq;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class Pandora : ModItem
 	{

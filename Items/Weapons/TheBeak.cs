@@ -15,7 +15,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class TheBeak : ModItem
 	{
@@ -79,9 +79,9 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		public override void AddRecipes()
 		{
 			Recipe recipe = CreateRecipe();
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar", 12);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 10);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMush", 5);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilBar", 12);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 10);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMush", 5);
 			recipe.AddIngredient(ItemID.Wood, 10);
 			recipe.AddTile<Tiles.WingoftheWorld>();
 			recipe.Register();

@@ -13,11 +13,11 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.Localization;
 using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadHead]
     public class Explorer : ModNPC
@@ -28,7 +28,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string Texture
         {
-            get { return "AlchemistNPCRebornAgain/NPCs/Explorer"; }
+            get { return "AlchemistNPCReforged/NPCs/Explorer"; }
         }
 
         public override void SetStaticDefaults()

@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using Terraria.Audio;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.Summoning
+namespace AlchemistNPCReforged.Items.Summoning
 {
 	public class HorrifyingSkull : ModItem
 	{

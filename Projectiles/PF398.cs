@@ -10,7 +10,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ID;
 using Terraria.Enums;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class PF398 : ModProjectile
 	{

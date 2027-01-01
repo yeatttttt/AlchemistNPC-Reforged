@@ -27,7 +27,7 @@ The [first restoration pull request](https://github.com/yeatttttt/AlchemistNPC-R
 
 At this source milestone, local checks passed all 35 test scripts and compilation of 729 C# source files. Selected mechanics have also been tested in isolated single-player environments. These checks do not establish full gameplay, multiplayer, or optional-mod compatibility.
 
-**Not yet released:** Reforged has not been published on Steam Workshop. Dimensional Casket access remains inactive in the merged source while its interaction and shop routes are reviewed separately. Before distribution, we still need release-package verification, additional native gameplay checks, and confirmation of rights to inherited assets. The existing internal mod identity is retained; the public name does not imply a compatible separate installation alongside the original port.
+**Not yet released:** Reforged has not been published on Steam Workshop. Dimensional Casket access remains inactive in the merged source while its interaction and shop routes are reviewed separately. Before distribution, we still need release-package verification, additional native gameplay checks, and confirmation of rights to inherited assets. The release candidate uses the independent internal mod identity AlchemistNPCReforged. Use a fresh character and world; existing-save migration and coexistence with earlier ports or Lite are not yet verified.
 
 ## Community, reports and restoration requests
 

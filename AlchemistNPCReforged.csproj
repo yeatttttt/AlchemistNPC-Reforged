@@ -5,7 +5,7 @@
   </PropertyGroup>
   <Import Project="$(TModLoaderTargetsPath)" />
   <PropertyGroup>
-    <AssemblyName>AlchemistNPCRebornAgain</AssemblyName>
+    <AssemblyName>AlchemistNPCReforged</AssemblyName>
     <CalamityModAssemblyPath Condition="'$(CalamityModAssemblyPath)' == ''">..\libs\CalamityMod.dll</CalamityModAssemblyPath>
   </PropertyGroup>
   <ItemGroup>

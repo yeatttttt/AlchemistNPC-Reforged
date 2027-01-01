@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Materials
+namespace AlchemistNPCReforged.Items.Materials
 {
 	public class AlchemicalBundle : ModItem
 	{

@@ -10,7 +10,7 @@ using Terraria.ModLoader.IO;
 using Terraria.Localization;
 using Terraria.WorldBuilding;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class SwordofArachna : ModItem
 	{

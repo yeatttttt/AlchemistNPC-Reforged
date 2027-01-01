@@ -17,7 +17,7 @@ using Terraria.ModLoader.Config;
 using Terraria.ModLoader.Config.UI;
 using Terraria.UI;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
 	public class ModConfiguration : ModConfig
 	{
@@ -158,7 +158,7 @@ namespace AlchemistNPCRebornAgain
 		}
 
 		public override void OnLoaded() {
-			AlchemistNPCRebornAgain.modConfiguration = this;
+			AlchemistNPCReforged.modConfiguration = this;
 		}
 
 		public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref string message) {
@@ -168,7 +168,7 @@ namespace AlchemistNPCRebornAgain
 			}
 			if (whoAmI != 0)
 			{
-				message = "You have no rights to change AlchemistNPCReborn.modConfiguration.";
+				message = "You have no rights to change AlchemistNPC: Reforged configuration.";
 				return false;
 			}
 			return false;

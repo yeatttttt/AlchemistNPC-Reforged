@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.PaleDamageClass
+namespace AlchemistNPCReforged.Items.PaleDamageClass
 {
 	// This class handles everything for our custom damage class
 	// Any class that we wish to be using our custom damage class will derive from this class, instead of ModItem

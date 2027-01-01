@@ -4,7 +4,7 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Dusts
+namespace AlchemistNPCReforged.Dusts
 {
 	public class JustitiaPale : ModDust
 	{

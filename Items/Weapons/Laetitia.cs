@@ -13,7 +13,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class Laetitia : ModItem
 	{
@@ -68,16 +68,16 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 			recipe.AddIngredient(ItemID.Musket);
 			recipe.AddIngredient(ItemID.Silk, 10);
 			recipe.AddIngredient(ItemID.Cobweb, 25);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMush", 10);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMush", 10);
 			recipe.AddTile<Tiles.WingoftheWorld>();
 			recipe.Register();
 			recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.TheUndertaker);
 			recipe.AddIngredient(ItemID.Silk, 10);
 			recipe.AddIngredient(ItemID.Cobweb, 25);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMush", 10);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMush", 10);
 			recipe.AddTile<Tiles.WingoftheWorld>();
 			recipe.Register();
 		}

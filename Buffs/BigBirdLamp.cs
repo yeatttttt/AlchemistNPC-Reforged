@@ -33,13 +33,13 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Buffs
+namespace AlchemistNPCReforged.Buffs
 {
 	public class BigBirdLamp : ModBuff
 	{

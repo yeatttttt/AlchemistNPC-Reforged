@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
     [AutoloadEquip(EquipType.Head)]
     public class LaetitiaRibbon : ModItem
@@ -179,8 +179,8 @@ namespace AlchemistNPCRebornAgain.Items.Armor
             Recipe recipe = CreateRecipe();
             recipe.AddIngredient(ItemID.Silk, 15);
             recipe.AddIngredient(ItemID.Cobweb, 30);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 10);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMush", 5);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 10);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMush", 5);
             recipe.AddTile(null, "WingoftheWorld");
             recipe.Register();
         }

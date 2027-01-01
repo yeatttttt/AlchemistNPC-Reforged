@@ -26,14 +26,14 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.Interface;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Interface;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.UI;
 using Terraria.GameInput;
 
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
     public class AlchemistGlobalItem : GlobalItem
     {
@@ -576,7 +576,7 @@ namespace AlchemistNPCRebornAgain.Items
                     NPC npc = Main.npc[v];
                     if (npc.active && npc.townNPC)
                     {
-                        if (AlchemistNPCRebornAgain.modConfiguration.CatchNPC)
+                        if (AlchemistNPCReforged.modConfiguration.CatchNPC)
                         {
                             if (npc.type == ModContent.NPCType<NPCs.Alchemist>())
                             {
@@ -633,7 +633,7 @@ namespace AlchemistNPCRebornAgain.Items
                             }
                         }
 
-                        if (!AlchemistNPCRebornAgain.modConfiguration.CatchNPC)
+                        if (!AlchemistNPCReforged.modConfiguration.CatchNPC)
                         {
                             if (npc.type == ModContent.NPCType<NPCs.Alchemist>())
                             {
@@ -753,156 +753,156 @@ namespace AlchemistNPCRebornAgain.Items
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
             //SBMW:Vanilla
-            string KingSlime = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.KingSlime");
-            string EyeofCthulhu = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EyeofCthulhu");
-            string EaterOfWorlds = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EaterOfWorlds");
-            string BrainOfCthulhu = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BrainOfCthulhu");
-            string QueenBee = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.QueenBee");
-            string Skeletron = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Skeletron");
-            string Deerclops = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Deerclops");
-            string WallOfFlesh = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.WallOfFlesh");
-            string QueenSlime = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.QueenSlime");
-            string Destroyer = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Destroyer");
-            string Twins = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Twins");
-            string SkeletronPrime = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.SkeletronPrime");
-            string Plantera = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Plantera");
-            string EmpressOfLight = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EmpressOfLight");
-            string Golem = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Golem");
-            string Betsy = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Betsy");
-            string DukeFishron = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.DukeFishron");
-            string MoonLord = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.MoonLord");
+            string KingSlime = Language.GetTextValue("Mods.AlchemistNPCReforged.KingSlime");
+            string EyeofCthulhu = Language.GetTextValue("Mods.AlchemistNPCReforged.EyeofCthulhu");
+            string EaterOfWorlds = Language.GetTextValue("Mods.AlchemistNPCReforged.EaterOfWorlds");
+            string BrainOfCthulhu = Language.GetTextValue("Mods.AlchemistNPCReforged.BrainOfCthulhu");
+            string QueenBee = Language.GetTextValue("Mods.AlchemistNPCReforged.QueenBee");
+            string Skeletron = Language.GetTextValue("Mods.AlchemistNPCReforged.Skeletron");
+            string Deerclops = Language.GetTextValue("Mods.AlchemistNPCReforged.Deerclops");
+            string WallOfFlesh = Language.GetTextValue("Mods.AlchemistNPCReforged.WallOfFlesh");
+            string QueenSlime = Language.GetTextValue("Mods.AlchemistNPCReforged.QueenSlime");
+            string Destroyer = Language.GetTextValue("Mods.AlchemistNPCReforged.Destroyer");
+            string Twins = Language.GetTextValue("Mods.AlchemistNPCReforged.Twins");
+            string SkeletronPrime = Language.GetTextValue("Mods.AlchemistNPCReforged.SkeletronPrime");
+            string Plantera = Language.GetTextValue("Mods.AlchemistNPCReforged.Plantera");
+            string EmpressOfLight = Language.GetTextValue("Mods.AlchemistNPCReforged.EmpressOfLight");
+            string Golem = Language.GetTextValue("Mods.AlchemistNPCReforged.Golem");
+            string Betsy = Language.GetTextValue("Mods.AlchemistNPCReforged.Betsy");
+            string DukeFishron = Language.GetTextValue("Mods.AlchemistNPCReforged.DukeFishron");
+            string MoonLord = Language.GetTextValue("Mods.AlchemistNPCReforged.MoonLord");
 
             //SBMW:CalamityMod
-            string DesertScourge = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.DesertScourge");
-            string Crabulon = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Crabulon");
-            string HiveMind = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.HiveMind");
-            string Perforator = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Perforator");
-            string SlimeGod = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.SlimeGod");
-            string Cryogen = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Cryogen");
-            string BrimstoneElemental = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BrimstoneElemental");
-            string AquaticScourge = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.AquaticScourge");
-            string Calamitas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Calamitas");
-            string AstrageldonSlime = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.AstrageldonSlime");
-            string AstrumDeus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.AstrumDeus");
-            string Leviathan = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Leviathan");
-            string PlaguebringerGoliath = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.PlaguebringerGoliath");
-            string Ravager = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Ravager");
-            string Providence = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Providence");
-            string StormWeaver = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.StormWeaver");
-            string CeaselessVoid = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.CeaselessVoid");
-            string Signus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Signus");
-            string Polterghast = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Polterghast");
-            string OldDuke = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.OldDuke");
-            string DevourerofGods = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.DevourerofGods");
-            string Bumblebirb = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Bumblebirb");
-            string Yharon = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Yharon");
-            string ExoMechs = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ExoMechs");
-            string SupremeCalamitas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.SupremeCalamitas");
+            string DesertScourge = Language.GetTextValue("Mods.AlchemistNPCReforged.DesertScourge");
+            string Crabulon = Language.GetTextValue("Mods.AlchemistNPCReforged.Crabulon");
+            string HiveMind = Language.GetTextValue("Mods.AlchemistNPCReforged.HiveMind");
+            string Perforator = Language.GetTextValue("Mods.AlchemistNPCReforged.Perforator");
+            string SlimeGod = Language.GetTextValue("Mods.AlchemistNPCReforged.SlimeGod");
+            string Cryogen = Language.GetTextValue("Mods.AlchemistNPCReforged.Cryogen");
+            string BrimstoneElemental = Language.GetTextValue("Mods.AlchemistNPCReforged.BrimstoneElemental");
+            string AquaticScourge = Language.GetTextValue("Mods.AlchemistNPCReforged.AquaticScourge");
+            string Calamitas = Language.GetTextValue("Mods.AlchemistNPCReforged.Calamitas");
+            string AstrageldonSlime = Language.GetTextValue("Mods.AlchemistNPCReforged.AstrageldonSlime");
+            string AstrumDeus = Language.GetTextValue("Mods.AlchemistNPCReforged.AstrumDeus");
+            string Leviathan = Language.GetTextValue("Mods.AlchemistNPCReforged.Leviathan");
+            string PlaguebringerGoliath = Language.GetTextValue("Mods.AlchemistNPCReforged.PlaguebringerGoliath");
+            string Ravager = Language.GetTextValue("Mods.AlchemistNPCReforged.Ravager");
+            string Providence = Language.GetTextValue("Mods.AlchemistNPCReforged.Providence");
+            string StormWeaver = Language.GetTextValue("Mods.AlchemistNPCReforged.StormWeaver");
+            string CeaselessVoid = Language.GetTextValue("Mods.AlchemistNPCReforged.CeaselessVoid");
+            string Signus = Language.GetTextValue("Mods.AlchemistNPCReforged.Signus");
+            string Polterghast = Language.GetTextValue("Mods.AlchemistNPCReforged.Polterghast");
+            string OldDuke = Language.GetTextValue("Mods.AlchemistNPCReforged.OldDuke");
+            string DevourerofGods = Language.GetTextValue("Mods.AlchemistNPCReforged.DevourerofGods");
+            string Bumblebirb = Language.GetTextValue("Mods.AlchemistNPCReforged.Bumblebirb");
+            string Yharon = Language.GetTextValue("Mods.AlchemistNPCReforged.Yharon");
+            string ExoMechs = Language.GetTextValue("Mods.AlchemistNPCReforged.ExoMechs");
+            string SupremeCalamitas = Language.GetTextValue("Mods.AlchemistNPCReforged.SupremeCalamitas");
 
             //SBMW:ThoriumMod
-            string DarkMage = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.DarkMage");
-            string Ogre = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Ogre");
-            string ThunderBird = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ThunderBird");
-            string QueenJellyfish = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.QueenJellyfish");
-            string CountEcho = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.CountEcho");
-            string GraniteEnergyStorm = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.GraniteEnergyStorm");
-            string TheBuriedChampion = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheBuriedChampion");
-            string TheStarScouter = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheStarScouter");
-            string BoreanStrider = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BoreanStrider");
-            string CoznixTheFallenBeholder = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.CoznixTheFallenBeholder");
-            string TheLich = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheLich");
-            string AbyssionTheForgottenOne = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.AbyssionTheForgottenOne");
-            string TheRagnarok = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheRagnarok");
+            string DarkMage = Language.GetTextValue("Mods.AlchemistNPCReforged.DarkMage");
+            string Ogre = Language.GetTextValue("Mods.AlchemistNPCReforged.Ogre");
+            string ThunderBird = Language.GetTextValue("Mods.AlchemistNPCReforged.ThunderBird");
+            string QueenJellyfish = Language.GetTextValue("Mods.AlchemistNPCReforged.QueenJellyfish");
+            string CountEcho = Language.GetTextValue("Mods.AlchemistNPCReforged.CountEcho");
+            string GraniteEnergyStorm = Language.GetTextValue("Mods.AlchemistNPCReforged.GraniteEnergyStorm");
+            string TheBuriedChampion = Language.GetTextValue("Mods.AlchemistNPCReforged.TheBuriedChampion");
+            string TheStarScouter = Language.GetTextValue("Mods.AlchemistNPCReforged.TheStarScouter");
+            string BoreanStrider = Language.GetTextValue("Mods.AlchemistNPCReforged.BoreanStrider");
+            string CoznixTheFallenBeholder = Language.GetTextValue("Mods.AlchemistNPCReforged.CoznixTheFallenBeholder");
+            string TheLich = Language.GetTextValue("Mods.AlchemistNPCReforged.TheLich");
+            string AbyssionTheForgottenOne = Language.GetTextValue("Mods.AlchemistNPCReforged.AbyssionTheForgottenOne");
+            string TheRagnarok = Language.GetTextValue("Mods.AlchemistNPCReforged.TheRagnarok");
 
             //ElementsAwoken
-            string Wasteland = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Wasteland");
-            string Infernace = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Infernace");
-            string ScourgeFighter = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ScourgeFighter");
-            string Regaroth = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Regaroth");
-            string TheCelestials = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheCelestials");
-            string Permafrost = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Permafrost");
-            string Obsidious = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Obsidious");
-            string Aqueous = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Aqueous");
-            string TempleKeepers = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TempleKeepers");
-            string Guardian = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Guardian");
-            string Volcanox = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Volcanox");
-            string VoidLevi = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.VoidLevi");
-            string Azana = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Azana");
-            string Ancients = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Ancients");
+            string Wasteland = Language.GetTextValue("Mods.AlchemistNPCReforged.Wasteland");
+            string Infernace = Language.GetTextValue("Mods.AlchemistNPCReforged.Infernace");
+            string ScourgeFighter = Language.GetTextValue("Mods.AlchemistNPCReforged.ScourgeFighter");
+            string Regaroth = Language.GetTextValue("Mods.AlchemistNPCReforged.Regaroth");
+            string TheCelestials = Language.GetTextValue("Mods.AlchemistNPCReforged.TheCelestials");
+            string Permafrost = Language.GetTextValue("Mods.AlchemistNPCReforged.Permafrost");
+            string Obsidious = Language.GetTextValue("Mods.AlchemistNPCReforged.Obsidious");
+            string Aqueous = Language.GetTextValue("Mods.AlchemistNPCReforged.Aqueous");
+            string TempleKeepers = Language.GetTextValue("Mods.AlchemistNPCReforged.TempleKeepers");
+            string Guardian = Language.GetTextValue("Mods.AlchemistNPCReforged.Guardian");
+            string Volcanox = Language.GetTextValue("Mods.AlchemistNPCReforged.Volcanox");
+            string VoidLevi = Language.GetTextValue("Mods.AlchemistNPCReforged.VoidLevi");
+            string Azana = Language.GetTextValue("Mods.AlchemistNPCReforged.Azana");
+            string Ancients = Language.GetTextValue("Mods.AlchemistNPCReforged.Ancients");
 
             //Redemption
-            string KingChicken = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.KingChicken");
-            string ThornBane = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ThornBane");
-            string TheKeeper = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheKeeper");
-            string XenoCrystal = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.XenoCrystal");
-            string IEye = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.IEye");
-            string KingSlayer = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.KingSlayer");
-            string V1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.V1");
-            string V2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.V2");
-            string V3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.V3");
-            string PZ = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.PZ");
-            string ThornRematch = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ThornRematch");
-            string Nebuleus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Nebuleus");
+            string KingChicken = Language.GetTextValue("Mods.AlchemistNPCReforged.KingChicken");
+            string ThornBane = Language.GetTextValue("Mods.AlchemistNPCReforged.ThornBane");
+            string TheKeeper = Language.GetTextValue("Mods.AlchemistNPCReforged.TheKeeper");
+            string XenoCrystal = Language.GetTextValue("Mods.AlchemistNPCReforged.XenoCrystal");
+            string IEye = Language.GetTextValue("Mods.AlchemistNPCReforged.IEye");
+            string KingSlayer = Language.GetTextValue("Mods.AlchemistNPCReforged.KingSlayer");
+            string V1 = Language.GetTextValue("Mods.AlchemistNPCReforged.V1");
+            string V2 = Language.GetTextValue("Mods.AlchemistNPCReforged.V2");
+            string V3 = Language.GetTextValue("Mods.AlchemistNPCReforged.V3");
+            string PZ = Language.GetTextValue("Mods.AlchemistNPCReforged.PZ");
+            string ThornRematch = Language.GetTextValue("Mods.AlchemistNPCReforged.ThornRematch");
+            string Nebuleus = Language.GetTextValue("Mods.AlchemistNPCReforged.Nebuleus");
 
             //SacredTools
-            string Decree = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Decree");
-            string FlamingPumpkin = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.FlamingPumpkin");
-            string Jensen = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Jensen");
-            string Araneas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Araneas");
-            string Raynare = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Raynare");
-            string Primordia = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Primordia");
-            string Abaddon = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Abaddon");
-            string Araghur = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Araghur");
-            string Lunarians = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Lunarians");
-            string Challenger = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Challenger");
-            string Spookboi = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Spookboi");
+            string Decree = Language.GetTextValue("Mods.AlchemistNPCReforged.Decree");
+            string FlamingPumpkin = Language.GetTextValue("Mods.AlchemistNPCReforged.FlamingPumpkin");
+            string Jensen = Language.GetTextValue("Mods.AlchemistNPCReforged.Jensen");
+            string Araneas = Language.GetTextValue("Mods.AlchemistNPCReforged.Araneas");
+            string Raynare = Language.GetTextValue("Mods.AlchemistNPCReforged.Raynare");
+            string Primordia = Language.GetTextValue("Mods.AlchemistNPCReforged.Primordia");
+            string Abaddon = Language.GetTextValue("Mods.AlchemistNPCReforged.Abaddon");
+            string Araghur = Language.GetTextValue("Mods.AlchemistNPCReforged.Araghur");
+            string Lunarians = Language.GetTextValue("Mods.AlchemistNPCReforged.Lunarians");
+            string Challenger = Language.GetTextValue("Mods.AlchemistNPCReforged.Challenger");
+            string Spookboi = Language.GetTextValue("Mods.AlchemistNPCReforged.Spookboi");
 
             //SpiritMod
-            string Scarabeus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Scarabeus");
-            string Bane = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Bane");
-            string Flier = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Flier");
-            string Raider = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Raider");
-            string Infernon = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Infernon");
-            string Dusking = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Dusking");
-            string EtherialUmbra = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EtherialUmbra");
-            string IlluminantMaster = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.IlluminantMaster");
-            string Atlas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Atlas");
-            string Overseer = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Overseer");
+            string Scarabeus = Language.GetTextValue("Mods.AlchemistNPCReforged.Scarabeus");
+            string Bane = Language.GetTextValue("Mods.AlchemistNPCReforged.Bane");
+            string Flier = Language.GetTextValue("Mods.AlchemistNPCReforged.Flier");
+            string Raider = Language.GetTextValue("Mods.AlchemistNPCReforged.Raider");
+            string Infernon = Language.GetTextValue("Mods.AlchemistNPCReforged.Infernon");
+            string Dusking = Language.GetTextValue("Mods.AlchemistNPCReforged.Dusking");
+            string EtherialUmbra = Language.GetTextValue("Mods.AlchemistNPCReforged.EtherialUmbra");
+            string IlluminantMaster = Language.GetTextValue("Mods.AlchemistNPCReforged.IlluminantMaster");
+            string Atlas = Language.GetTextValue("Mods.AlchemistNPCReforged.Atlas");
+            string Overseer = Language.GetTextValue("Mods.AlchemistNPCReforged.Overseer");
 
             //Enigma
-            string Sharkron = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Sharkron");
-            string Hypothema = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Hypothema");
-            string Ragnar = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Ragnar");
-            string AnDio = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.AnDio");
-            string Annihilator = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Annihilator");
-            string Slybertron = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Slybertron");
-            string SteamTrain = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.SteamTrain");
+            string Sharkron = Language.GetTextValue("Mods.AlchemistNPCReforged.Sharkron");
+            string Hypothema = Language.GetTextValue("Mods.AlchemistNPCReforged.Hypothema");
+            string Ragnar = Language.GetTextValue("Mods.AlchemistNPCReforged.Ragnar");
+            string AnDio = Language.GetTextValue("Mods.AlchemistNPCReforged.AnDio");
+            string Annihilator = Language.GetTextValue("Mods.AlchemistNPCReforged.Annihilator");
+            string Slybertron = Language.GetTextValue("Mods.AlchemistNPCReforged.Slybertron");
+            string SteamTrain = Language.GetTextValue("Mods.AlchemistNPCReforged.SteamTrain");
 
             //pinky
-            string SunlightTrader = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.SunlightTrader");
-            string THOFC = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.THOFC");
-            string MythrilSlime = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.MythrilSlime");
-            string Valdaris = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Valdaris");
-            string Gatekeeper = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Gatekeeper");
+            string SunlightTrader = Language.GetTextValue("Mods.AlchemistNPCReforged.SunlightTrader");
+            string THOFC = Language.GetTextValue("Mods.AlchemistNPCReforged.THOFC");
+            string MythrilSlime = Language.GetTextValue("Mods.AlchemistNPCReforged.MythrilSlime");
+            string Valdaris = Language.GetTextValue("Mods.AlchemistNPCReforged.Valdaris");
+            string Gatekeeper = Language.GetTextValue("Mods.AlchemistNPCReforged.Gatekeeper");
 
             //AAMod
-            string Monarch = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Monarch");
-            string Grips = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Grips");
-            string Broodmother = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Broodmother");
-            string Hydra = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Hydra");
-            string Serpent = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Serpent");
-            string Djinn = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Djinn");
-            string Retriever = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Retriever");
-            string RaiderU = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.RaiderU");
-            string Orthrus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Orthrus");
-            string EFish = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EFish");
-            string Nightcrawler = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Nightcrawler");
-            string Daybringer = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Daybringer");
-            string Yamata = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Yamata");
-            string Akuma = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Akuma");
-            string Zero = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Zero");
-            string Shen = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Shen");
-            string ShenGrips = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ShenGrips");
+            string Monarch = Language.GetTextValue("Mods.AlchemistNPCReforged.Monarch");
+            string Grips = Language.GetTextValue("Mods.AlchemistNPCReforged.Grips");
+            string Broodmother = Language.GetTextValue("Mods.AlchemistNPCReforged.Broodmother");
+            string Hydra = Language.GetTextValue("Mods.AlchemistNPCReforged.Hydra");
+            string Serpent = Language.GetTextValue("Mods.AlchemistNPCReforged.Serpent");
+            string Djinn = Language.GetTextValue("Mods.AlchemistNPCReforged.Djinn");
+            string Retriever = Language.GetTextValue("Mods.AlchemistNPCReforged.Retriever");
+            string RaiderU = Language.GetTextValue("Mods.AlchemistNPCReforged.RaiderU");
+            string Orthrus = Language.GetTextValue("Mods.AlchemistNPCReforged.Orthrus");
+            string EFish = Language.GetTextValue("Mods.AlchemistNPCReforged.EFish");
+            string Nightcrawler = Language.GetTextValue("Mods.AlchemistNPCReforged.Nightcrawler");
+            string Daybringer = Language.GetTextValue("Mods.AlchemistNPCReforged.Daybringer");
+            string Yamata = Language.GetTextValue("Mods.AlchemistNPCReforged.Yamata");
+            string Akuma = Language.GetTextValue("Mods.AlchemistNPCReforged.Akuma");
+            string Zero = Language.GetTextValue("Mods.AlchemistNPCReforged.Zero");
+            string Shen = Language.GetTextValue("Mods.AlchemistNPCReforged.Shen");
+            string ShenGrips = Language.GetTextValue("Mods.AlchemistNPCReforged.ShenGrips");
 
             if (item.type == ItemID.KingSlimeBossBag)
             {

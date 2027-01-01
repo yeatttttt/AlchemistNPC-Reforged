@@ -10,7 +10,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ObjectData;
 using Terraria.DataStructures;
 
-namespace AlchemistNPCRebornAgain.Tiles
+namespace AlchemistNPCReforged.Tiles
 {
 	public class HoloprojectorOcean : ModTile
 	{

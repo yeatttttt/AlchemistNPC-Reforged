@@ -28,7 +28,7 @@ foreach($m in [regex]::Matches($native,'(?m)^\t{5}(\w+): "\{\$([^}]+)\}"\r?$')){
 }
 if($aliases.Count -ne $keys.Count){throw 'Native alias count changed'}
 if($native -notmatch '(?m)^\t{5}Princess_LovesNPC: I like \{NPCName\}\.\r?$'){throw 'Unrelated Princess line changed'}
-if($npc -notmatch 'numTownNPCs >= 3 && AlchemistNPCRebornAgain\.modConfiguration\.ArchitectSpawn' -or $npc -notmatch 'NPC\.Happiness\.SetBiomeAffection' -or $npc -notmatch 'NPC\.Happiness\.SetNPCAffection'){throw 'Architect reachable native happiness contract changed'}
+if($npc -notmatch 'numTownNPCs >= 3 && AlchemistNPCReforged\.modConfiguration\.ArchitectSpawn' -or $npc -notmatch 'NPC\.Happiness\.SetBiomeAffection' -or $npc -notmatch 'NPC\.Happiness\.SetNPCAffection'){throw 'Architect reachable native happiness contract changed'}
 if($ru -match '(?m)^\s*TownNPCMood:'){throw 'RU now defines mood keys; extend fallback contract'}
 foreach($key in $keys){
  if(!$sourceKeys.ContainsKey($key) -or [string]::IsNullOrWhiteSpace($sourceKeys[$key]) -or $sourceKeys[$key].Contains('{$')){throw "Missing own literal $key"}

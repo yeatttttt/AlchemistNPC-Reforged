@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class ChaingunMeatGrinder : ModItem
 	{
@@ -94,7 +94,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.ChainGun);
 			recipe.AddIngredient(ItemID.ShroomiteBar, 20);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 20);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 20);
 			recipe.AddIngredient(null, "AlchemicalBundle");
 			recipe.AddIngredient(null, "EmagledFragmentation", 150);
 			recipe.AddTile(null, "MateriaTransmutator");

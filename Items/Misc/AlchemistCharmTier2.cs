@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
 	public class AlchemistCharmTier2 : ModItem
 	{
@@ -37,8 +37,8 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 		{
 			Recipe recipe = Recipe.Create(Item.type);
 			recipe.AddIngredient(null, "AlchemistCharmTier1");
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar", 15);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 20);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilBar", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 20);
 			recipe.AddTile(TileID.Anvils);
 			recipe.Register();
 		}

@@ -1,10 +1,10 @@
-﻿using AlchemistNPCRebornAgain.Extensions;
+﻿using AlchemistNPCReforged.Extensions;
 using Terraria;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Head)]
 	public class Skyline222Hair : ModItem

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
     public class ImmortalityFieldProjector : ModItem
     {

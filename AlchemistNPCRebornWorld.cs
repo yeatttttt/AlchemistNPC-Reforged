@@ -17,10 +17,10 @@ using Terraria.DataStructures;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria.GameContent;
 using System;
-using AlchemistNPCRebornAgain.Interface;
+using AlchemistNPCReforged.Interface;
 using Terraria.ModLoader.Config;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
     public class AlchemistNPCRebornWorld : ModSystem
     {
@@ -642,7 +642,7 @@ namespace AlchemistNPCRebornAgain
             if (MouseTextIndex != -1)
             {
                 layers.Insert(MouseTextIndex, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Shop Selector",
+                    "AlchemistNPCReforged: Shop Selector",
                     delegate
                     {
                         if (ShopChangeUI.visible)
@@ -658,7 +658,7 @@ namespace AlchemistNPCRebornAgain
             if (MouseTextIndexA != -1)
             {
                 layers.Insert(MouseTextIndexA, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Shop Selector A",
+                    "AlchemistNPCReforged: Shop Selector A",
                     delegate
                     {
                         if (ShopChangeUIA.visible)
@@ -674,7 +674,7 @@ namespace AlchemistNPCRebornAgain
             if (MouseTextIndexO != -1)
             {
                 layers.Insert(MouseTextIndexO, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Shop Selector O",
+                    "AlchemistNPCReforged: Shop Selector O",
                     delegate
                     {
                         if (ShopChangeUIO.visible)
@@ -690,7 +690,7 @@ namespace AlchemistNPCRebornAgain
             if (MouseTextIndexM != -1)
             {
                 layers.Insert(MouseTextIndexM, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Shop Selector M",
+                    "AlchemistNPCReforged: Shop Selector M",
                     delegate
                     {
                         if (ShopChangeUIM.visible)
@@ -707,7 +707,7 @@ namespace AlchemistNPCRebornAgain
             if (MouseTextIndexH != -1)
             {
                 layers.Insert(MouseTextIndexH, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Healing UI",
+                    "AlchemistNPCReforged: Healing UI",
                     delegate
                     {
                         if (HealingUI.visible)
@@ -740,28 +740,28 @@ namespace AlchemistNPCRebornAgain
             if (LocatorArrowIndex != -1)
             {
                 layers.Insert(LocatorArrowIndex, new LegacyGameInterfaceLayer(
-                    "AlchemistNPCRebornAgain: Locator Arrow",
+                    "AlchemistNPCReforged: Locator Arrow",
                     delegate
                     {
                         Player player = Main.LocalPlayer;
-                        if (player.accCritterGuide && AlchemistNPCRebornAgain.modConfiguration.LifeformAnalyzer)
+                        if (player.accCritterGuide && AlchemistNPCReforged.modConfiguration.LifeformAnalyzer)
                         {
                             for (int v = 0; v < 200; ++v)
                             {
                                 NPC npc = Main.npc[v];
-                                if (npc.active && npc.rarity >= 1 && !AlchemistNPCRebornAgain.modConfiguration.DisabledLocatorNpcs.Contains(new NPCDefinition(npc.type)))
+                                if (npc.active && npc.rarity >= 1 && !AlchemistNPCReforged.modConfiguration.DisabledLocatorNpcs.Contains(new NPCDefinition(npc.type)))
                                 {
                                     // Adapted from Census mod
                                     Vector2 playerCenter = Main.LocalPlayer.Center + new Vector2(0, Main.LocalPlayer.gfxOffY);
                                     var vector = npc.Center - playerCenter;
                                     var distance = vector.Length();
-                                    if (distance > 40 && distance <= AlchemistNPCRebornAgain.modConfiguration.LocatorRange)
+                                    if (distance > 40 && distance <= AlchemistNPCReforged.modConfiguration.LocatorRange)
                                     {
                                         var offset = Vector2.Normalize(vector) * Math.Min(70, distance - 20);
                                         float rotation = vector.ToRotation() + (float)(Math.PI / 2);
                                         var drawPosition = playerCenter - Main.screenPosition + offset;
                                         float fade = Math.Min(1f, (distance - 20) / 70);
-											Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Projectiles/LocatorProjectile").Value, drawPosition, null, Color.White * fade, rotation, TextureAssets.Cursors[1].Size() / 2, Vector2.One, SpriteEffects.None, 0);
+											Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Projectiles/LocatorProjectile").Value, drawPosition, null, Color.White * fade, rotation, TextureAssets.Cursors[1].Size() / 2, Vector2.One, SpriteEffects.None, 0);
                                     }
                                 }
                             }

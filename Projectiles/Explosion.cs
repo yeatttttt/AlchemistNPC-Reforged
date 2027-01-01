@@ -7,9 +7,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
-using AlchemistNPCRebornAgain.Items.Weapons;
+using AlchemistNPCReforged.Items.Weapons;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class Explosion : ModProjectile
 	{

@@ -5,7 +5,7 @@ using ReLogic.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -15,17 +15,17 @@ using Terraria.Localization;
 using Terraria.UI;
 using Terraria.DataStructures;
 using Terraria.GameContent.UI;
-using AlchemistNPCRebornAgain.Interface;
-using AlchemistNPCRebornAgain.Items;
+using AlchemistNPCReforged.Interface;
+using AlchemistNPCReforged.Items;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
-	public class AlchemistNPCRebornAgain : Mod
+	public class AlchemistNPCReforged : Mod
 	{
-		public AlchemistNPCRebornAgain() {}
+		public AlchemistNPCReforged() {}
 
         public static Mod Instance;
-        internal static AlchemistNPCRebornAgain instance;
+        internal static AlchemistNPCReforged instance;
         internal static ModConfiguration modConfiguration;
         public static ModKeybind LampLight;
         public static ModKeybind DiscordBuff;
@@ -36,8 +36,8 @@ namespace AlchemistNPCRebornAgain
         public static int DTH = 0;
         public static float ppx = 0f;
         public static float ppy = 0f;
-        public static string GithubUserName { get { return "FerrisComplex"; } }
-        public static string GithubProjectName { get { return "AlchemistNPCRebornAgain"; } }
+        public static string GithubUserName { get { return "yeatttttt"; } }
+        public static string GithubProjectName { get { return "AlchemistNPC-Reforged"; } }
         private UserInterface alchemistUserInterface;
         internal ShopChangeUI alchemistUI;
         private UserInterface alchemistUserInterfaceA;
@@ -97,7 +97,7 @@ namespace AlchemistNPCRebornAgain
             }
             if (!Main.dedServ)
             {
-                EquipLoader.AddEquipTexture(this, "AlchemistNPCRebornAgain/Items/Armor/somebody0214Robe_Legs", EquipType.Legs, name: "somebody0214Robe_Legs");
+                EquipLoader.AddEquipTexture(this, "AlchemistNPCReforged/Items/Armor/somebody0214Robe_Legs", EquipType.Legs, name: "somebody0214Robe_Legs");
             }
 
             
@@ -146,72 +146,72 @@ namespace AlchemistNPCRebornAgain
          {
                  ItemID.EaterMask, ItemID.BrainMask
          });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:EvilMask", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:EvilMask", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.cultist"), new int[]
          {
                  ItemID.BossMaskCultist, ItemID.WhiteLunaticHood, ItemID.BlueLunaticHood
          });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:CultistMask", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:CultistMask", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.tier3HardmodeBar"), new int[]
          {
                  ItemID.AdamantiteBar, ItemID.TitaniumBar
          });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:Tier3Bar", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:Tier3Bar", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.hardmodeComponent"), new int[]
          {
                  ItemID.CursedFlame, ItemID.Ichor
          });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:HardmodeComponent", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:HardmodeComponent", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.evilBar"), new int[]
          {
                  ItemID.DemoniteBar, ItemID.CrimtaneBar
          });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:EvilBar", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:EvilBar", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.evilMushroom"), new int[]
              {
                  ItemID.VileMushroom, ItemID.ViciousMushroom
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:EvilMush", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:EvilMush", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.evilComponent"), new int[]
              {
                  ItemID.ShadowScale, ItemID.TissueSample
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:EvilComponent", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:EvilComponent", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.evilDrop"), new int[]
              {
                  ItemID.RottenChunk, ItemID.Vertebrae
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:EvilDrop", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:EvilDrop", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.tier2anvil"), new int[]
              {
                  ItemID.MythrilAnvil, ItemID.OrichalcumAnvil
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyAnvil", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyAnvil", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.tier2forge"), new int[]
              {
                  ItemID.AdamantiteForge, ItemID.TitaniumForge
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyForge", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyForge", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.tier1anvil"), new int[]
              {
                  ItemID.IronAnvil, ItemID.LeadAnvil
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyPreHMAnvil", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyPreHMAnvil", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.CelestialWings"), new int[]
              {
                  ItemID.WingsSolar, ItemID.WingsNebula, ItemID.WingsStardust, ItemID.WingsVortex
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyCelestialWings", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyCelestialWings", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.LunarHamaxe"), new int[]
              {
                  ItemID.LunarHamaxeSolar, ItemID.LunarHamaxeNebula, ItemID.LunarHamaxeStardust, ItemID.LunarHamaxeVortex
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyLunarHamaxe", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyLunarHamaxe", group);
             group = new RecipeGroup(() => Language.GetTextValue("LegacyMisc.37") + " " + this.GetLocalizationKey("Misc.tier3Watch"), new int[]
              {
                  ItemID.GoldWatch, ItemID.PlatinumWatch
              });
-            RecipeGroup.RegisterGroup("AlchemistNPCRebornAgain:AnyWatch", group);
+            RecipeGroup.RegisterGroup("AlchemistNPCReforged:AnyWatch", group);
 
         }
 
@@ -253,15 +253,15 @@ namespace AlchemistNPCRebornAgain
                 .Register();
 
             Recipe.Create(ItemID.Stopwatch)
-                .AddRecipeGroup("AlchemistNPCRebornAgain:AnyWatch")
+                .AddRecipeGroup("AlchemistNPCReforged:AnyWatch")
                 .AddIngredient(ItemID.HermesBoots)
                 .AddIngredient(ItemID.Wire, 15)
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();
 
             Recipe.Create(ItemID.DPSMeter)
-                .AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar", 10)
-                .AddRecipeGroup("AlchemistNPCRebornAgain:AnyWatch")
+                .AddRecipeGroup("AlchemistNPCReforged:EvilBar", 10)
+                .AddRecipeGroup("AlchemistNPCReforged:AnyWatch")
                 .AddIngredient(ItemID.Wire, 25)
                 .AddIngredient(ItemID.Chain)
                 .AddTile(TileID.TinkerersWorkbench)
@@ -271,8 +271,8 @@ namespace AlchemistNPCRebornAgain
                 .AddIngredient(ItemID.TallyCounter)
                 .AddIngredient(ItemID.BlackLens)
                 .AddIngredient(ItemID.AntlionMandible)
-                .AddRecipeGroup("AlchemistNPCRebornAgain:EvilDrop")
-                .AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent")
+                .AddRecipeGroup("AlchemistNPCReforged:EvilDrop")
+                .AddRecipeGroup("AlchemistNPCReforged:EvilComponent")
                 .AddIngredient(ItemID.Feather)
                 .AddIngredient(ItemID.TatteredCloth)
                 .AddIngredient(ItemID.Bone)

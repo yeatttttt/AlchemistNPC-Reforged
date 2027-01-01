@@ -12,8 +12,8 @@ using Terraria.UI;
 using System;
 using Terraria.ID;
 using System.Linq;
-using AlchemistNPCRebornAgain.NPCs;
-using AlchemistNPCRebornAgain.Items.Misc;
+using AlchemistNPCReforged.NPCs;
+using AlchemistNPCReforged.Items.Misc;
 using ReLogic.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework;
@@ -46,12 +46,12 @@ using Terraria.Localization;
 using Terraria.UI;
 using Terraria.GameInput;
 
-namespace AlchemistNPCRebornAgain.Interface
+namespace AlchemistNPCReforged.Interface
 {
 	class DimensionalCasketUI : UIState
 	{
 		/*
-		Mod mod = ModLoader.GetMod("AlchemistNPCRebornAgain");
+		Mod mod = ModLoader.GetMod("AlchemistNPCReforged");
 		public static bool forcetalk = false;
 		public static int k = -1;
 		public UIPanel DimensionalCasketPanel;

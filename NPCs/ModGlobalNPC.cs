@@ -36,11 +36,11 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 using Terraria.GameContent.ItemDropRules;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
-using AlchemistNPCRebornAgain.Extensions.SubMods;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
+using AlchemistNPCReforged.Extensions.SubMods;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     public class ModGlobalNPC : GlobalNPC
     {
@@ -200,10 +200,10 @@ namespace AlchemistNPCRebornAgain.NPCs
                     foreach (Item item in items)
                     {
 						if (item == null || item.type == ItemID.None) continue;
-                        item.shopCustomPrice *= AlchemistNPCRebornAgain.modConfiguration.PotsPriceMulti;
+                        item.shopCustomPrice *= AlchemistNPCReforged.modConfiguration.PotsPriceMulti;
                         if (ModLoader.TryGetMod("CalamityMod", out Mod Calamity))
                         {
-                            if (AlchemistNPCRebornAgain.modConfiguration.RevPrices && CalamityModRevengeance)
+                            if (AlchemistNPCReforged.modConfiguration.RevPrices && CalamityModRevengeance)
                             {
                                 item.shopCustomPrice += item.shopCustomPrice / 2;
                             }
@@ -366,7 +366,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				if (kc == 2)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.UgandanKnucklesChat1"), 255, 255, 255);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.UgandanKnucklesChat1"), 255, 255, 255);
 				}
 				if (kc < 180)
 				{
@@ -422,37 +422,37 @@ namespace AlchemistNPCRebornAgain.NPCs
 					npc.position.X = player.position.X;
 					if (player.name == "Dipper" || player.name == "Mabel" || player.name == "Stanford" || player.name == "Stanlee" || player.name == "Stan")
 					{
-						Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat4"), 10, 255, 10);	
+						Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat4"), 10, 255, 10);
 					}
 					else
 					{
-						Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat5"), 10, 255, 10);
+						Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat5"), 10, 255, 10);
 					}
 					start = true;
 				}
 				var source = npc.GetSource_FromAI();
 				if (npc.life <= npc.lifeMax*0.6f && !i1)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat6"), 10, 255, 10);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat6"), 10, 255, 10);
 					Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("VoodooDoll").Type);
 					i1 = true;
 				}
 				if (npc.life <= npc.lifeMax*0.4f && !i2)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat6"), 10, 255, 10);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat6"), 10, 255, 10);
 					Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("ScreamingHead").Type);
 					i2 = true;
 				}
 				if (npc.life <= npc.lifeMax*0.2f && !i3)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat6"), 10, 255, 10);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat6"), 10, 255, 10);
 					Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("CursedMirror").Type);
 					i3 = true;
 				}
 				if (npc.life <= (npc.lifeMax - npc.lifeMax/4) && !intermission1 && !stop1)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat7"), 30, 255, 30);
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat8"), 30, 255, 30);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat7"), 30, 255, 30);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat8"), 30, 255, 30);
 					npc.dontTakeDamage = true;
 					intermission1 = true;
 				}
@@ -472,8 +472,8 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				if (npc.life <= npc.lifeMax/2 && !phase2)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat9"), 150, 100, 30);
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat10"), 150, 100, 30);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat9"), 150, 100, 30);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat10"), 150, 100, 30);
 					phase2 = true;
 					for (int index1 = 0; index1 < 30; ++index1)
 					{
@@ -484,9 +484,9 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				if (npc.life <= npc.lifeMax/4 && !intermission2 && !stop2)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat11"), 210, 50, 20);
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat12"), 210, 50, 20);
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat13"), 210, 50, 10);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat11"), 210, 50, 20);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat12"), 210, 50, 20);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat13"), 210, 50, 10);
 					npc.dontTakeDamage = true;
 					intermission2 = true;
 				}
@@ -506,8 +506,8 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				if (npc.life <= npc.lifeMax*0.15f && !phase3)
 				{
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat14"), 255, 0, 0);
-					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCRebornAgain.BillCipherChat15"), 255, 0, 0);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat14"), 255, 0, 0);
+					Main.NewText(Language.GetTextValue("Mods.AlchemistNPCReforged.BillCipherChat15"), 255, 0, 0);
 					phase3 = true;
 				}
 			}
@@ -1060,7 +1060,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         private sealed class ReversivityCoinCondition : IItemDropRuleCondition
         {
             public bool CanDrop(DropAttemptInfo info) =>
-                info.IsExpertMode && AlchemistNPCRebornAgain.modConfiguration?.CoinsDrop == true;
+                info.IsExpertMode && AlchemistNPCReforged.modConfiguration?.CoinsDrop == true;
             public bool CanShowItemDropInUI() => true;
             public string GetConditionDescription() => new Terraria.GameContent.ItemDropRules.Conditions.IsExpert().GetConditionDescription();
         }
@@ -1130,7 +1130,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         private sealed class TornNotesEnabledCondition : IItemDropRuleCondition
         {
-            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TornNotesDrop == true;
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCReforged.modConfiguration?.TornNotesDrop == true;
             public bool CanShowItemDropInUI() => true;
             public string GetConditionDescription() => null;
         }
@@ -1151,7 +1151,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         }
         private sealed class TinkererEnabledCondition : IItemDropRuleCondition
         {
-            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TinkererSpawn == true;
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCReforged.modConfiguration?.TinkererSpawn == true;
             public bool CanShowItemDropInUI() => true;
             public string GetConditionDescription() => null;
         }

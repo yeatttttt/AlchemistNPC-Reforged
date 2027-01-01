@@ -12,7 +12,7 @@ using Terraria.UI;
 using System;
 using Terraria.ID;
 using System.Linq;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using ReLogic.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework;
@@ -27,7 +27,7 @@ using Terraria.Audio;
 using System;
 using Terraria.ID;
 using System.Linq;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 using ReLogic.Content;
 using Terraria.Utilities;
 using System.Collections.Generic;
@@ -46,7 +46,7 @@ using Terraria.Localization;
 using Terraria.UI;
 using Terraria.GameInput;
 
-namespace AlchemistNPCRebornAgain.Interface
+namespace AlchemistNPCReforged.Interface
 {
 		class HealingUI : UIState
 	{
@@ -66,9 +66,9 @@ namespace AlchemistNPCRebornAgain.Interface
 			HealingUIPanel.OnLeftMouseDown += new UIElement.MouseEvent(DragStart);
 			HealingUIPanel.OnLeftMouseUp += new UIElement.MouseEvent(DragEnd);
 			
-			Mod mod = AlchemistNPCRebornAgain.Instance;
-			Asset<Texture2D> Yes = ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/Yes");
-			Asset<Texture2D> No = ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/No");
+			Mod mod = AlchemistNPCReforged.Instance;
+			Asset<Texture2D> Yes = ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/Yes");
+			Asset<Texture2D> No = ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/No");
 			//Texture2D Yes = mod.GetTexture("Interface/Yes");
 			//Texture2D No = mod.GetTexture("Interface/No");
 

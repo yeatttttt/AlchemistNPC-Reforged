@@ -5,7 +5,7 @@ using Terraria.GameContent.UI;
 using Terraria.Localization;
 using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
     public class ReversivityCoinTier4Data : CustomCurrencySingleCoin
     {

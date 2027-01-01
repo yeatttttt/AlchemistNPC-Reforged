@@ -3,7 +3,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	[AutoloadEquip(EquipType.Wings)]
 	public class TwilightWings : ModItem
@@ -44,7 +44,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(null, "BigBirdLamp");
 			recipe.AddIngredient(null, "EmagledFragmentation", 50);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:AnyCelestialWings");
+			recipe.AddRecipeGroup("AlchemistNPCReforged:AnyCelestialWings");
 			recipe.AddTile(null, "WingoftheWorld");
 			recipe.Register();
 		}

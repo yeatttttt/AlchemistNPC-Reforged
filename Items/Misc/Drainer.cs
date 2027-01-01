@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions.SubMods;
+using AlchemistNPCReforged.Extensions.SubMods;
 using CalamityMod.CalPlayer;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -11,7 +11,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Terraria.Chat;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
     public class Drainer : ModItem
     {

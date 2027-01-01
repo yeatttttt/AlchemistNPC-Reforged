@@ -1,6 +1,6 @@
 ﻿using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain.Prefixes
+namespace AlchemistNPCReforged.Prefixes
 {
 
     public class InvalidPrefix : ModPrefix

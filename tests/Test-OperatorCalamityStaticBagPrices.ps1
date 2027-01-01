@@ -62,7 +62,7 @@ namespace LegacyCalamityBagFixture {
   }
  }
  public class ModConfiguration {public bool CoinsDrop;}
- public static class AlchemistNPCRebornAgain {
+ public static class AlchemistNPCReforged {
   public static ModConfiguration modConfiguration;
   public static int ReversivityCoinTier1ID=17,ReversivityCoinTier2ID=23,ReversivityCoinTier3ID=41,ReversivityCoinTier4ID=52,ReversivityCoinTier5ID=65,ReversivityCoinTier6ID=79;
  }
@@ -80,7 +80,7 @@ namespace LegacyCalamityBagFixture {
  public static class Test {
   static int checks;
   static void Assert(bool ok,string label){if(!ok)throw new Exception(label);checks++;}
-  static void Config(bool? setting)=>AlchemistNPCRebornAgain.modConfiguration=setting.HasValue?new ModConfiguration{CoinsDrop=setting.Value}:null;
+  static void Config(bool? setting)=>AlchemistNPCReforged.modConfiguration=setting.HasValue?new ModConfiguration{CoinsDrop=setting.Value}:null;
   static void Price(Item item,int id,int expectedPrice,int expectedCurrency,string label){
    Assert(item!=null&&item.type==id&&item.shopCustomPrice==expectedPrice&&item.shopSpecialCurrency==expectedCurrency,label);
   }

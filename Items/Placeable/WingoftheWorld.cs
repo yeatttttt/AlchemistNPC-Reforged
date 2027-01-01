@@ -4,7 +4,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
 	public class WingoftheWorld : ModItem
 	{
@@ -29,7 +29,7 @@ namespace AlchemistNPCRebornAgain.Items.Placeable
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.Wood, 25);
 			recipe.AddIngredient(ItemID.Book, 1);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
 			recipe.AddTile(TileID.Anvils);
 			recipe.Register();
 		}

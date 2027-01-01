@@ -12,7 +12,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Projectiles.Minions
+namespace AlchemistNPCReforged.Projectiles.Minions
 {
     public class LittleWitchMonster : ModProjectile
     {

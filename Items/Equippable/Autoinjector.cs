@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
     public class Autoinjector : ModItem
     {
@@ -61,7 +61,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
             recipe.AddIngredient(null, "RangerCombination", 30);
             recipe.AddIngredient(null, "MageCombination", 30);
             recipe.AddIngredient(null, "SummonerCombination", 30);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 25);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 25);
             recipe.AddIngredient(ItemID.ChlorophyteBar, 25);
             recipe.AddIngredient(ItemID.ShroomiteBar, 25);
             recipe.AddIngredient(ItemID.SpectreBar, 25);
@@ -73,7 +73,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
             recipe.Register();
             recipe = CreateRecipe();
             recipe.AddIngredient(null, "WatcherAmulet", 1);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 25);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 25);
             recipe.AddIngredient(ItemID.ChlorophyteBar, 25);
             recipe.AddIngredient(ItemID.ShroomiteBar, 25);
             recipe.AddIngredient(ItemID.SpectreBar, 25);

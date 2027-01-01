@@ -6,10 +6,10 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
 	public class MoneyVacuum : ModItem
 	{

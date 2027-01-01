@@ -1,7 +1,7 @@
 # Original Emagled Fragmentation conversion; exact extracted registration, no game/network.
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..'
-$source=Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCRebornAgain.cs')
+$source=Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCReforged.cs')
 $matches=[regex]::Matches($source,'(?s)Recipe\.Create\(ItemID\.Fragment(?:Stardust|Nebula|Vortex|Solar)\b[^;]+;')
 if($matches.Count-ne 4){throw 'Expected four independent pillar recipes'}
 $recipes=($matches|ForEach-Object Value) -join "`n"

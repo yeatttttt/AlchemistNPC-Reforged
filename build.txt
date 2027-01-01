@@ -1,7 +1,8 @@
-displayName = Alchemist NPC Reborn Again...
-author = FerrisCG, Secretik, AlchemistNPC Team
-version = 0.84
+displayName = AlchemistNPC: Reforged
+author = AlchemistNPC Team, Secretik, FerrisCG, Reforged contributors
+version = 0.85.0
+homepage = https://github.com/yeatttttt/AlchemistNPC-Reforged
 weakReferences = Census, CalamityMod, CalamityModMusic, ThoriumMod, FargowiltasSouls, Fargowiltas
 includeSource = true
 sortAfter = Census, CalamityMod, CalamityModMusic, ThoriumMod, FargowiltasSouls, Fargowiltas
-buildIgnore = *.mp3, *.ogg, *.user, *desktop.ini, *.ps1, *.csproj, *.sln, *launchSettings.json, tests/*
+buildIgnore = Sounds/*, *.mp3, *.ogg, *.wav, *.flac, *.m4a, *.opus, *.aac, *.aif, *.aiff, *.wma, *.mid, *.midi, *.xnb, *.mp4, *.webm, *.user, *desktop.ini, *.ps1, *.csproj, *.sln, *launchSettings.json, tests/*, artifacts/*, README.md

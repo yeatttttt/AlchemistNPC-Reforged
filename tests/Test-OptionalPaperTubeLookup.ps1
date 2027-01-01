@@ -91,7 +91,7 @@ namespace OptionalTubeLiveFixture {
   public ModItem FindItem(string name)=>new ModItem{Type=name=="PaperTube"?1:name=="PaperTube2"?2:name=="PaperTube3"?3:throw new Exception("unexpected item")};
  }
  public class Config {public bool TinkererSpawn;}
- public static class AlchemistNPCRebornAgain {public static Config modConfiguration;}
+ public static class AlchemistNPCReforged {public static Config modConfiguration;}
  public class Actual {
   private readonly Mod Mod=new Mod();
   $helpers
@@ -101,7 +101,7 @@ namespace OptionalTubeLiveFixture {
   static int checks;
   static void Check(bool success,string msg){if(!success)throw new Exception(msg);checks++;}
   static Mod Select(string name,Mod c,Mod t,Mod s)=>name=="Calamity"?c:name=="Thorium"?t:s;
-  static void Set(bool? enabled)=>AlchemistNPCRebornAgain.modConfiguration=enabled.HasValue?new Config{TinkererSpawn=enabled.Value}:null;
+  static void Set(bool? enabled)=>AlchemistNPCReforged.modConfiguration=enabled.HasValue?new Config{TinkererSpawn=enabled.Value}:null;
   public static int Run(){
    string[] rows={$cases};var actual=new Actual();
    foreach(bool? initial in new bool?[]{null,false,true}){

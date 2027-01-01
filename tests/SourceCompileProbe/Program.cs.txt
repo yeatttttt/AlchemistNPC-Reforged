@@ -44,7 +44,7 @@ var trees = names.Select(name =>
 }).ToArray();
 var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
     optimizationLevel: OptimizationLevel.Release, assemblyIdentityComparer: DesktopAssemblyIdentityComparer.Default, allowUnsafe: false);
-var compilation = CSharpCompilation.Create("AlchemistNPCRebornAgain", trees, references, options);
+var compilation = CSharpCompilation.Create("AlchemistNPCReforged", trees, references, options);
 using var assembly = new MemoryStream();
 using var pdb = new MemoryStream();
 var outcome = compilation.Emit(assembly, pdb, options: new EmitOptions(debugInformationFormat: DebugInformationFormat.PortablePdb));

@@ -1,7 +1,7 @@
 # Original Stopwatch and adjacent information-accessory registration tuples; no game/network.
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..'
-$source=Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCRebornAgain.cs')
+$source=Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCReforged.cs')
 $matches=[regex]::Matches($source,'(?s)Recipe\.Create\(ItemID\.(?:Stopwatch|DPSMeter|LifeformAnalyzer)\)[^;]+;')
 if($matches.Count-ne 3){throw 'Expected three distinct accessory recipes'}
 $recipes=($matches|ForEach-Object Value) -join "`n"
@@ -23,7 +23,7 @@ namespace InformationRecipeFixture {
  public static class Actual{public static void Register(){$recipes}}
  public static class Test{
   public static int Run(){Actual.Register();if(Recipe.Registered.Count!=3)throw new Exception("Wrong recipe count");
-   string prefix="GAlchemistNPCRebornAgain:";
+   string prefix="GAlchemistNPCReforged:";
    var expected=new[]{new[]{prefix+"AnyWatch:1","I4:1","I5:15","T14"},new[]{prefix+"EvilBar:10",prefix+"AnyWatch:1","I5:25","I7:1","T14"},new[]{"I8:1","I9:1","I10:1",prefix+"EvilDrop:1",prefix+"EvilComponent:1","I11:1","I12:1","I13:1","I5:25","T14"}};
    for(int i=0;i<3;i++){var r=Recipe.Registered[i];if(r.Result!=i+1||r.Amount!=1||!r.Steps.SequenceEqual(expected[i]))throw new Exception("Legacy information-accessory registration mismatch: "+r.Result);}
    return 3;

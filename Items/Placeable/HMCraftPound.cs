@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
     public class HMCraftPound : ModItem
     {
@@ -37,8 +37,8 @@ namespace AlchemistNPCRebornAgain.Items.Placeable
         {
             Recipe recipe = Recipe.Create(Item.type);
             recipe.AddIngredient(ItemID.Bookcase);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:AnyAnvil");
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:AnyForge");
+            recipe.AddRecipeGroup("AlchemistNPCReforged:AnyAnvil");
+            recipe.AddRecipeGroup("AlchemistNPCReforged:AnyForge");
 			recipe.AddIngredient(ItemID.ImbuingStation);
             recipe.AddIngredient(ItemID.CrystalBall);
             recipe.AddIngredient(ItemID.Autohammer);

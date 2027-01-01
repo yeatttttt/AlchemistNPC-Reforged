@@ -9,9 +9,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.Items;
+using AlchemistNPCReforged.Items;
  
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
      public class UnderworldTeleportationPotion : ModItem
     {

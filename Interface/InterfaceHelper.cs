@@ -10,9 +10,9 @@ using Terraria.GameContent;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.UI;
-using AlchemistNPCRebornAgain.Interface;
+using AlchemistNPCReforged.Interface;
 
-namespace AlchemistNPCRebornAgain.Interface
+namespace AlchemistNPCReforged.Interface
 {
 	public static class InterfaceHelper
 	{
@@ -40,7 +40,7 @@ namespace AlchemistNPCRebornAgain.Interface
 			{
 				return true;
 			}
-			Mod mod = AlchemistNPCRebornAgain.Instance;
+			Mod mod = AlchemistNPCReforged.Instance;
 			AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
 			if (modPlayer.ShieldBelt == false)
 			{
@@ -63,9 +63,9 @@ namespace AlchemistNPCRebornAgain.Interface
 		
 
 			float fill = Shield / 150;
-			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/ShieldBar").Value, new Vector2(anchorX, 64f), null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
-			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/ShieldCharge").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
-			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/ShieldBarShield").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/ShieldBar").Value, new Vector2(anchorX, 64f), null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/ShieldCharge").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/ShieldBarShield").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
 
 			return true;
 		}
@@ -78,7 +78,7 @@ namespace AlchemistNPCRebornAgain.Interface
 			{
 				return true;
 			}
-			Mod mod = AlchemistNPCRebornAgain.Instance;
+			Mod mod = AlchemistNPCReforged.Instance;
 			AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
 			if (modPlayer.PH == false)
 			{
@@ -99,8 +99,8 @@ namespace AlchemistNPCRebornAgain.Interface
 			Main.spriteBatch.DrawString(font, chargeText, new Vector2(anchorX + barSize / 2 + maxTextSize.X / 2f, 42f), textColor, 0f, new Vector2(font.MeasureString(chargeText).X, 0f), 1f, SpriteEffects.None, 0f);
 
 			float fill = Gauge / 500;
-			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/DisasterBar").Value, new Vector2(anchorX, 64f), null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
-			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCRebornAgain/Interface/DisasterCharge").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/DisasterBar").Value, new Vector2(anchorX, 64f), null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+			Main.spriteBatch.Draw(ModContent.Request<Texture2D>("AlchemistNPCReforged/Interface/DisasterCharge").Value, new Vector2(anchorX + padding, 64f + padding), new Rectangle(0, 0, (int)(fill * chargeSize), chargeHeight), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
 
 			return true;
 		}

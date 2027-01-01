@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class FuneralofDeadButterflies : ModItem
 	{
@@ -66,7 +66,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		public override void AddRecipes()
 		{
 			Recipe recipe = CreateRecipe();
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 15);
 			recipe.AddIngredient(ItemID.SoulofLight, 10);
 			recipe.AddIngredient(ItemID.SoulofNight, 10);
 			recipe.AddTile<Tiles.WingoftheWorld>();

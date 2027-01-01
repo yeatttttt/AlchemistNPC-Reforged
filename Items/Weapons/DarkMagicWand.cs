@@ -6,7 +6,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using System.Linq;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class DarkMagicWand : ModItem
 	{

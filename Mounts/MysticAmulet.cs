@@ -14,7 +14,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain.Mounts
+namespace AlchemistNPCReforged.Mounts
 {
 	public class MysticAmulet : ModMount
 	{

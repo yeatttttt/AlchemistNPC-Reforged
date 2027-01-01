@@ -6,7 +6,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Terraria.GameContent.Creative;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
 	public class MateriaTransmutatorMK2 : ModItem
 	{

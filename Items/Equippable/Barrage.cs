@@ -7,10 +7,10 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	public class Barrage : ModItem
 	{
@@ -32,7 +32,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
 		public override void AddRecipes()
 		{
 			Recipe recipe = CreateRecipe();
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 15);
 			recipe.AddIngredient(Mod.FindItem("DivineLava").Type, 99);
 			recipe.AddIngredient(2882);
 			recipe.AddIngredient(ItemID.Nanites, 99);

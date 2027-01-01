@@ -8,7 +8,7 @@ using Terraria.Localization;
 using System.Linq;
 using Terraria.Utilities;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class TomeOfOrder : ModItem
 	{

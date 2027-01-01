@@ -1,3 +1,13 @@
-﻿Fixed Tooltips not functioning
+﻿0.85.0 - Reforged release candidate (not a publication announcement)
+
+- Restored original boss rewards, Paper Tube blueprints, Torn Note #2 progression, and selected research exchanges.
+- Corrected Operator currency choices, prices, and progression conditions for 51 candidate boss bag offers, plus Brewer, Jeweler, Young Brewer, and Tinkerer shop rules.
+- Restored selected recipes, equipment and buff effects, and corrected the Devilsknife minion buff lifecycle.
+- Preserved original credits and source lineage. Introduced the independent AlchemistNPCReforged mod identity. Excluded inherited audio and development-only files from package inputs.
+- Dimensional Casket remains inactive. Multiplayer, optional-mod gameplay, and existing-save migration remain unverified.
+
+Previous port changelog:
+
+Fixed Tooltips not functioning
 Fixed a few more implementations having bugs
 Fixed a crash related to operators menus

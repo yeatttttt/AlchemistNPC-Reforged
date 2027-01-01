@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Head)]
 	public class TheSecretVR : ModItem
@@ -33,7 +33,7 @@ namespace AlchemistNPCRebornAgain.Items.Armor
 
 		public override void UpdateArmorSet(Player player)
 		{
-            string TheSecretVRBonus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TheSecretVRBonus");
+            string TheSecretVRBonus = Language.GetTextValue("Mods.AlchemistNPCReforged.TheSecretVRBonus");
 			player.setBonus = TheSecretVRBonus;
 			player.statDefense *= 0;
 			player.statLifeMax2 = 1;

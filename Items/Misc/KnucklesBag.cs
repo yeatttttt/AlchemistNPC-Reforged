@@ -7,7 +7,7 @@ using Terraria.Localization;
 using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
 	public class KnucklesBag : ModItem
 	{

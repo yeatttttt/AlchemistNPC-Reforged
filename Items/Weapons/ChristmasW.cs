@@ -18,7 +18,7 @@ using Terraria.ModLoader.IO;
 using Terraria.Localization;
 using Terraria.WorldBuilding;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class ChristmasW : ModItem
 	{
@@ -87,9 +87,9 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		{
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.PlatinumBar, 5);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar", 5);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilBar", 5);
 			recipe.AddIngredient(ItemID.BorealWood, 25);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
 			recipe.AddTile(null, "WingoftheWorld");
 			recipe.Register();
 		}

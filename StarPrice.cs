@@ -5,7 +5,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
     public class StarPrice : GlobalItem
     {
@@ -14,13 +14,13 @@ namespace AlchemistNPCRebornAgain
             switch(item.type)
             {
                 case ItemID.FallenStar:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.StarPrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.StarPrice;
                     break;
 				case ItemID.RecallPotion:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.RecallPrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.RecallPrice;
                     break;
 				case ItemID.WormholePotion:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.WormholePrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.WormholePrice;
                     break;
 				case 1267:
                     item.value = 20;
@@ -41,13 +41,13 @@ namespace AlchemistNPCRebornAgain
                     item.value = 130;
                     break;
 				case ItemID.SiltBlock:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.SiltSlushPrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.SiltSlushPrice;
                     break;
 				case ItemID.SlushBlock:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.SiltSlushPrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.SiltSlushPrice;
                     break;
 				case ItemID.DesertFossil:
-                    item.value = AlchemistNPCRebornAgain.modConfiguration.DesertFossilPrice;
+                    item.value = AlchemistNPCReforged.modConfiguration.DesertFossilPrice;
                     break;
             }
         }
