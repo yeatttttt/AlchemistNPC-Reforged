@@ -42,23 +42,39 @@ namespace AlchemistNPCReforged.Items
             Item.buffTime = 52000;    //this is the buff duration        10 = 10 Second
         }
 		
-		// IMPLEMENT WHEN WEAKREFERENCES FIXED
-		/*
-		public override void AddRecipes()
-		{
-			Recipe recipe = Recipe.Create(Item.type);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("AssassinPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("BloodPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("FrenzyPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("CreativityPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("EarwormPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("InspirationReachPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("GlowingPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("HolyPotion")), 1);
-			recipe.AddIngredient((ModLoader.GetMod("ThoriumMod").ItemType("HydrationPotion")), 1);
-			recipe.AddTile(TileID.AlchemyTable);
-			recipe.Register();
-		}
-		*/
+        public override void AddRecipes()
+        {
+            if (!ModLoader.TryGetMod("ThoriumMod", out Mod thorium) ||
+                thorium == null || thorium.Name != "ThoriumMod" ||
+                Type <= 0 || Type >= ItemLoader.ItemCount ||
+                TileID.AlchemyTable < 0 || TileID.AlchemyTable >= TileLoader.TileCount)
+                return;
+
+            // Original recipe: all nine component potions are required, not optional.
+            string[] names =
+            {
+                "AssassinPotion", "BloodPotion", "FrenzyPotion", "CreativityPotion",
+                "EarwormPotion", "InspirationReachPotion", "GlowingPotion", "HolyPotion",
+                "HydrationPotion"
+            };
+            var types = new int[names.Length];
+            var seen = new System.Collections.Generic.HashSet<int>();
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (!thorium.TryFind<ModItem>(names[i], out var ingredient) ||
+                    ingredient == null || !ReferenceEquals(ingredient.Mod, thorium) ||
+                    ingredient.Type <= 0 || ingredient.Type >= ItemLoader.ItemCount ||
+                    ingredient.Type == Type || !seen.Add(ingredient.Type))
+                    return;
+
+                types[i] = ingredient.Type;
+            }
+
+            Recipe recipe = Recipe.Create(Type);
+            foreach (int ingredientType in types)
+                recipe.AddIngredient(ingredientType, 1);
+            recipe.AddTile(TileID.AlchemyTable);
+            recipe.Register();
+        }
     }
 }
