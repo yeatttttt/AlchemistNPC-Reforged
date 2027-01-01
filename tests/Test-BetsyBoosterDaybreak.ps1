@@ -57,7 +57,7 @@ namespace BetsyDaybreakFixture {
     var a=new Actual{BetsyBooster=0,SnatcherCounter=12500,CursedMirror=true};a.Player.Snatcher=true;var target=new NPC{friendly=friendly};Projectile.Calls=0;
     a.OnHitNPC(target,new NPC.HitInfo(),20);
     if(projectile)a.OnHitNPCWithProj(new Projectile(),target,new NPC.HitInfo(),20);else a.OnHitNPCWithItem(new Item(),target,new NPC.HitInfo(),20);
-    if(Projectile.Calls!=1||target.Types.Count!=1||target.Types[0]!=BuffID.Regeneration||target.Times[0]!=100)throw new Exception("Unrelated generic hit behavior changed");
+    if(Projectile.Calls!=0||target.Types.Count!=1||target.Types[0]!=BuffID.Regeneration||target.Times[0]!=100)throw new Exception("Outgoing hit must not reflect; CursedMirror unchanged");
     cases++;
    }return cases;
   }

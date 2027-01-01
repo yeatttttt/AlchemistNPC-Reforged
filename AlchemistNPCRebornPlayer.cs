@@ -507,9 +507,6 @@ namespace AlchemistNPCReforged
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (SnatcherCounter >= 12500 && Player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type))
-                Projectile.NewProjectile(((Entity)this.Player).GetSource_FromThis((string)null), target.Center.X, target.Center.Y, 0f, 0f, Mod.Find<ModProjectile>("Returner2").Type, damageDone * 10, 0, Player.whoAmI);
-
             if (CursedMirror)
             {
                 target.AddBuff(BuffID.Regeneration, 100);
@@ -566,6 +563,19 @@ namespace AlchemistNPCReforged
         {
             if (MoonLordBooster == 1 && !modifiers.PvP)
                 modifiers.FinalDamage *= 0.9f;
+        }
+
+        // Legacy Snatcher retaliated against the NPC hitting the player, with pre-mitigation damage.
+        // Modern actual-hit dispatch excludes canceled/dodged hits; multiplayer is not verified.
+        public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
+        {
+            if (Main.netMode != NetmodeID.SinglePlayer || Player.whoAmI != Main.myPlayer || Player != Main.LocalPlayer || hurtInfo.PvP)
+                return;
+            int sourceDamage = hurtInfo.SourceDamage;
+            if (sourceDamage <= 0 || sourceDamage > int.MaxValue / 10)
+                return;
+            if (SnatcherCounter >= 12500 && Player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type))
+                Projectile.NewProjectile(((Entity)this.Player).GetSource_FromThis((string)null), npc.Center.X, npc.Center.Y, 0f, 0f, Mod.Find<ModProjectile>("Returner2").Type, sourceDamage * 10, 0, Player.whoAmI);
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
