@@ -13,7 +13,7 @@ namespace AlchemistNPCReforged.Buffs {
  public class Item { public int buffType; }
  public class ModItem { public Mod Mod; public Item Item; }
  public class Player { public bool[] buffImmune=new bool[128]; public List<int> Applied=new List<int>(); }
- public class ModBuff { public Mod Mod; public int Type; public virtual bool IsLoadingEnabled(Mod mod){return true;} public virtual void SetStaticDefaults(){} public virtual void Update(Player p, ref int index){p.Applied.Add(Type);} }
+ public class ModBuff { public Mod Mod; public int Type; public virtual bool IsLoadingEnabled(Mod mod){return true;} public virtual void SetStaticDefaults(){} public virtual void Update(Player p, ref int index){if(!BuffLoader.Buffs.Values.All(b=>b.Type>=0&&b.Type<p.buffImmune.Length&&p.buffImmune[b.Type]))throw new Exception("All nine immunities must precede the first component Update");p.Applied.Add(Type);} }
  public static class Main { public static bool[] debuff=new bool[128]; }
  public static class BuffID { public static class Sets { public static bool[] NurseCannotRemoveDebuff=new bool[128]; } }
  public class Mod {

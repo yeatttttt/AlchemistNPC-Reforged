@@ -120,10 +120,10 @@ namespace AlchemistNPCReforged.Buffs
                     return;
 
             foreach (var buff in components)
-            {
                 player.buffImmune[buff.Type] = true;
+
+            foreach (var buff in components)
                 buff.Update(player, ref buffIndex);
-            }
         }
 	}
 }
