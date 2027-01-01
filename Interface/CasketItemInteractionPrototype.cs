@@ -15,7 +15,7 @@ namespace AlchemistNPCRebornAgain.Interface
 {
     // Dormant fixture-only controller. No item override, global UI host or ModSystem
     // calls this class. Only an explicit validated Casket interaction may create UI;
-    // Only the eleven explicit legacy vanilla fixture routes may request a range lease.
+    // Only the seventeen explicit ordinary legacy vanilla fixture routes may request a range lease.
     internal sealed class CasketItemInteractionPrototype : IDisposable
     {
         private const string MerchantCallback = "2", DemolitionistCallback = "3";
@@ -102,7 +102,13 @@ namespace AlchemistNPCRebornAgain.Interface
                 new RouteTarget("6", NPCID.DyeTrader),
                 new RouteTarget("9", NPCID.Steampunker),
                 new RouteTarget("11", NPCID.WitchDoctor),
-                new RouteTarget("12", NPCID.Cyborg)
+                new RouteTarget("12", NPCID.Cyborg),
+                new RouteTarget("7", NPCID.GoblinTinkerer),
+                new RouteTarget("13", NPCID.Pirate),
+                new RouteTarget("14", NPCID.Clothier),
+                new RouteTarget("15", NPCID.Truffle),
+                new RouteTarget("16", NPCID.Stylist),
+                new RouteTarget("17", NPCID.PartyGirl)
             };
             ui = new UserInterface();
             selector = new CasketSelector(this, usedItem.Name, routes);

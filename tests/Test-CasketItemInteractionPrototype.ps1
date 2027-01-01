@@ -19,7 +19,7 @@ namespace Fixture {
  public class Item{public int type,stack;public string Name="Casket";public bool IsAir=>type<=0||stack<=0;}
  public class DimensionalCasket{}
  public static class ModContent{public static int ItemType<T>()=>101;}
- public static class NPCID{public const int Merchant=17,Demolitionist=38,ArmsDealer=19,Dryad=20,Mechanic=124,Wizard=108,Painter=207,DyeTrader=227,Steampunker=178,WitchDoctor=228,Cyborg=209;}
+ public static class NPCID{public const int Merchant=17,Demolitionist=38,ArmsDealer=19,Dryad=20,Mechanic=124,Wizard=108,Painter=207,DyeTrader=227,Steampunker=178,WitchDoctor=228,Cyborg=209,GoblinTinkerer=107,Pirate=229,Clothier=54,Truffle=160,Stylist=353,PartyGirl=208;}
  public static class NetmodeID{public const int SinglePlayer=0;}
  public class Player{
   public Item[] inventory=Enumerable.Range(0,59).Select(_=>new Item()).ToArray();
@@ -31,7 +31,7 @@ namespace Fixture {
   public static int netMode,npcShop;public static Player LocalPlayer;public static NPC[] npc;
   public static object ActiveWorldFileData,ActivePlayerFileData;public static KeyboardState keyState;
  }
- public static class Lang{public static string GetNPCNameValue(int id)=>id switch{NPCID.Merchant=>"Merchant",NPCID.Demolitionist=>"Demolitionist",NPCID.ArmsDealer=>"ArmsDealer",NPCID.Dryad=>"Dryad",NPCID.Mechanic=>"Mechanic",NPCID.Wizard=>"Wizard",NPCID.Painter=>"Painter",NPCID.DyeTrader=>"DyeTrader",NPCID.Steampunker=>"Steampunker",NPCID.WitchDoctor=>"WitchDoctor",NPCID.Cyborg=>"Cyborg",_=>"Unknown"};}
+ public static class Lang{public static string GetNPCNameValue(int id)=>id switch{NPCID.Merchant=>"Merchant",NPCID.Demolitionist=>"Demolitionist",NPCID.ArmsDealer=>"ArmsDealer",NPCID.Dryad=>"Dryad",NPCID.Mechanic=>"Mechanic",NPCID.Wizard=>"Wizard",NPCID.Painter=>"Painter",NPCID.DyeTrader=>"DyeTrader",NPCID.Steampunker=>"Steampunker",NPCID.WitchDoctor=>"WitchDoctor",NPCID.Cyborg=>"Cyborg",NPCID.GoblinTinkerer=>"GoblinTinkerer",NPCID.Pirate=>"Pirate",NPCID.Clothier=>"Clothier",NPCID.Truffle=>"Truffle",NPCID.Stylist=>"Stylist",NPCID.PartyGirl=>"PartyGirl",_=>"Unknown"};}
  public static class Language{public static string GetTextValue(string key)=>key;}
  public class StyleDimension{public float Pixels,Percent;public void Set(float a,float b){Pixels=a;Percent=b;}}
  public class UIElement{public StyleDimension Width=new StyleDimension(),Height=new StyleDimension(),Top=new StyleDimension();public float HAlign,VAlign;public bool IsMouseHovering; public List<UIElement> Children=new List<UIElement>();public void Append(UIElement e)=>Children.Add(e);}
@@ -45,7 +45,7 @@ namespace Fixture {
  }
  public static class CasketRouteManifest{
   public static bool Available=true;public static int Calls;public static bool TryResolve(string id,int slot,out string name,out int reason){
-   Calls++;int type=id switch{"2"=>NPCID.Merchant,"3"=>NPCID.Demolitionist,"1"=>NPCID.ArmsDealer,"4"=>NPCID.Dryad,"8"=>NPCID.Mechanic,"10"=>NPCID.Wizard,"5"=>NPCID.Painter,"6"=>NPCID.DyeTrader,"9"=>NPCID.Steampunker,"11"=>NPCID.WitchDoctor,"12"=>NPCID.Cyborg,_=>-1};name="Terraria/"+Lang.GetNPCNameValue(type)+"/Shop";reason=0;return Available&&type>=0&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==type;}
+   Calls++;int type=id switch{"2"=>NPCID.Merchant,"3"=>NPCID.Demolitionist,"1"=>NPCID.ArmsDealer,"4"=>NPCID.Dryad,"8"=>NPCID.Mechanic,"10"=>NPCID.Wizard,"5"=>NPCID.Painter,"6"=>NPCID.DyeTrader,"9"=>NPCID.Steampunker,"11"=>NPCID.WitchDoctor,"12"=>NPCID.Cyborg,"7"=>NPCID.GoblinTinkerer,"13"=>NPCID.Pirate,"14"=>NPCID.Clothier,"15"=>NPCID.Truffle,"16"=>NPCID.Stylist,"17"=>NPCID.PartyGirl,_=>-1};name="Terraria/"+Lang.GetNPCNameValue(type)+"/Shop";reason=0;return Available&&type>=0&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==type;}
  }
  public class DimensionalCasketShopSession{
   public static int OpenCalls,LastSlot,LastType,Abandons;public static string LastName;public static Action DuringOpen;
@@ -152,7 +152,7 @@ namespace Fixture {
     Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Demolitionist},new NPC{whoAmI=2,type=NPCID.Demolitionist}};
     Check(Present(c,p),"present both eligible routes");
     var buttons=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==12&&buttons[1].Text=="Demolitionist"&&buttons[1].ClickHandlers==1,"exact second named route enabled");
+    Check(buttons.Length==18&&buttons[1].Text=="Demolitionist"&&buttons[1].ClickHandlers==1,"exact second named route enabled");
     buttons[1].Click();
     Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==1&&DimensionalCasketShopSession.LastType==NPCID.Demolitionist&&DimensionalCasketShopSession.LastName=="Terraria/Demolitionist/Shop","selected route resolves exact named shop and target");
     c.Cancel();Check(!c.HasOwnedShop&&p.talkNPC<0,"second route closes through owned path");
@@ -171,14 +171,14 @@ namespace Fixture {
     Check(!c.TrySelect(UserInterface.Current,"3"),"replacement same-slot demolitionist denied");NoShop("no cross-route or second same-type fallback");
     Check(c.TrySelect(UserInterface.Current,"2")&&DimensionalCasketShopSession.LastType==NPCID.Merchant,"independent explicit merchant route remains available");c.Cancel();
    }
-   foreach(var route in new[]{(Id:"1",Type:NPCID.ArmsDealer,Button:2),(Id:"4",Type:NPCID.Dryad,Button:3),(Id:"8",Type:NPCID.Mechanic,Button:4),(Id:"10",Type:NPCID.Wizard,Button:5),(Id:"5",Type:NPCID.Painter,Button:6),(Id:"6",Type:NPCID.DyeTrader,Button:7),(Id:"9",Type:NPCID.Steampunker,Button:8),(Id:"11",Type:NPCID.WitchDoctor,Button:9),(Id:"12",Type:NPCID.Cyborg,Button:10)})
+   foreach(var route in new[]{(Id:"1",Type:NPCID.ArmsDealer,Button:2),(Id:"4",Type:NPCID.Dryad,Button:3),(Id:"8",Type:NPCID.Mechanic,Button:4),(Id:"10",Type:NPCID.Wizard,Button:5),(Id:"5",Type:NPCID.Painter,Button:6),(Id:"6",Type:NPCID.DyeTrader,Button:7),(Id:"9",Type:NPCID.Steampunker,Button:8),(Id:"11",Type:NPCID.WitchDoctor,Button:9),(Id:"12",Type:NPCID.Cyborg,Button:10),(Id:"7",Type:NPCID.GoblinTinkerer,Button:11),(Id:"13",Type:NPCID.Pirate,Button:12),(Id:"14",Type:NPCID.Clothier,Button:13),(Id:"15",Type:NPCID.Truffle,Button:14),(Id:"16",Type:NPCID.Stylist,Button:15),(Id:"17",Type:NPCID.PartyGirl,Button:16)})
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();
     Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=route.Type},new NPC{whoAmI=2,type=route.Type}};
     Check(Present(c,p),"present explicit route "+route.Id);
     var buttons=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==12&&buttons[route.Button].Text==Lang.GetNPCNameValue(route.Type)&&buttons[route.Button].ClickHandlers==1,"exact label and enabled handler "+route.Id);
-    Check(!c.TrySelect(UserInterface.Current,"13")&&!c.TrySelect(UserInterface.Current,"7R")&&!c.TrySelect(UserInterface.Current,"18"),"unlisted callbacks refused even with eligible route");
+    Check(buttons.Length==18&&buttons[route.Button].Text==Lang.GetNPCNameValue(route.Type)&&buttons[route.Button].ClickHandlers==1,"exact label and enabled handler "+route.Id);
+    Check(!c.TrySelect(UserInterface.Current,"16R")&&!c.TrySelect(UserInterface.Current,"7R")&&!c.TrySelect(UserInterface.Current,"18"),"unlisted callbacks refused even with eligible route");
     buttons[route.Button].Click();Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==1&&DimensionalCasketShopSession.LastType==route.Type&&DimensionalCasketShopSession.LastName=="Terraria/"+Lang.GetNPCNameValue(route.Type)+"/Shop","exact selected name,type,slot "+route.Id);c.Cancel();
     p=Reset();c=new CasketItemInteractionPrototype();Check(Present(c,p),"present absent route");
     Check(UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ElementAt(route.Button).ClickHandlers==0,"absent route disabled");
@@ -190,16 +190,16 @@ namespace Fixture {
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"layout fixture actual controller");
     var panel=(UIPanel)UserInterface.Current.Children[0];var buttons=panel.Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==12&&panel.Width.Pixels==570&&panel.Height.Pixels==415,"eleven routes plus close, six bounded rows");
+    Check(buttons.Length==18&&panel.Width.Pixels==570&&panel.Height.Pixels==553,"seventeen routes plus close, nine bounded rows");
     const float minimumWidth=800,minimumHeight=720,panelPadding=12;
     float innerWidth=panel.Width.Pixels-2*panelPadding,innerHeight=panel.Height.Pixels-2*panelPadding;
     Check(panel.Width.Pixels<=minimumWidth&&panel.Height.Pixels<=minimumHeight,"panel fits conservative minimum logical viewport");
     var rects=buttons.Select(b=>new{X=(innerWidth-b.Width.Pixels)*b.HAlign,Y=b.Top.Pixels,W=b.Width.Pixels,H=b.Height.Pixels}).ToArray();
     Check(rects.All(r=>r.X>=0&&r.Y>=0&&r.X+r.W<=innerWidth&&r.Y+r.H<=innerHeight),"all button logical rectangles inside inner panel");
     Check(rects.SelectMany((r,i)=>rects.Skip(i+1).Select(other=>r.X+r.W<=other.X||other.X+other.W<=r.X||r.Y+r.H<=other.Y||other.Y+other.H<=r.Y)).All(noOverlap=>noOverlap),"no route/close button overlap");
-    Check(buttons[10].HAlign==0.5f&&buttons[10].Text=="Cyborg","odd final vendor centered");
+    Check(buttons[16].HAlign==0.5f&&buttons[16].Text=="PartyGirl","odd final vendor centered");
     float status=panel.Children.OfType<UIText>().Last().Top.Pixels;
-    Check(status>=rects.Take(11).Max(r=>r.Y+r.H)+6&&status+20<=rects.Last().Y,"status has separate row and conservative text height");c.Cancel();
+    Check(status>=rects.Take(17).Max(r=>r.Y+r.H)+6&&status+20<=rects.Last().Y,"status has separate row and conservative text height");c.Cancel();
    }
    return checks;
   }
