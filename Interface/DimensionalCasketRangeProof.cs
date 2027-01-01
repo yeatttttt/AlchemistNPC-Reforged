@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Threading;
 using Mono.Cecil;
@@ -17,6 +19,7 @@ namespace AlchemistNPCRebornAgain.Interface
     {
         private const int ShopSlot = 1;
         private const string PinnedUpdateIL = "857BA43773B53D977131EE105B7B08AA6764A775D048BD9DBF0E7E97E969864E";
+        private const string PinnedShopIndexIL = "5C98E38689EAABE997D2007AEB973F9A390520590B4DC268F3C983E3F40764B3";
         private static readonly CasketLeaseSlot<DimensionalCasketRangeProof> leaseSlot = new();
         private readonly DimensionalCasketShopSession session;
         private readonly Player player;
@@ -28,6 +31,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private readonly CasketOpeningObservation opening = new();
         private readonly string openingShopName;
         private readonly Func<bool> openingAdmission;
+        private Action<int> observedShopIndex;
         private volatile bool patternApplied, armed, revoked, disposed;
         private int disposeStarted, cancelling, cleanupQueued;
         private long generation;
@@ -102,8 +106,17 @@ namespace AlchemistNPCRebornAgain.Interface
         {
             proof = null; reason = "invalid or overlapping session";
             if (!CanBegin || CurrentChest() == null) return false;
+            MethodInfo setter;
             try
             {
+                setter = typeof(Main).GetMethod(nameof(Main.SetNPCShopIndex), new[] { typeof(int) });
+                byte[] setterIL = setter?.GetMethodBody()?.GetILAsByteArray();
+                if (setter == null || !setter.IsStatic || setter.ReturnType != typeof(void) ||
+                    setterIL == null || Convert.ToHexString(SHA256.HashData(setterIL)) != PinnedShopIndexIL)
+                {
+                    reason = "native shop-index wrapper IL pin mismatch";
+                    return false;
+                }
                 var method = typeof(Player).GetMethod(nameof(Player.Update), new[] { typeof(int) });
                 byte[] original = method?.GetMethodBody()?.GetILAsByteArray();
                 if (original == null || Convert.ToHexString(SHA256.HashData(original)) != PinnedUpdateIL)
@@ -130,6 +143,10 @@ namespace AlchemistNPCRebornAgain.Interface
                 if (candidate.hooks.TryAttach(candidate.CanContinueRegistration) &&
                     candidate.patternApplied && candidate.CanContinueRegistration())
                 {
+                    // Direct calls to this tiny native wrapper were JIT-inlined:
+                    // the registered observer saw zero events despite index readback.
+                    // Bind the callable entry only after detour installation.
+                    candidate.observedShopIndex = setter.CreateDelegate<Action<int>>();
                     if (shopName == null || candidate.TryOpenObserved())
                     {
                         candidate.armed = true;
@@ -184,7 +201,7 @@ namespace AlchemistNPCRebornAgain.Interface
             // calls are extra observations and revoke the opening generation.
             if (!opening.TryStep(1, () => OpeningContext(false, false), () => player.SetTalkNPC(npcIndex, false),
                     () => OpeningContext(true, false), () => Interlocked.Read(ref generation)) ||
-                !opening.TryStep(2, () => OpeningContext(true, false), () => Main.SetNPCShopIndex(ShopSlot),
+                !opening.TryStep(2, () => OpeningContext(true, false), () => CasketObservedNativeCall.Invoke(observedShopIndex, ShopSlot),
                     () => OpeningContext(true, true), () => Interlocked.Read(ref generation)) ||
                 !opening.TryStep(3, () => OpeningContext(true, true), () => chest.SetupShop(openingShopName, npc),
                     () => OpeningContext(true, true), () => Interlocked.Read(ref generation)))
@@ -383,7 +400,7 @@ namespace AlchemistNPCRebornAgain.Interface
                         () => armed = false,
                         () => player.SetTalkNPC(-1, false),
                         CanCloseShopAfterTalk,
-                        () => Main.SetNPCShopIndex(0));
+                        () => CasketObservedNativeCall.Invoke(observedShopIndex, 0));
                 }
             }
             catch (Exception)
@@ -456,6 +473,15 @@ namespace AlchemistNPCRebornAgain.Interface
             // during that validation must never return a successful range permit.
             return isMainThread() && admitted() && validate() && admitted();
         }
+    }
+
+    internal static class CasketObservedNativeCall
+    {
+        // Keeping an opaque delegate call in a non-inlined, non-optimized
+        // method prevents the small native wrapper body being folded into
+        // our caller. Its observer must still actually fire; no fallback.
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+        internal static void Invoke(Action<int> method, int index) => method(index);
     }
 
     internal sealed class CasketOpeningObservation

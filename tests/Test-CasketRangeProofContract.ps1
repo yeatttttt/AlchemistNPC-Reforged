@@ -16,7 +16,7 @@ Require ($s -match 'ReferenceEquals\(leaseSlot\.Active, this\) && session\.IsVal
     $s -match 'CurrentChest\(\) == chest') 'Scoped ownership proof missing'
 Require ($s -notmatch 'tileRange[XY]\s*=' -and ([regex]::Matches($s,'\.SetTalkNPC\(').Count -eq 2) -and
     $s -match '\(\) => player\.SetTalkNPC\(-1, false\)' -and
-    ([regex]::Matches($s,'Main\.SetNPCShopIndex\(').Count -eq 2) -and $s -match '\(\) => Main\.SetNPCShopIndex\(0\)') 'Only guarded open and owned close may mutate native chat; no reassert/range change'
+    ([regex]::Matches($s,'Main\.SetNPCShopIndex\(').Count -eq 0) -and $s -match 'CasketObservedNativeCall\.Invoke\(observedShopIndex, 0\)') 'Only guarded open and owned close may mutate native chat; no reassert/range change'
 Require ($s -match 'ReferenceEquals\(close, Destination\(il\[i \+ 5\]\)\)' -and
     $s -match 'ReferenceEquals\(close, Destination\(il\[i \+ 11\]\)\)' -and
     $s -match 'PlayerInteractionAnchor.*get_InUse' -and $s -match 'SetTalkNPC", 2') 'Native chest/NPC/tile-anchor closure pattern missing'
@@ -27,7 +27,7 @@ foreach($event in @('IL_Player.Update','On_Player.SetTalkNPC','On_Main.SetNPCSho
     Require (([regex]::Matches($s,$literal+'\s*\+=').Count -eq 1) -and ([regex]::Matches($s,$literal+'\s*-=').Count -eq 1)) "Hook subscribe/unsubscribe mismatch: $event"
 }
 Require ($s -match '(?s)armed = false;\s*revoked = true;.*hooks\.TryDetach\(leaseSlot\.MarkFault\);.*if \(detached\).*leaseSlot\.Release\(this\)') 'Disarm before release; failed detaches must retain slot'
-Require ($s -match '(?s)CasketOwnedClose\.TryClose\(.*\(\) => player\.SetTalkNPC\(-1, false\),\s*CanCloseShopAfterTalk,\s*\(\) => Main\.SetNPCShopIndex\(0\)\).*finally.*session\.Abandon\(\);.*DetachOnly\(\);') 'Close while observers installed, abandon after native mutation'
+Require ($s -match '(?s)CasketOwnedClose\.TryClose\(.*\(\) => player\.SetTalkNPC\(-1, false\),\s*CanCloseShopAfterTalk,\s*\(\) => CasketObservedNativeCall\.Invoke\(observedShopIndex, 0\)\).*finally.*session\.Abandon\(\);.*DetachOnly\(\);') 'Close while observers installed, abandon after native mutation'
 Require ($s -match '(?s)void ObserveTalk.*?ObserveNative\(.*?\);.*?orig\(self, index, fromNet\);' -and
     $s -match '(?s)void ObserveShopIndex.*?ObserveNative\(.*?\);.*?orig\(index\);' -and
     $s -match '(?s)void ObserveNamedShop.*?ObserveNative\(.*?\);.*?orig\(self, shopName, vendor\);' -and
@@ -37,8 +37,12 @@ Require ($s -match '(?s)void Dispose\(\).*?!Terraria\.Program\.IsMainThread.*?Re
     $s -match '(?s)void RequestAbandon\(\).*?disposed = true;.*?ObserveMutation\(\);.*?Main\.QueueMainThreadAction\(' -and
     $s -match '(?s)void AbandonAndDetachOnMainThread\(\).*?!Terraria\.Program\.IsMainThread.*?!ReferenceEquals\(leaseSlot\.Active, this\).*?session\.Abandon\(\);') 'Off-thread revocation must defer current-owner session/hook cleanup'
 Require ($s -match '(?s)candidate\.hooks\.TryAttach.*?candidate\.TryOpenObserved\(\).*?candidate\.armed = true' -and
-    $s -match '(?s)opening\.TryStep\(1,.*?SetTalkNPC\(npcIndex, false\).*?opening\.TryStep\(2,.*?SetNPCShopIndex\(ShopSlot\).*?opening\.TryStep\(3,.*?SetupShop\(openingShopName, npc\)' -and
+    $s -match '(?s)opening\.TryStep\(1,.*?SetTalkNPC\(npcIndex, false\).*?opening\.TryStep\(2,.*?CasketObservedNativeCall\.Invoke\(observedShopIndex, ShopSlot\).*?opening\.TryStep\(3,.*?SetupShop\(openingShopName, npc\)' -and
     $s -match 'if \(!success\) session\.Abandon\(\);') 'Observed native opening must precede range arming and abandon failures'
+Require ($s -match '5C98E38689EAABE997D2007AEB973F9A390520590B4DC268F3C983E3F40764B3' -and
+    $s -match 'SHA256\.HashData\(setterIL\)\) != PinnedShopIndexIL' -and
+    $s -match '(?s)candidate\.hooks\.TryAttach.*?candidate\.observedShopIndex = setter\.CreateDelegate<Action<int>>\(\)' -and
+    $s -match 'MethodImplOptions\.NoInlining \| MethodImplOptions\.NoOptimization') 'Exact native wrapper pin and non-inline delegate call missing'
 $a=$s.IndexOf('internal static class CasketThreadAdmission')
 $b=$s.IndexOf('// Safety cleanup only.',$a)
 Require ($a -ge 0 -and $b -gt $a) 'Missing production lifecycle helpers'
@@ -47,6 +51,7 @@ $fixture=@"
 using System;
 using System.Linq;
 using System.Threading;
+using System.Runtime.CompilerServices;
 namespace CasketLifecycleFixture {
  $helpers
  public static class Test {
@@ -101,6 +106,15 @@ namespace CasketLifecycleFixture {
          revoke.Start();revoke.Join();return true;
        }),()=>Interlocked.Read(ref generation),()=>disarm++,()=>talk++,()=>true,()=>shop++)&&
        talk==0&&shop==0&&disarm==0,"off-thread revoke during actual close admission performs no native write");
+    }
+    {
+     var observation=new CasketOpeningObservation();long generation=0;int index=0;
+     Action<int> real=(value)=>{index=value;if(!observation.Consume(2))throw new Exception("observer missing");generation++;};
+     Check(observation.TryStep(2,()=>index==0,()=>CasketObservedNativeCall.Invoke(real,1),()=>index==1,()=>generation),"delegate path actually observes exact native-style write");
+     index=0;generation=0;
+     Action<int> noObservation=(value)=>index=value;
+     Check(!observation.TryStep(2,()=>index==0,()=>CasketObservedNativeCall.Invoke(noObservation,1),()=>index==1,()=>generation)&&index==1,
+       "index readback without observer still fails closed");
     }
     // Native opening steps must each see exactly one expected observer and
     // validate context before/after. Extra same-method calls, absent/wrong
