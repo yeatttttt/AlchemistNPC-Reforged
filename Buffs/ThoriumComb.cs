@@ -58,36 +58,72 @@ namespace AlchemistNPCReforged.Buffs
 			BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
         }
         
-		private static readonly List<ModBuff> BuffTypes = new List<ModBuff>(); // these will not change once generated/found so we can just cache like this
-		private static bool _setup = false;
-		
-		public override void Update(Player player, ref int buffIndex)
-		{
-			if (!_setup)
-			{
-				_setup = true;
-				var ml = ModLoader.GetMod("ThoriumMod");
-				if (ml != null)
-				{
-					if (ml.TryFind<ModBuff>("AssassinBuff", out var buff1)) BuffTypes.Add(buff1);
-					if (ml.TryFind<ModBuff>("BloodRush", out var buff2)) BuffTypes.Add(buff2);
-					if (ml.TryFind<ModBuff>("Frenzy", out var buff3)) BuffTypes.Add(buff3);
-					if (ml.TryFind<ModBuff>("RadiantBoost", out var buff4)) BuffTypes.Add(buff4);
-					if (ml.TryFind<ModBuff>("HolyBonus", out var buff5)) BuffTypes.Add(buff5);
-					if (ml.TryFind<ModBuff>("CreativityDrop", out var buff6)) BuffTypes.Add(buff6);
-					if (ml.TryFind<ModBuff>("EarwormBuff", out var buff7)) BuffTypes.Add(buff7);
-					if (ml.TryFind<ModBuff>("InspirationReach", out var buff8)) BuffTypes.Add(buff8);
-					if (ml.TryFind<ModBuff>("HydrationBuff", out var buff9)) BuffTypes.Add(buff9);
-				}
-			}
+        // Resolve the original nine component potions after their content defaults are loaded.
+        // Old Thorium buff names are not stable; the registered potion identifies its own buff.
+        private static readonly string[] ComponentPotions =
+        {
+            "AssassinPotion", "BloodPotion", "FrenzyPotion", "GlowingPotion", "HolyPotion",
+            "CreativityPotion", "EarwormPotion", "InspirationReachPotion", "HydrationPotion"
+        };
 
-			foreach (var v in BuffTypes)
-				if (v != null)
-				{
-					player.buffImmune[v.Type] = true;
-					v.Update(player, ref buffIndex);
-				}
+        private Mod resolvedMod;
+        private ModBuff[] components;
 
-		}
+        private static ModBuff[] ResolveComponents(Mod thorium)
+        {
+            if (thorium == null || thorium.Name != "ThoriumMod")
+                return null;
+
+            var resolved = new ModBuff[ComponentPotions.Length];
+            var seen = new HashSet<int>();
+            for (int i = 0; i < ComponentPotions.Length; i++)
+            {
+                if (!thorium.TryFind<ModItem>(ComponentPotions[i], out var potion) ||
+                    potion == null || !ReferenceEquals(potion.Mod, thorium) || potion.Item == null)
+                    return null;
+
+                int type = potion.Item.buffType;
+                if (type <= 0 || !seen.Add(type))
+                    return null;
+
+                ModBuff buff = BuffLoader.GetBuff(type);
+                if (buff == null || buff.Type != type || !ReferenceEquals(buff.Mod, thorium))
+                    return null;
+
+                resolved[i] = buff;
+            }
+            return resolved;
+        }
+
+        public override void Update(Player player, ref int buffIndex)
+        {
+            if (!ModLoader.TryGetMod("ThoriumMod", out Mod thorium) || thorium == null)
+            {
+                resolvedMod = null;
+                components = null;
+                return;
+            }
+
+            // Update runs after content setup. Cache only for this exact loaded Mod instance.
+            if (!ReferenceEquals(resolvedMod, thorium))
+            {
+                components = ResolveComponents(thorium);
+                resolvedMod = thorium;
+            }
+
+            if (components == null || player == null || player.buffImmune == null)
+                return;
+
+            // Check every component before applying any immunity or effect.
+            foreach (var buff in components)
+                if (buff.Type <= 0 || buff.Type >= player.buffImmune.Length)
+                    return;
+
+            foreach (var buff in components)
+                player.buffImmune[buff.Type] = true;
+
+            foreach (var buff in components)
+                buff.Update(player, ref buffIndex);
+        }
 	}
 }
