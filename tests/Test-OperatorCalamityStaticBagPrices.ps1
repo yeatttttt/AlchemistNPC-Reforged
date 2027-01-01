@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace LegacyCalamityBagFixture {
  public class NPC {public static bool downedBoss3;}
- public static class Main {public static bool expertMode;}
+ public static class Main {public static bool expertMode,hardMode;}
  public class Item {
   public int type,shopSpecialCurrency=-1; public int? shopCustomPrice;
   public Item(int t){type=t;} public Item Clone()=>new Item(type){shopSpecialCurrency=shopSpecialCurrency,shopCustomPrice=shopCustomPrice};
@@ -120,9 +120,9 @@ namespace LegacyCalamityBagFixture {
    Assert(calamity.CallCount==0,"no optional boss API during registration");
    var unchanged=new (string mod,string name,int price)[]{
     ("CalamityMod","BrimstoneWaifuBag",5000000),("CalamityMod","CalamitasBag",5000000),("CalamityMod","AstrageldonBag",5000000),("CalamityMod","BumblebirbBag",8500000),
-    ("ThoriumMod","ThunderBirdBag",500000),("ThoriumMod","JellyFishBag",750000),("ThoriumMod","CountBag",850000),("ThoriumMod","GraniteBag",1000000),("ThoriumMod","HeroBag",1000000),("ThoriumMod","ScouterBag",1250000),("ThoriumMod","BoreanBag",1500000),("ThoriumMod","BeholderBag",2000000),("ThoriumMod","LichBag",3000000),("ThoriumMod","AbyssionBag",3500000),("ThoriumMod","RagBag",5000000)
+    ("ThoriumMod","RagBag",5000000)
    };
-   Assert(shop.Unchanged.SequenceEqual(unchanged),"unresolved 4 Calamity and 11 Thorium remain intact");
+   Assert(shop.Unchanged.SequenceEqual(unchanged),"unresolved 4 Calamity and Ragnarok remain intact");
    foreach(var row in expected){
     int id=calamity.Items[row.name].Type;
     var entry=shop.Entries.Single(e=>e.Item.type==id);

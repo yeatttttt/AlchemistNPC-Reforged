@@ -919,13 +919,13 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         // Verify the exact currently loaded optional mod/item identity, rather than
         // retrieving a cached or substituted item. Re-check before each native fill.
-        private static bool TryResolveLegacyCalamityBag(Mod mod, string itemName, out int itemType)
+        private static bool TryResolveLegacyOptionalBag(Mod mod, string itemName, out int itemType, string expectedMod = "CalamityMod")
         {
             itemType = 0;
             try
             {
-                if (mod is null || mod.Name != "CalamityMod" ||
-                    !ModLoader.TryGetMod("CalamityMod", out var loaded) || !ReferenceEquals(loaded, mod) ||
+                if (mod is null || mod.Name != expectedMod ||
+                    !ModLoader.TryGetMod(expectedMod, out var loaded) || !ReferenceEquals(loaded, mod) ||
                     !mod.TryFind<ModItem>(itemName, out var item) || item is null ||
                     !ReferenceEquals(item.Mod, mod) || item.Name != itemName || item.Type <= 0)
                     return false;
@@ -960,7 +960,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             string boss, string alternativeBoss)
         {
             if (!Main.expertMode || !NPC.downedBoss3 ||
-                !TryResolveLegacyCalamityBag(mod, itemName, out int currentType) || currentType != itemType ||
+                !TryResolveLegacyOptionalBag(mod, itemName, out int currentType) || currentType != itemType ||
                 !TryReadLegacyCalamityDowned(mod, boss, out bool downed))
                 return false;
 
@@ -975,11 +975,38 @@ namespace AlchemistNPCRebornAgain.NPCs
         private static void AddLegacyCalamityBag(NPCShop shop, Mod mod, string itemName,
             int tier, int coinPrice, int cashPrice, string boss, string alternativeBoss = null)
         {
-            if (!TryResolveLegacyCalamityBag(mod, itemName, out int itemType))
+            if (!TryResolveLegacyOptionalBag(mod, itemName, out int itemType))
                 return;
 
             shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
                 () => IsLegacyCalamityBagEligible(mod, itemName, itemType, boss, alternativeBoss)));
+        }
+
+        private static bool IsLegacyThoriumBagEligible(Mod mod, string itemName, int itemType,
+            string boss, bool hardmode)
+        {
+            if (!NPC.downedBoss3 || (hardmode && !Main.hardMode) ||
+                !TryResolveLegacyOptionalBag(mod, itemName, out int currentType, "ThoriumMod") || currentType != itemType)
+                return false;
+
+            try
+            {
+                return mod.Call("GetDownedBoss", boss) is bool result && result;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static void AddLegacyThoriumBag(NPCShop shop, Mod mod, string itemName,
+            int tier, int coinPrice, int cashPrice, string boss, bool hardmode = false)
+        {
+            if (!TryResolveLegacyOptionalBag(mod, itemName, out int itemType, "ThoriumMod"))
+                return;
+
+            shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
+                () => IsLegacyThoriumBagEligible(mod, itemName, itemType, boss, hardmode)));
         }
 
         public override void AddShops()
@@ -1145,16 +1172,16 @@ namespace AlchemistNPCRebornAgain.NPCs
             AddLegacyCalamityBag(shop, Calamity, "YharonBag", 6, 20, 20000000, "yharon");
             AddLegacyCalamityBag(shop, Calamity, "DraedonTreasureBag", 6, 25, 45000000, "exomechs");
             AddLegacyCalamityBag(shop, Calamity, "SCalBag", 6, 30, 60000000, "supremecalamitas");
-            shop.AddModItemToShop(ThoriumMod, "ThunderBirdBag", 500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "TheGrandThunderBird"));
-            shop.AddModItemToShop(ThoriumMod, "JellyFishBag", 750000, () => (bool)ThoriumMod.Call("GetDownedBoss", "QueenJellyfish"));
-            shop.AddModItemToShop(ThoriumMod, "CountBag", 850000, () => (bool)ThoriumMod.Call("GetDownedBoss", "Viscount"));
-            shop.AddModItemToShop(ThoriumMod, "GraniteBag", 1000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "GraniteEnergyStorm"));
-            shop.AddModItemToShop(ThoriumMod, "HeroBag", 1000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "BuriedChampion"));
-            shop.AddModItemToShop(ThoriumMod, "ScouterBag", 1250000, () => (bool)ThoriumMod.Call("GetDownedBoss", "StarScouter"));
-            shop.AddModItemToShop(ThoriumMod, "BoreanBag", 1500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "BoreanStrider"));
-            shop.AddModItemToShop(ThoriumMod, "BeholderBag", 2000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "FallenBeholder"));
-            shop.AddModItemToShop(ThoriumMod, "LichBag", 3000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "Lich"));
-            shop.AddModItemToShop(ThoriumMod, "AbyssionBag", 3500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "ForgottenOne"));
+            AddLegacyThoriumBag(shop, ThoriumMod, "ThunderBirdBag", 1, 5, 500000, "TheGrandThunderBird");
+            AddLegacyThoriumBag(shop, ThoriumMod, "JellyFishBag", 1, 15, 750000, "QueenJellyfish");
+            AddLegacyThoriumBag(shop, ThoriumMod, "CountBag", 1, 20, 850000, "Viscount");
+            AddLegacyThoriumBag(shop, ThoriumMod, "GraniteBag", 1, 30, 1000000, "GraniteEnergyStorm");
+            AddLegacyThoriumBag(shop, ThoriumMod, "HeroBag", 1, 30, 1000000, "BuriedChampion");
+            AddLegacyThoriumBag(shop, ThoriumMod, "ScouterBag", 1, 40, 1250000, "StarScouter");
+            AddLegacyThoriumBag(shop, ThoriumMod, "BoreanBag", 2, 5, 1500000, "BoreanStrider", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "BeholderBag", 2, 10, 2000000, "FallenBeholder", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "LichBag", 3, 10, 3000000, "Lich", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "AbyssionBag", 4, 10, 3500000, "ForgottenOne", true);
             shop.AddModItemToShop(ThoriumMod, "RagBag", 5000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "ThePrimordials"));
             shop.Register();
 
