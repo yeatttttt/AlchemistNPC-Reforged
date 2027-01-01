@@ -56,9 +56,10 @@ namespace AlchemistNPCReforged.Items
                 new string[] {"CalamityMod", "BoundingPotion"}
             };
             foreach (string[] arr in modComponents) {
-                if (ModContent.TryFind<ModItem>(arr[0], arr[1], out ModItem currItem)) {
-			        recipe.AddIngredient(currItem, 1);
-                }
+                // All components are required; never expose a partial or free recipe.
+                if (!ModContent.TryFind<ModItem>(arr[0], arr[1], out ModItem currItem) || currItem == null)
+                    return;
+                recipe.AddIngredient(currItem, 1);
             }
             recipe.Register();
 		}
