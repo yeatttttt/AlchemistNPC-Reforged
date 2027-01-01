@@ -1798,7 +1798,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private int targetType;
 
         private static bool IsLocalClient(Player player) =>
-            !Main.dedServ && !Main.gameMenu && Main.netMode == NetmodeID.SinglePlayer &&
+            Terraria.Program.IsMainThread && !Main.dedServ && !Main.gameMenu && Main.netMode == NetmodeID.SinglePlayer &&
             player != null && player == Main.LocalPlayer;
 
         private static bool CanUse(Player player) =>
@@ -1887,7 +1887,7 @@ namespace AlchemistNPCRebornAgain.Interface
         }
 
         internal bool IsValid() =>
-            CanUse(owner) && TargetMatches() && Eligible(target, targetIndex, targetType) &&
+            Terraria.Program.IsMainThread && CanUse(owner) && TargetMatches() && Eligible(target, targetIndex, targetType) &&
             owner.talkNPC == targetIndex && owner.sign < 0 && Main.npcShop == ShopSlot &&
             !Main.InReforgeMenu && !Main.hairWindow;
 
@@ -1904,6 +1904,7 @@ namespace AlchemistNPCRebornAgain.Interface
         // Forget our lease after native ownership is lost; do not mutate the native UI.
         internal void Abandon()
         {
+            if (!Terraria.Program.IsMainThread) return;
             owner = null;
             target = null;
             targetIndex = -1;
@@ -1912,6 +1913,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         internal void Cancel()
         {
+            if (!Terraria.Program.IsMainThread) return;
             Player player = owner;
             bool ownsContext = IsLocalClient(player) && TargetMatches() &&
                 player.talkNPC == targetIndex && player.sign < 0 && (Main.npcShop == 0 || Main.npcShop == ShopSlot) &&

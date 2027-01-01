@@ -32,7 +32,11 @@ Require ($s -match '(?s)void ObserveTalk.*?ObserveMutation\(\);.*?orig\(self, in
     $s -match '(?s)void ObserveShopIndex.*?ObserveMutation\(\);.*?orig\(index\);' -and
     $s -match '(?s)void ObserveNamedShop.*?ObserveMutation\(\);.*?orig\(self, shopName, vendor\);' -and
     $s -match '(?s)void ObserveNumericShop.*?ObserveMutation\(\);.*?orig\(self, index\);') 'Native lifecycle observers must forward original calls'
-$a=$s.IndexOf('internal sealed class CasketLeaseSlot<T>')
+Require ($s -match '(?s)void UnloadPrototype\(\).*leaseSlot\.MarkFault\(\);\s*leaseSlot\.Active\?\.RequestAbandon\(\);') 'Unload must close admission before observing Active'
+Require ($s -match '(?s)void Dispose\(\).*?!Terraria\.Program\.IsMainThread.*?RequestAbandon\(\);\s*return;' -and
+    $s -match '(?s)void RequestAbandon\(\).*?disposed = true;.*?ObserveMutation\(\);.*?Main\.QueueMainThreadAction\(' -and
+    $s -match '(?s)void AbandonAndDetachOnMainThread\(\).*?!Terraria\.Program\.IsMainThread.*?!ReferenceEquals\(leaseSlot\.Active, this\).*?session\.Abandon\(\);') 'Off-thread revocation must defer current-owner session/hook cleanup'
+$a=$s.IndexOf('internal static class CasketThreadAdmission')
 $b=$s.IndexOf('// Safety cleanup only.',$a)
 Require ($a -ge 0 -and $b -gt $a) 'Missing production lifecycle helpers'
 $helpers=$s.Substring($a,$b-$a)
@@ -52,6 +56,48 @@ namespace CasketLifecycleFixture {
      slot.Release(b);Check(ReferenceEquals(slot.Active,a),"nonowner cannot release");
      slot.Release(a);Check(slot.TryReserve(b),"released own slot");slot.Release(b);
      slot.MarkFault();Check(!slot.TryReserve(a),"permanent fault blocks future acquire");
+    }
+    // Unload before reservation, including after a caller sampled initial admission.
+    foreach(bool initiallyAdmitted in new[]{false,true}){
+     var slot=new CasketLeaseSlot<object>();var a=new object();
+     bool sampled=initiallyAdmitted&&!slot.Faulted&&slot.Active==null;
+     slot.MarkFault();
+     Check(!slot.TryReserve(a)&&slot.Active==null&&slot.Faulted,"closed before reservation, sampled="+sampled);
+    }
+    {
+     var slot=new CasketLeaseSlot<object>();var a=new object();Check(slot.TryReserve(a),"reserve first");
+     slot.MarkFault();slot.Release(a);Check(!slot.TryReserve(new object()),"shutdown survives release");
+    }
+    {
+     int main=Thread.CurrentThread.ManagedThreadId;int admitted=1,validations=0,permit=0;
+     Func<bool> isMain=()=>Thread.CurrentThread.ManagedThreadId==main;
+     Func<bool> allowed=()=>Volatile.Read(ref admitted)!=0;
+     var worker=new Thread(()=>{if(CasketThreadAdmission.Check(isMain,allowed,()=>{Interlocked.Increment(ref validations);return true;}))Interlocked.Increment(ref permit);});
+     worker.Start();worker.Join();
+     Check(validations==0&&permit==0,"worker does not inspect session/engine");
+     bool owned=CasketThreadAdmission.Check(isMain,allowed,()=>{
+       var revoke=new Thread(()=>Interlocked.Exchange(ref admitted,0));revoke.Start();revoke.Join();
+       validations++;return true;
+     });
+     Check(!owned&&validations==1,"concurrent revoke during IsOwned denies permit");
+     Check(!CasketThreadAdmission.Check(isMain,allowed,()=>{validations++;return true;})&&validations==1,"revoked session not inspected again");
+     Interlocked.Exchange(ref admitted,1);
+     Check(CasketThreadAdmission.Check(isMain,allowed,()=>true),"main-thread valid admitted ownership");
+    }
+    {
+     long generation=0;int talk=0,shop=0;
+     Check(!CasketOwnedClose.TryClose(()=>true,()=>Interlocked.Read(ref generation),()=>{
+       var revoke=new Thread(()=>Interlocked.Increment(ref generation));revoke.Start();revoke.Join();
+     },()=>talk++,()=>true,()=>shop++)&&talk==0&&shop==0,"revocation during disarm prevents native writes");
+    }
+    {
+     long generation=0;int admitted=1,talk=0,shop=0,disarm=0;
+     Check(!CasketOwnedClose.TryClose(
+       ()=>CasketThreadAdmission.Check(()=>true,()=>Volatile.Read(ref admitted)!=0,()=>{
+         var revoke=new Thread(()=>{Interlocked.Exchange(ref admitted,0);Interlocked.Increment(ref generation);});
+         revoke.Start();revoke.Join();return true;
+       }),()=>Interlocked.Read(ref generation),()=>disarm++,()=>talk++,()=>true,()=>shop++)&&
+       talk==0&&shop==0&&disarm==0,"off-thread revoke during actual close admission performs no native write");
     }
     // Test all five actual subscription positions. A failed add can have attached
     // partially; in either case the matching removal must be attempted.

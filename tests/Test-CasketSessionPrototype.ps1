@@ -14,6 +14,7 @@ $fixture=@"
 using System;
 using System.Linq;
 using System.Collections.Generic;
+namespace Terraria {public static class Program {public static int MainThread=System.Threading.Thread.CurrentThread.ManagedThreadId;public static bool IsMainThread=>System.Threading.Thread.CurrentThread.ManagedThreadId==MainThread;}}
 namespace CasketSessionFixture {
  public class Item {public int type,stack;public bool IsAir=>type<=0||stack<=0;}
  public class DimensionalCasket{}
@@ -65,6 +66,10 @@ namespace CasketSessionFixture {
    {
     var p=Setup();var session=new DimensionalCasketShopSession();
     Check(Open(session,p),"open named");
+    int beforeTalk=p.talkCalls,beforeShop=Main.shopWrites;bool workerValid=true,workerOpen=true;
+    var worker=new System.Threading.Thread(()=>{workerValid=session.IsValid();session.Abandon();session.Cancel();workerOpen=session.TryOpenNamed(p,7,"Shop");});
+    worker.Start();worker.Join();
+    Check(!workerValid&&!workerOpen&&session.IsValid()&&p.talkCalls==beforeTalk&&Main.shopWrites==beforeShop,"background session calls cannot inspect or mutate UI/ownership");
     Check(p.talkNPC==2&&Main.npcShop==1&&Main.instance.shop[1].SetupCalls==1,"native context selected");
     Check(ReferenceEquals(Main.instance.shop[1].LastNpc,Main.npc[2])&&Main.instance.shop[1].LastShop=="7/Shop","exact active target and full shop name");
     Check(Main.playerInventory&&p.inventory[0].stack==1&&session.IsValid(),"inventory shown, casket not spent");
