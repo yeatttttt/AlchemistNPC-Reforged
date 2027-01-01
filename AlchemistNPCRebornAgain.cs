@@ -256,7 +256,6 @@ namespace AlchemistNPCRebornAgain
                 .AddRecipeGroup("AlchemistNPCRebornAgain:AnyWatch")
                 .AddIngredient(ItemID.HermesBoots)
                 .AddIngredient(ItemID.Wire, 15)
-                .AddIngredient(ItemID.Wood, 5)
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();
 
