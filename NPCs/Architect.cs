@@ -367,8 +367,7 @@ namespace AlchemistNPCReforged.NPCs
                 .Add(new Item(ItemID.StoneBlock) { shopCustomPrice = 1 })
                 .Add(new Item(ItemID.EbonstoneBlock) { shopCustomPrice = 2 })
                 .Add(new Item(ItemID.CrimstoneBlock) { shopCustomPrice = 2 })
-                .Add(new Item(ItemID.CrimstoneBlock) { shopCustomPrice = 2 },
-                    Condition.DownedQueenBee)
+                .Add(new Item(ItemID.Cobweb) { shopCustomPrice = 30 })
                 .Add(new Item(ItemID.Hive) { shopCustomPrice = 10 },
                     Condition.DownedQueenBee)
                 .Add(new Item(ItemID.SandBlock) { shopCustomPrice = 1 })
