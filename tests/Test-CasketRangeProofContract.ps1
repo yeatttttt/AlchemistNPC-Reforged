@@ -1,10 +1,10 @@
-# Dormant Casket range proof contract. Native verification requires an isolated SP client.
+# Production-extracted lease reservation, subscription residue and close generation.
+# No engine, no saves, no network. Native predicate behavior requires an isolated SP client.
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..'
 $p='Interface/DimensionalCasketRangeProof.cs'
 $s=Get-Content -Raw -LiteralPath (Join-Path $root $p)
 function Require([bool]$ok,[string]$message){if(-not $ok){throw $message}}
-# No production caller is allowed to arm this proof until the complete feature is reviewed.
 $actual=Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.cs' | Where-Object {
     $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -ne (Resolve-Path -LiteralPath (Join-Path $root $p)).Path
 } | Select-String -Pattern '\bDimensionalCasketRangeProof\b'
@@ -12,22 +12,123 @@ Require ($null -eq $actual) 'Range proof unexpectedly referenced by production c
 Require ($s -match 'SHA256\.HashData\(original\)\) != PinnedUpdateIL' -and
     $s -match '857BA43773B53D977131EE105B7B08AA6764A775D048BD9DBF0E7E97E969864E') 'Exact native IL pin removed'
 Require ($s -match 'return intersects \|\| \(ReferenceEquals\(current, player\) && IsOwned\);') 'Original true must remain true; false may change only for owned player'
-Require ($s -match 'ReferenceEquals\(active, this\) && session\.IsValid\(\)' -and $s -match '!revoked' -and
+Require ($s -match 'ReferenceEquals\(leaseSlot\.Active, this\) && session\.IsValid\(\)' -and $s -match '!revoked' -and
     $s -match 'CurrentChest\(\) == chest') 'Scoped ownership proof missing'
-Require ($s -notmatch 'tileRange[XY]\s*=' -and $s -notmatch '\.SetTalkNPC\(' -and
-    $s -notmatch 'Main\.SetNPCShopIndex\(') 'Proof must not mutate native range/chat directly or reassert it'
+Require ($s -notmatch 'tileRange[XY]\s*=' -and ([regex]::Matches($s,'\.SetTalkNPC\(').Count -eq 1) -and
+    $s -match '\(\) => player\.SetTalkNPC\(-1, false\)' -and
+    ([regex]::Matches($s,'Main\.SetNPCShopIndex\(').Count -eq 1) -and $s -match '\(\) => Main\.SetNPCShopIndex\(0\)') 'Only owned close may mutate native chat; no reassert/range change'
 Require ($s -match 'ReferenceEquals\(close, Destination\(il\[i \+ 5\]\)\)' -and
     $s -match 'ReferenceEquals\(close, Destination\(il\[i \+ 11\]\)\)' -and
     $s -match 'PlayerInteractionAnchor.*get_InUse' -and $s -match 'SetTalkNPC", 2') 'Native chest/NPC/tile-anchor closure pattern missing'
 Require ($s -match '(?s)if \(candidate >= 0\)\s*return;.*if \(candidate < 0\)\s*return;.*EmitDelegate<Func<bool, Player, bool>>\(PermitRange\)') 'Absent/ambiguous range patch no longer fail closed'
+Require ($s -match '(?s)!Terraria\.Program\.IsMainThread.*if \(!leaseSlot\.TryReserve\(candidate\)\).*candidate\.hooks\.TryAttach') 'Game-thread unique reservation must precede subscription'
 foreach($event in @('IL_Player.Update','On_Player.SetTalkNPC','On_Main.SetNPCShopIndex','On_Chest.SetupShop_string_NPC','On_Chest.SetupShop_int')){
     $literal=[regex]::Escape($event)
     Require (([regex]::Matches($s,$literal+'\s*\+=').Count -eq 1) -and ([regex]::Matches($s,$literal+'\s*-=').Count -eq 1)) "Hook subscribe/unsubscribe mismatch: $event"
 }
-Require ($s -match '(?s)armed = false;\s*revoked = true;.*IL_Player\.Update -= Inject' -and
-    $s -match '(?s)bool owns = IsOwned;\s*disposed = true;\s*DetachOnly\(\);.*session\.Cancel\(\);\s*else\s*session\.Abandon\(\);') 'Disarm before release, abandon unowned context'
-Require ($s -match '(?s)void ObserveTalk.*?revoked = true;.*?orig\(self, index, fromNet\);' -and
-    $s -match '(?s)void ObserveShopIndex.*?revoked = true;.*?orig\(index\);' -and
-    $s -match '(?s)void ObserveNamedShop.*?revoked = true;.*?orig\(self, shopName, vendor\);' -and
-    $s -match '(?s)void ObserveNumericShop.*?revoked = true;.*?orig\(self, index\);') 'Native lifecycle observers must forward original calls'
-Write-Output 'CASKET_RANGE_CONTRACT_PASS dormant; exact pin, scoped predicate, native observers, paired unhook; native proof separate'
+Require ($s -match '(?s)armed = false;\s*revoked = true;.*hooks\.TryDetach\(leaseSlot\.MarkFault\);.*if \(detached\).*leaseSlot\.Release\(this\)') 'Disarm before release; failed detaches must retain slot'
+Require ($s -match '(?s)CasketOwnedClose\.TryClose\(.*\(\) => player\.SetTalkNPC\(-1, false\),\s*CanCloseShopAfterTalk,\s*\(\) => Main\.SetNPCShopIndex\(0\)\).*finally.*session\.Abandon\(\);.*DetachOnly\(\);') 'Close while observers installed, abandon after native mutation'
+Require ($s -match '(?s)void ObserveTalk.*?ObserveMutation\(\);.*?orig\(self, index, fromNet\);' -and
+    $s -match '(?s)void ObserveShopIndex.*?ObserveMutation\(\);.*?orig\(index\);' -and
+    $s -match '(?s)void ObserveNamedShop.*?ObserveMutation\(\);.*?orig\(self, shopName, vendor\);' -and
+    $s -match '(?s)void ObserveNumericShop.*?ObserveMutation\(\);.*?orig\(self, index\);') 'Native lifecycle observers must forward original calls'
+$a=$s.IndexOf('internal sealed class CasketLeaseSlot<T>')
+$b=$s.IndexOf('// Safety cleanup only.',$a)
+Require ($a -ge 0 -and $b -gt $a) 'Missing production lifecycle helpers'
+$helpers=$s.Substring($a,$b-$a)
+$fixture=@"
+using System;
+using System.Linq;
+using System.Threading;
+namespace CasketLifecycleFixture {
+ $helpers
+ public static class Test {
+   static int checks;
+   static void Check(bool success,string label){if(!success)throw new Exception(label);checks++;}
+   public static int Run(){
+    {
+     var slot=new CasketLeaseSlot<object>();var a=new object();var b=new object();
+     Check(slot.TryReserve(a)&&!slot.TryReserve(b),"single reserved slot");
+     slot.Release(b);Check(ReferenceEquals(slot.Active,a),"nonowner cannot release");
+     slot.Release(a);Check(slot.TryReserve(b),"released own slot");slot.Release(b);
+     slot.MarkFault();Check(!slot.TryReserve(a),"permanent fault blocks future acquire");
+    }
+    // Test all five actual subscription positions. A failed add can have attached
+    // partially; in either case the matching removal must be attempted.
+    for(int fail=0;fail<5;fail++)foreach(bool after in new[]{false,true}){
+     var adds=new int[5];var removes=new int[5];var live=new bool[5];
+     var entries=Enumerable.Range(0,5).Select(i=>(
+       (Action)(()=>{adds[i]++;if(i==fail&&!after)throw new Exception("add");live[i]=true;if(i==fail)throw new Exception("partial add");}),
+       (Action)(()=>{removes[i]++;live[i]=false;}))).ToArray();
+     var set=new CasketHookSet(entries);bool thrown=false;
+     try {set.TryAttach(()=>true);}catch(Exception){thrown=true;}
+     Check(thrown&&adds.Sum()==fail+1,"stop on exact partial add");
+     Check(set.TryDetach(()=>throw new Exception("unexpected remove"))&&live.All(x=>!x),"all possible subscriptions removed");
+     for(int i=0;i<5;i++)Check(removes[i]==(i<=fail?1:0),"partial add removal ownership");
+    }
+    // All five removal failures preserve the failed flag, keep the slot reserved,
+    // retry only the residue, and fault all future acquires even after cleanup.
+    for(int fail=0;fail<5;fail++){
+     var slot=new CasketLeaseSlot<object>();var owner=new object();var other=new object();
+     Check(slot.TryReserve(owner),"reserve before hooks");
+     var removes=new int[5];var live=new bool[5];bool throwOnce=true;
+     var entries=Enumerable.Range(0,5).Select(i=>(
+       (Action)(()=>live[i]=true),
+       (Action)(()=>{removes[i]++;if(i==fail&&throwOnce){throwOnce=false;throw new Exception("remove");}live[i]=false;}))).ToArray();
+     var set=new CasketHookSet(entries);Check(set.TryAttach(()=>true),"all hooks attached");
+     bool detached=set.TryDetach(slot.MarkFault);
+     if(detached)slot.Release(owner);
+     Check(!detached&&slot.Faulted&&ReferenceEquals(slot.Active,owner)&&!slot.TryReserve(other),"failed detach holds disarmed residue");
+     Check(live.Count(x=>x)==1&&live[fail],"only failed subscription retained");
+     detached=set.TryDetach(slot.MarkFault);if(detached)slot.Release(owner);
+     Check(detached&&live.All(x=>!x)&&slot.Active==null&&!slot.TryReserve(other),"retry removes residue, permanent fault blocks reacquire");
+     Check(removes[fail]==2&&removes.Where((x,i)=>i!=fail).All(x=>x==1),"retry only failed remove");
+    }
+    // Reentrant acquisition/unload while each subscription is in flight: leave
+    // removal to outer registration, no more adds, no release to another owner.
+    for(int cancelAt=0;cancelAt<5;cancelAt++){
+     var slot=new CasketLeaseSlot<object>();var owner=new object();var other=new object();
+     Check(slot.TryReserve(owner),"reserve before subscribe");
+     var adds=new int[5];var removes=new int[5];bool unloading=false;CasketHookSet set=null;
+     var entries=Enumerable.Range(0,5).Select(i=>(
+       (Action)(()=>{adds[i]++;if(i==cancelAt){Check(!slot.TryReserve(other),"reentrant acquire refuses");
+          Check(!set.TryAttach(()=>true),"reentrant registration refuses");unloading=true;
+          Check(!set.TryDetach(slot.MarkFault)&&ReferenceEquals(slot.Active,owner),"inflight unload defers detach");}}),
+       (Action)(()=>removes[i]++))).ToArray();
+     set=new CasketHookSet(entries);
+     Check(!set.TryAttach(()=>!unloading&&ReferenceEquals(slot.Active,owner)),"registration stops on unload");
+     Check(adds.Sum()==cancelAt+1&&removes.All(x=>x==0),"no further subscriptions or premature removal");
+     Check(set.TryDetach(slot.MarkFault),"outer registration releases deferred hooks");slot.Release(owner);
+     Check(slot.Active==null&&!slot.Faulted&&removes.Sum()==cancelAt+1,"all partial hooks detached exactly once");
+    }
+    {
+     CasketHookSet set=null;int removes=0;
+     set=new CasketHookSet((()=>{},()=>{removes++;Check(!set.TryDetach(()=>{}),"reentrant detach deferred");}));
+     Check(set.TryAttach(()=>true)&&set.TryDetach(()=>{})&&removes==1,"removal is not duplicated");
+    }
+    // Native close has one expected observed generation advance. Same-target
+    // replacement, unload, invalid context or exception must not clear the shop.
+    foreach(int scenario in Enumerable.Range(0,7)){
+     long generation=10;bool owned=scenario!=1;int talk=0,shop=0,disarm=0;bool threw=false,closed=false;
+     try{
+      closed=CasketOwnedClose.TryClose(()=>owned,()=>generation,()=>disarm++,()=>{
+        talk++;generation++;
+        if(scenario==2||scenario==3)generation++; // same NPC reopen or shop replaced by observer
+        if(scenario==4)throw new Exception("native close failed");
+      },()=>{
+        if(scenario==5)generation++; // unload or context replacement during revalidation
+        return scenario!=6;
+      },()=>shop++);
+     }catch(Exception){threw=true;}
+     Check(closed==(scenario==0)&&shop==(scenario==0?1:0),"only unchanged owned generation clears shop");
+     Check(talk==(scenario==1?0:1)&&disarm==talk,"disarm before exactly one talk close");
+     Check(threw==(scenario==4),"native failure stops before shop close");
+    }
+    return checks;
+   }
+ }
+}
+"@
+Add-Type -TypeDefinition $fixture -Language CSharp
+$n=[CasketLifecycleFixture.Test]::Run()
+Write-Output "CASKET_RANGE_CONTRACT_PASS dormant; exact pin, scoped predicate, native observers, paired unhook; lifecycle_checks=$n; native proof separate"
