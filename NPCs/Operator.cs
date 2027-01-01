@@ -853,7 +853,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         }
 
         private static bool TryGetLegacyBossBagPrice(int tier, int coinPrice, int cashPrice,
-            Func<bool> progression, out int price, out int currency)
+            Func<bool> progression, out int price, out int currency, Func<int?> dynamicCashPrice = null)
         {
             price = 0;
             currency = -1;
@@ -863,7 +863,12 @@ namespace AlchemistNPCRebornAgain.NPCs
 
             if (!config.CoinsDrop)
             {
-                price = cashPrice;
+                int? currentCashPrice = dynamicCashPrice == null ? cashPrice : dynamicCashPrice();
+                if (!currentCashPrice.HasValue || currentCashPrice.Value <= 0 ||
+                    !ReferenceEquals(config, AlchemistNPCRebornAgain.modConfiguration) || config.CoinsDrop)
+                    return false;
+
+                price = currentCashPrice.Value;
                 return true;
             }
 
@@ -900,13 +905,13 @@ namespace AlchemistNPCRebornAgain.NPCs
         // One native entry per legacy bag. tML evaluates the condition and invokes
         // the callback on a fresh cloned item when opening a shop.
         private static NPCShop.Entry CreateLegacyBossBagOffer(int itemType, int tier,
-            int coinPrice, int cashPrice, Func<bool> progression)
+            int coinPrice, int cashPrice, Func<bool> progression, Func<int?> dynamicCashPrice = null)
         {
             return new NPCShop.Entry(new Item(itemType) { shopCustomPrice = cashPrice },
-                new Condition("", () => TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out _, out _)))
+                new Condition("", () => TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out _, out _, dynamicCashPrice)))
                 .AddShopOpenedCallback((item, _) =>
                 {
-                    if (!TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out int price, out int currency))
+                    if (!TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out int price, out int currency, dynamicCashPrice))
                     {
                         item.TurnToAir();
                         return;
@@ -973,13 +978,19 @@ namespace AlchemistNPCRebornAgain.NPCs
         }
 
         private static void AddLegacyCalamityBag(NPCShop shop, Mod mod, string itemName,
-            int tier, int coinPrice, int cashPrice, string boss, string alternativeBoss = null)
+            int tier, int coinPrice, int cashPrice, string boss, string alternativeBoss = null, int? postProvidenceCashPrice = null)
         {
             if (!TryResolveLegacyCalamityBag(mod, itemName, out int itemType))
                 return;
 
+            // Legacy prices for three bags change only when paying ordinary money,
+            // after Providence. A failed or non-Boolean optional query suppresses the offer.
+            Func<int?> dynamicCashPrice = postProvidenceCashPrice.HasValue
+                ? () => TryReadLegacyCalamityDowned(mod, "providence", out bool downed)
+                    ? (downed ? postProvidenceCashPrice.Value : cashPrice) : (int?)null
+                : null;
             shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
-                () => IsLegacyCalamityBagEligible(mod, itemName, itemType, boss, alternativeBoss)));
+                () => IsLegacyCalamityBagEligible(mod, itemName, itemType, boss, alternativeBoss), dynamicCashPrice));
         }
 
         public override void AddShops()
@@ -1127,14 +1138,14 @@ namespace AlchemistNPCRebornAgain.NPCs
             AddLegacyCalamityBag(shop, Calamity, "SlimeGodBag", 2, 5, 1750000, "slime god");
             AddLegacyCalamityBag(shop, Calamity, "CryogenBag", 2, 15, 2000000, "cryogen");
             AddLegacyCalamityBag(shop, Calamity, "AquaticScourgeBag", 3, 10, 2000000, "aquatic scourge");
-            shop.AddModItemToShop(Calamity, "BrimstoneWaifuBag", 5000000, () => (bool)Calamity.Call("Downed", "brimstone elemental"));
-            shop.AddModItemToShop(Calamity, "CalamitasBag", 5000000, () => (bool)Calamity.Call("Downed", "calamitas doppelganger"));
+            AddLegacyCalamityBag(shop, Calamity, "BrimstoneElementalBag", 3, 10, 2000000, "brimstone elemental", postProvidenceCashPrice: 5000000);
+            AddLegacyCalamityBag(shop, Calamity, "CalamitasCloneBag", 3, 25, 3000000, "calamitas doppelganger", postProvidenceCashPrice: 5000000);
             AddLegacyCalamityBag(shop, Calamity, "LeviathanBag", 3, 25, 3500000, "leviathan");
-            shop.AddModItemToShop(Calamity, "AstrageldonBag", 5000000, () => (bool)Calamity.Call("Downed", "astrum aureus"));
+            AddLegacyCalamityBag(shop, Calamity, "AstrumAureusBag", 3, 20, 3000000, "astrum aureus", postProvidenceCashPrice: 5000000);
             AddLegacyCalamityBag(shop, Calamity, "PlaguebringerGoliathBag", 4, 10, 4000000, "plaguebringer goliath");
             AddLegacyCalamityBag(shop, Calamity, "RavagerBag", 4, 15, 4000000, "ravager");
             AddLegacyCalamityBag(shop, Calamity, "AstrumDeusBag", 4, 15, 3500000, "astrum deus");
-            shop.AddModItemToShop(Calamity, "BumblebirbBag", 8500000, () => (bool)Calamity.Call("Downed", "dragonfolly"));
+            AddLegacyCalamityBag(shop, Calamity, "DragonfollyBag", 5, 10, 3000000, "dragonfolly");
             AddLegacyCalamityBag(shop, Calamity, "ProvidenceBag", 5, 20, 6000000, "providence");
             AddLegacyCalamityBag(shop, Calamity, "StormWeaverBag", 5, 25, 6500000, "stormweaver");
             AddLegacyCalamityBag(shop, Calamity, "CeaselessVoidBag", 5, 25, 7000000, "ceaselessvoid");
