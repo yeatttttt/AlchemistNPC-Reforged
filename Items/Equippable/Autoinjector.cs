@@ -28,7 +28,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.GetDamage(DamageClass.Generic) += 0.1f;
-            player.GetCritChance(DamageClass.Generic) += 8;
+            player.GetCritChance(DamageClass.Melee) += 8;
             player.GetCritChance(DamageClass.Ranged) += 8;
             player.GetCritChance(DamageClass.Magic) += 8;
             player.GetCritChance(DamageClass.Throwing) += 8;
