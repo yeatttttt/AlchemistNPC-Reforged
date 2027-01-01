@@ -68,7 +68,7 @@ namespace AlchemistNPCRebornAgain.Buffs
             player.GetCritChance(DamageClass.Melee) += 15;
             player.GetCritChance(DamageClass.Ranged) += 15;
             player.GetCritChance(DamageClass.Magic) += 15;
-            player.GetCritChance(DamageClass.Summon) += 15;
+            player.GetCritChance(DamageClass.Throwing) += 15;
             player.lifeRegen += 20;
             player.endurance -= 0.15f;
             player.statDefense -= 30;
