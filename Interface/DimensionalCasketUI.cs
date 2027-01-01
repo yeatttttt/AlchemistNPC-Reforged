@@ -1786,4 +1786,138 @@ namespace AlchemistNPCRebornAgain.Interface
 			}
 		}*/
 	}
+
+    // Dormant 1.4 shop-session prototype; deliberately not referenced by any item or UI hook.
+    // Requires isolated live-client verification of native range/cancel/purchase behavior before activation.
+    internal sealed class DimensionalCasketShopSession
+    {
+        private const int ShopSlot = 1;
+        private Player owner;
+        private NPC target;
+        private int targetIndex = -1;
+        private int targetType;
+
+        private static bool IsLocalClient(Player player) =>
+            !Main.dedServ && !Main.gameMenu && Main.netMode == NetmodeID.SinglePlayer &&
+            player != null && player == Main.LocalPlayer;
+
+        private static bool CanUse(Player player) =>
+            IsLocalClient(player) && player.active && !player.dead &&
+            player.inventory != null && player.inventory.Take(50).Any(item =>
+                item != null && !item.IsAir && item.type == ModContent.ItemType<DimensionalCasket>() && item.stack > 0);
+
+        private static bool IsIdle(Player player) =>
+            player.talkNPC < 0 && player.sign < 0 && Main.npcShop == 0 && !Main.InReforgeMenu && !Main.hairWindow;
+
+        private bool TargetMatches() =>
+            targetIndex >= 0 && Main.npc != null && targetIndex < Main.npc.Length &&
+            ReferenceEquals(Main.npc[targetIndex], target) && target != null &&
+            target.whoAmI == targetIndex && target.type == targetType;
+
+        private static bool Eligible(NPC npc, int index, int type) =>
+            npc != null && npc.whoAmI == index && npc.active && npc.friendly &&
+            npc.townNPC && npc.type == type;
+
+        internal bool TryOpenNamed(Player player, int npcType, string shopName)
+        {
+            if (npcType <= 0 || !CanUse(player) || string.IsNullOrEmpty(shopName))
+                return false;
+            string fullName;
+            try { fullName = NPCShopDatabase.GetShopName(npcType, shopName); }
+            catch (Exception) { return false; }
+            return TryOpen(player, npcType, fullName);
+        }
+
+        internal bool TryOpenVanilla(Player player, int npcType, int oldShopIndex)
+        {
+            if (npcType <= 0 || !CanUse(player) || oldShopIndex <= 0)
+                return false;
+            string shopName;
+            try { shopName = NPCShopDatabase.GetShopNameFromVanillaIndex(oldShopIndex); }
+            catch (Exception) { return false; }
+            return TryOpen(player, npcType, shopName);
+        }
+
+        private bool TryOpen(Player player, int npcType, string fullShopName)
+        {
+            if (owner != null || !CanUse(player) || !IsIdle(player) || npcType <= 0 ||
+                string.IsNullOrEmpty(fullShopName) || Main.npc == null ||
+                Main.instance == null || Main.instance.shop == null ||
+                Main.instance.shop.Length <= ShopSlot || Main.instance.shop[ShopSlot] == null ||
+                !NPCShopDatabase.TryGetNPCShop(fullShopName, out AbstractNPCShop shop) ||
+                shop == null || shop.NpcType != npcType || shop.FullName != fullShopName)
+                return false;
+
+            int index = -1;
+            for (int i = 0; i < Main.npc.Length; i++)
+            {
+                if (Eligible(Main.npc[i], i, npcType))
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0)
+                return false;
+
+            owner = player;
+            targetIndex = index;
+            target = Main.npc[index];
+            targetType = npcType;
+            try
+            {
+                player.SetTalkNPC(index, false);
+                Main.SetNPCShopIndex(ShopSlot);
+                Main.instance.shop[ShopSlot].SetupShop(fullShopName, target);
+                if (!IsValid())
+                {
+                    Cancel();
+                    return false;
+                }
+                Main.playerInventory = true;
+                Main.stackSplit = 9999;
+                Main.npcChatText = "";
+                return true;
+            }
+            catch (Exception)
+            {
+                Cancel();
+                return false;
+            }
+        }
+
+        internal bool IsValid() =>
+            CanUse(owner) && TargetMatches() && Eligible(target, targetIndex, targetType) &&
+            owner.talkNPC == targetIndex && owner.sign < 0 && Main.npcShop == ShopSlot &&
+            !Main.InReforgeMenu && !Main.hairWindow;
+
+        // Native distance closure is intentionally not overridden. Its behavior must be
+        // characterised in a real isolated client before enabling remote interaction.
+        internal bool ValidateOrCancel()
+        {
+            if (IsValid())
+                return true;
+            Cancel();
+            return false;
+        }
+
+        internal void Cancel()
+        {
+            Player player = owner;
+            bool ownsContext = IsLocalClient(player) && TargetMatches() &&
+                player.talkNPC == targetIndex && player.sign < 0 && (Main.npcShop == 0 || Main.npcShop == ShopSlot) &&
+                !Main.InReforgeMenu && !Main.hairWindow;
+            owner = null;
+            target = null;
+            targetIndex = -1;
+            targetType = 0;
+            // Do not close or re-open an unrelated native dialogue/shop.
+            if (ownsContext)
+            {
+                Main.SetNPCShopIndex(0);
+                player.SetTalkNPC(-1, false);
+            }
+        }
+    }
+
 }
