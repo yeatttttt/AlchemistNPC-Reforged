@@ -3,7 +3,7 @@
 $ErrorActionPreference='Stop'
 $s=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../NPCs/Operator.cs')
 $a=$s.IndexOf('private static bool TryGetLegacyBossBagPrice')
-$b=$s.IndexOf('private static bool TryResolveLegacyCalamityBag',$a)
+$b=$s.IndexOf('private static bool TryResolveLegacyOptionalBag',$a)
 if($a -lt 0 -or $b -le $a){throw 'Missing exact native entry helper'}
 $helpers=$s.Substring($a,$b-$a)
 $a=$s.IndexOf('shop = new NPCShop(Type, VanillaBagsShop)')
