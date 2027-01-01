@@ -78,7 +78,7 @@ namespace AlchemistNPCReforged.Items.Equippable
                 player.statDefense += 6;
                 player.endurance += 0.1f;
             }
-            player.GetCritChance(DamageClass.Generic) += p;
+            player.GetCritChance(DamageClass.Melee) += p;
             player.GetCritChance(DamageClass.Ranged) += p;
             player.GetCritChance(DamageClass.Magic) += p;
             player.GetCritChance(DamageClass.Throwing) += p;
