@@ -37,7 +37,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
         {
             Recipe recipe = Recipe.Create(Item.type);
             recipe.AddIngredient(null, "AlchemistCharmTier2");
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 15);
+            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 10);
             recipe.AddRecipeGroup("AlchemistNPCRebornAgain:HardmodeComponent", 20);
             recipe.AddTile(TileID.MythrilAnvil);
             recipe.Register();
