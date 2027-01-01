@@ -530,8 +530,25 @@ namespace AlchemistNPCRebornAgain
             }
         }
 
+        // Item and projectile hit hooks each run after the generic OnHitNPC hook.
+        // Keep the legacy five-second Daybreak effect here to apply it once per attack.
+        private void ApplyBetsyDaybreak(NPC target)
+        {
+            if (BetsyBooster != 1 || target.friendly)
+                return;
+
+            target.buffImmune[BuffID.Daybreak] = false;
+            target.AddBuff(BuffID.Daybreak, 300);
+        }
+
+        public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            ApplyBetsyDaybreak(target);
+        }
+
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
+            ApplyBetsyDaybreak(target);
             if (target.friendly == false)
             {
                 if (Player.HasBuff(ModContent.BuffType<Buffs.RainbowFlaskBuff>()))
