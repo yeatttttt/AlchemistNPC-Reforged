@@ -25,6 +25,9 @@ namespace AlchemistNPCRebornAgain.Interface
         private readonly Chest chest;
         private readonly int npcType;
         private readonly CasketHookSet hooks;
+        private readonly CasketOpeningObservation opening = new();
+        private readonly string openingShopName;
+        private readonly Func<bool> openingAdmission;
         private volatile bool patternApplied, armed, revoked, disposed;
         private int disposeStarted, cancelling, cleanupQueued;
         private long generation;
@@ -44,11 +47,13 @@ namespace AlchemistNPCRebornAgain.Interface
             Main.instance != null && Main.instance.shop != null && Main.instance.shop.Length > ShopSlot
                 ? Main.instance.shop[ShopSlot] : null;
 
-        private DimensionalCasketRangeProof(DimensionalCasketShopSession session, Player player)
+        private DimensionalCasketRangeProof(DimensionalCasketShopSession session, Player player, int index, string shopName, Func<bool> admission)
         {
             this.session = session;
             this.player = player;
-            npcIndex = player.talkNPC;
+            npcIndex = index;
+            openingShopName = shopName;
+            openingAdmission = admission;
             npc = Main.npc[npcIndex];
             npcType = npc.type;
             chest = CurrentChest();
@@ -76,6 +81,27 @@ namespace AlchemistNPCRebornAgain.Interface
                 CurrentChest() == null)
                 return false;
 
+            return TryStart(session, player, player.talkNPC, null, null, out proof, out reason);
+        }
+
+        // Register all observers before the first native write. Range stays disarmed.
+        internal static bool TryOpenOwned(DimensionalCasketShopSession session, Player player, Item item,
+            int itemSlot, int npcIndex, NPC npc, int npcType, string fullShopName, Func<bool> admission,
+            out DimensionalCasketRangeProof proof, out string reason)
+        {
+            proof = null; reason = "invalid or overlapping opening";
+            if (!CanBegin || session == null || admission == null || !admission() || !session.BindForOpening(player, item, itemSlot, npcIndex, npc, npcType, fullShopName))
+                return false;
+            bool success = TryStart(session, player, npcIndex, fullShopName, admission, out proof, out reason);
+            if (!success) session.Abandon();
+            return success;
+        }
+
+        private static bool TryStart(DimensionalCasketShopSession session, Player player, int npcIndex,
+            string shopName, Func<bool> admission, out DimensionalCasketRangeProof proof, out string reason)
+        {
+            proof = null; reason = "invalid or overlapping session";
+            if (!CanBegin || CurrentChest() == null) return false;
             try
             {
                 var method = typeof(Player).GetMethod(nameof(Player.Update), new[] { typeof(int) });
@@ -92,7 +118,7 @@ namespace AlchemistNPCRebornAgain.Interface
                 return false;
             }
 
-            var candidate = new DimensionalCasketRangeProof(session, player);
+            var candidate = new DimensionalCasketRangeProof(session, player, npcIndex, shopName, admission);
             // Reserve before the very first external subscription. A reentrant acquire
             // during IL manipulation or a concurrent unload cannot overlap this lease.
             if (!leaseSlot.TryReserve(candidate))
@@ -104,8 +130,11 @@ namespace AlchemistNPCRebornAgain.Interface
                 if (candidate.hooks.TryAttach(candidate.CanContinueRegistration) &&
                     candidate.patternApplied && candidate.CanContinueRegistration())
                 {
-                    candidate.armed = true;
-                    success = candidate.IsOwned;
+                    if (shopName == null || candidate.TryOpenObserved())
+                    {
+                        candidate.armed = true;
+                        success = candidate.IsOwned;
+                    }
                 }
                 reason = success ? "attached to exact native range predicate" :
                     "ownership changed during hook registration";
@@ -143,6 +172,36 @@ namespace AlchemistNPCRebornAgain.Interface
         private bool CanContinueRegistration() => Terraria.Program.IsMainThread &&
             !disposed && !revoked && !leaseSlot.Faulted && ReferenceEquals(leaseSlot.Active, this);
 
+        private bool OpeningContext(bool talkSet, bool shopSet) =>
+            CanContinueRegistration() && patternApplied && openingAdmission != null && openingAdmission() &&
+            session.OpeningContext(talkSet, shopSet) &&
+            CurrentChest() == chest && Main.npc != null && npcIndex >= 0 && npcIndex < Main.npc.Length &&
+            ReferenceEquals(Main.npc[npcIndex], npc);
+
+        private bool TryOpenObserved()
+        {
+            // Expected observations are consumed once; nested same-vendor
+            // calls are extra observations and revoke the opening generation.
+            if (!opening.TryStep(1, () => OpeningContext(false, false), () => player.SetTalkNPC(npcIndex, false),
+                    () => OpeningContext(true, false), () => Interlocked.Read(ref generation)) ||
+                !opening.TryStep(2, () => OpeningContext(true, false), () => Main.SetNPCShopIndex(ShopSlot),
+                    () => OpeningContext(true, true), () => Interlocked.Read(ref generation)) ||
+                !opening.TryStep(3, () => OpeningContext(true, true), () => chest.SetupShop(openingShopName, npc),
+                    () => OpeningContext(true, true), () => Interlocked.Read(ref generation)))
+                return false;
+            if (!OpeningContext(true, true)) return false;
+            Main.playerInventory = true; Main.stackSplit = 9999; Main.npcChatText = "";
+            return OpeningContext(true, true);
+        }
+
+        private void ObserveNative(int expected)
+        {
+            if (!ReferenceEquals(leaseSlot.Active, this)) return;
+            if (!Terraria.Program.IsMainThread || !opening.Consume(expected))
+                revoked = true;
+            Interlocked.Increment(ref generation);
+        }
+
         private void ObserveMutation()
         {
             // Observe throughout registration, live ownership, cancellation and detach.
@@ -165,25 +224,26 @@ namespace AlchemistNPCRebornAgain.Interface
         private void ObserveTalk(On_Player.orig_SetTalkNPC orig, Player self, int index, bool fromNet)
         {
             if (ReferenceEquals(self, player))
-                ObserveMutation(); // includes explicit close and reopen of the same NPC
+                ObserveNative(index == npcIndex && !fromNet ? 1 : 0);
             orig(self, index, fromNet);
         }
 
         private void ObserveShopIndex(On_Main.orig_SetNPCShopIndex orig, int index)
         {
-            ObserveMutation();
+            ObserveNative(index == ShopSlot ? 2 : 0);
             orig(index);
         }
 
         private void ObserveNamedShop(On_Chest.orig_SetupShop_string_NPC orig, Chest self, string shopName, NPC vendor)
         {
-            if (ReferenceEquals(self, chest)) ObserveMutation();
+            if (ReferenceEquals(self, chest))
+                ObserveNative(ReferenceEquals(vendor, npc) && string.Equals(shopName, openingShopName, StringComparison.Ordinal) ? 3 : 0);
             orig(self, shopName, vendor);
         }
 
         private void ObserveNumericShop(On_Chest.orig_SetupShop_int orig, Chest self, int index)
         {
-            if (ReferenceEquals(self, chest)) ObserveMutation();
+            if (ReferenceEquals(self, chest)) ObserveNative(0);
             orig(self, index);
         }
 
@@ -286,7 +346,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private bool CanCloseShopAfterTalk() =>
             Terraria.Program.IsMainThread && !disposed && !leaseSlot.Faulted && !Main.dedServ && !Main.gameMenu &&
             Main.netMode == NetmodeID.SinglePlayer && player == Main.LocalPlayer &&
-            player.talkNPC < 0 && player.sign < 0 && Main.npcShop == ShopSlot &&
+            session.BoundIdentity && player.talkNPC < 0 && player.sign < 0 && Main.npcShop == ShopSlot &&
             !Main.InReforgeMenu && !Main.hairWindow &&
             ReferenceEquals(leaseSlot.Active, this) && CurrentChest() == chest &&
             Main.npc != null && npcIndex >= 0 && npcIndex < Main.npc.Length &&
@@ -395,6 +455,27 @@ namespace AlchemistNPCRebornAgain.Interface
             // Validate game objects only on the main thread. A concurrent revocation
             // during that validation must never return a successful range permit.
             return isMainThread() && admitted() && validate() && admitted();
+        }
+    }
+
+    internal sealed class CasketOpeningObservation
+    {
+        private int expected;
+        internal bool Consume(int actual) => actual > 0 && Interlocked.CompareExchange(ref expected, 0, actual) == actual;
+
+        internal bool TryStep(int kind, Func<bool> before, Action write, Func<bool> after, Func<long> generation)
+        {
+            long start = generation();
+            if (!before() || generation() != start || Interlocked.CompareExchange(ref expected, kind, 0) != 0)
+                return false;
+            try
+            {
+                if (!before() || generation() != start) return false;
+                write();
+                return Volatile.Read(ref expected) == 0 && generation() == start + 1 &&
+                    after() && generation() == start + 1;
+            }
+            finally { Interlocked.Exchange(ref expected, 0); }
         }
     }
 

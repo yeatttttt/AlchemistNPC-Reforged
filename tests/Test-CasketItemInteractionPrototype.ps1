@@ -57,8 +57,11 @@ namespace Fixture {
  public class DimensionalCasketRangeProof:IDisposable{
   public static bool CanBegin=true,AcquireAllowed=true;public static int Acquires,Disposes;
   public bool IsOwned=true;
-  public static bool TryAcquire(DimensionalCasketShopSession s,Player p,out DimensionalCasketRangeProof proof,out string reason){
-   Acquires++;reason="mock"; proof=AcquireAllowed?new DimensionalCasketRangeProof():null;return AcquireAllowed;
+  public static bool TryOpenOwned(DimensionalCasketShopSession s,Player p,Item item,int itemSlot,int slot,NPC npc,int type,string name,Func<bool> admission,out DimensionalCasketRangeProof proof,out string reason){
+   proof=null;reason="mock"; if(!AcquireAllowed||!admission())return false;
+   s.TryOpenResolved(p,type,name,slot);
+   if(!admission()){s.Abandon();return false;}
+   Acquires++;proof=new DimensionalCasketRangeProof();return true;
   }
   public bool ValidateOrRelease()=>IsOwned;
   public void Dispose(){Disposes++;if(IsOwned){Main.LocalPlayer.talkNPC=-1;Main.npcShop=0;IsOwned=false;}}
@@ -84,7 +87,7 @@ namespace Fixture {
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();
     Check(Present(c,p)&&c.SelectorVisible&&c.DisplayedNpcIndex==0,"explicit item enters selector");NoShop("selector does not hook or open shop");
-    Check(!Present(c,p)&&!c.TrySelect("1")&&!c.TrySelect("7R"),"overlap and unresolved routes refused");NoShop("unresolved route no fallback");
+    Check(!Present(c,p)&&!c.TrySelect(UserInterface.Current,"1")&&!c.TrySelect(UserInterface.Current,"7R"),"overlap and unresolved routes refused");NoShop("unresolved route no fallback");
     Check(MerchantButton().Text=="Merchant"&&MerchantButton().ClickHandlers==1,"native label and one real handler");
     MerchantButton().Click();
     Check(!c.SelectorVisible&&c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==0&&DimensionalCasketRangeProof.Acquires==1,"real button selects exact native slot and owns lease");
@@ -107,7 +110,7 @@ namespace Fixture {
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();CasketRouteManifest.Available=false;
     Check(Present(c,p)&&MerchantButton().ClickHandlers==0,"unavailable Merchant disabled without handler");
-    CasketRouteManifest.Available=true;Check(!c.TrySelect("2"),"stale disabled selection cannot silently enable");NoShop("disabled route no shop");c.Cancel();
+    CasketRouteManifest.Available=true;Check(!c.TrySelect(UserInterface.Current,"2"),"stale disabled selection cannot silently enable");NoShop("disabled route no shop");c.Cancel();
    }
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present route changes");
@@ -123,13 +126,26 @@ namespace Fixture {
    }
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for lease failure");
-    DimensionalCasketRangeProof.AcquireAllowed=false;Check(!c.TrySelect("2")&&!c.SelectorVisible&&!c.HasOwnedShop,"failed lease never reported as Casket success");
-    Check(DimensionalCasketShopSession.Abandons==1&&DimensionalCasketRangeProof.Disposes==0&&Main.npcShop==1,"unverified native context abandoned without forced close");
+    DimensionalCasketRangeProof.AcquireAllowed=false;Check(!c.TrySelect(UserInterface.Current,"2")&&!c.SelectorVisible&&!c.HasOwnedShop,"failed lease never reported as Casket success");
+    Check(DimensionalCasketShopSession.OpenCalls==0&&DimensionalCasketRangeProof.Disposes==0&&Main.npcShop==0,"registration failure before any native write");
    }
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for reentrant cancel");
     DimensionalCasketShopSession.DuringOpen=c.Cancel;
-    Check(!c.TrySelect("2")&&!c.SelectorVisible&&DimensionalCasketRangeProof.Acquires==0,"reentrant selector cancellation denies hook");
+    Check(!c.TrySelect(UserInterface.Current,"2")&&!c.SelectorVisible&&DimensionalCasketRangeProof.Acquires==0,"reentrant selector cancellation denies hook");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();
+    Check(Present(c,p),"first selector for stale callbacks");var old=UserInterface.Current;
+    var oldButtons=old.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
+    c.Cancel();Check(Present(c,p),"replacement selector");
+    oldButtons[0].Click();oldButtons[1].Click();
+    Check(c.SelectorVisible&&UserInterface.Current!=old,"stale select and close cannot affect replacement");NoShop("stale callbacks no native writes");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present exact item slot");
+    p.inventory[1]=p.inventory[0];p.inventory[0]=new Item{type=101,stack=1};
+    MerchantButton().Click();NoShop("item moved to another slot cannot select");c.Cancel();
    }
    return checks;
   }

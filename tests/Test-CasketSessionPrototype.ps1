@@ -21,7 +21,7 @@ namespace CasketSessionFixture {
  public static class ModContent {public static int ItemType<T>()=>101;}
  public class Player {
    public bool active=true,dead;
-   public int talkNPC=-1,sign=-1,talkCalls;
+   public int talkNPC=-1,sign=-1,chest=-1,talkCalls;
    public Item[] inventory=Enumerable.Range(0,59).Select(_=>new Item()).ToArray();
    public void SetTalkNPC(int index,bool fromNet){if(fromNet)throw new Exception("network route");talkNPC=index;talkCalls++;}
  }
@@ -36,6 +36,7 @@ namespace CasketSessionFixture {
   public static int netMode,npcShop,stackSplit,shopWrites;
   public static string npcChatText;
   public static Main instance;
+  public static object ActiveWorldFileData,ActivePlayerFileData;
   public static NPC[] npc;
   public static Player LocalPlayer;
   public Chest[] shop=new[]{new Chest(),new Chest()};
@@ -56,7 +57,7 @@ namespace CasketSessionFixture {
   static NPC N(int index,int type,bool active=true)=>new NPC{whoAmI=index,type=type,active=active};
   static Player Setup(){
    Main.dedServ=Main.gameMenu=Main.InReforgeMenu=Main.hairWindow=Main.playerInventory=false;Main.netMode=Main.npcShop=Main.stackSplit=Main.shopWrites=0;Main.npcChatText="";
-   Main.instance=new Main();Main.npc=new[]{N(0,7,false),N(1,8),N(2,7),N(3,7)};
+   Main.ActiveWorldFileData=new object();Main.ActivePlayerFileData=new object();Main.instance=new Main();Main.npc=new[]{N(0,7,false),N(1,8),N(2,7),N(3,7)};
    NPCShopDatabase.Rows.Clear();foreach(string name in new[]{"7/Shop","7/Vanilla","8/Shop"}){int type=int.Parse(name.Substring(0,1));NPCShopDatabase.Rows[name]=new AbstractNPCShop{NpcType=type,FullName=name};}
    Main.LocalPlayer=new Player();Main.LocalPlayer.inventory[0]=new Item{type=101,stack=1};return Main.LocalPlayer;
   }
@@ -131,12 +132,28 @@ namespace CasketSessionFixture {
    }
    {
     var p=Setup();var s=new DimensionalCasketShopSession();Main.instance.shop[1].Hook=()=>throw new Exception("synthetic setup");
-    Check(!Open(s,p)&&p.talkNPC==-1&&Main.npcShop==0&&!Main.playerInventory,"failed setup closes exact own context");
+    Check(!Open(s,p)&&p.talkNPC==2&&Main.npcShop==1&&!Main.playerInventory,"failed setup abandons uncertain native context without closing");
     Check(p.inventory[0].stack==1,"failure no casket consumption");
    }
    {
     var p=Setup();var s=new DimensionalCasketShopSession();Main.instance.shop[1].Hook=()=>{p.talkNPC=1;Main.npcShop=2;};
     Check(!Open(s,p)&&p.talkNPC==1&&Main.npcShop==2&&!Main.playerInventory,"setup changed native context, preserve unrelated");
+   }
+   {
+    var p=Setup();var s=new DimensionalCasketShopSession();var used=p.inventory[0];
+    Check(s.BindForOpening(p,used,0,2,Main.npc[2],7,"7/Shop")&&s.OpeningContext(false,false),"bind only exact item/NPC without writes");NoMutation(p,"binding no native mutation");
+    p.SetTalkNPC(2,false);Check(s.OpeningContext(true,false),"first expected context");
+    Main.SetNPCShopIndex(1);Check(s.OpeningContext(true,true)&&s.IsValid(),"second expected context");
+    p.inventory[1]=used;p.inventory[0]=new Item{type=101,stack=1};
+    Check(!s.IsValid()&&!s.BoundIdentity,"moving exact item while another Casket remains revokes native ownership");
+    s.Abandon();Check(p.talkNPC==2&&Main.npcShop==1,"abandon never closes context");
+   }
+   foreach(int changed in new[]{0,1,2}){
+    var p=Setup();var s=new DimensionalCasketShopSession();Check(Open(s,p),"bound legacy diagnostic");
+    if(changed==0)p.inventory[0]=new Item{type=101,stack=1};
+    if(changed==1)Main.ActiveWorldFileData=new object();
+    if(changed==2)Main.ActivePlayerFileData=new object();
+    Check(!s.IsValid()&&!s.BoundIdentity,"exact native token changed "+changed);s.Abandon();
    }
    return checks;
   }

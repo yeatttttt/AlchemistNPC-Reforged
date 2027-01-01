@@ -25,7 +25,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private Item casket;
         private object world, playerFile;
         private NPC target;
-        private int targetIndex = -1;
+        private int targetIndex = -1, casketSlot = -1;
         private CasketSelector selector;
         private DimensionalCasketRangeProof proof;
         private bool selecting, cancelRequested, disposed, previousEscape;
@@ -46,6 +46,7 @@ namespace AlchemistNPCRebornAgain.Interface
             p.sign < 0 && Main.npcShop == 0 && !Main.InReforgeMenu && !Main.hairWindow;
 
         private bool SameContext() => !disposed && !disposeRequested && !cancelRequested && ValidItem(owner, casket) &&
+            casketSlot >= 0 && casketSlot < owner.inventory.Length && ReferenceEquals(owner.inventory[casketSlot], casket) &&
             ReferenceEquals(Main.ActiveWorldFileData, world) &&
             ReferenceEquals(Main.ActivePlayerFileData, playerFile);
 
@@ -64,6 +65,8 @@ namespace AlchemistNPCRebornAgain.Interface
 
             owner = player;
             casket = usedItem;
+            casketSlot = Array.FindIndex(player.inventory, 0, Math.Min(50, player.inventory.Length),
+                item => ReferenceEquals(item, usedItem));
             world = Main.ActiveWorldFileData;
             playerFile = Main.ActivePlayerFileData;
             previousEscape = Main.keyState.IsKeyDown(Keys.Escape);
@@ -83,10 +86,10 @@ namespace AlchemistNPCRebornAgain.Interface
         // This is the precise entry invoked by the real button. The displayed NPC
         // identity and current resolved name must still agree; never fall back to
         // another Merchant, a different route, an empty native shop or a guessed price.
-        internal bool TrySelect(string callbackId)
+        internal bool TrySelect(UIState displayed, string callbackId)
         {
             if (!Terraria.Program.IsMainThread || disposed || disposeRequested || selecting ||
-                selector == null || !selector.MerchantAvailable || proof != null || callbackId != MerchantCallback ||
+                selector == null || !ReferenceEquals(selector, displayed) || !selector.MerchantAvailable || proof != null || callbackId != MerchantCallback ||
                 !SameContext() || !Idle(owner) || !ExactMerchant() ||
                 !DimensionalCasketRangeProof.CanBegin ||
                 !CasketRouteManifest.TryResolve(callbackId, targetIndex, out string name, out _))
@@ -95,18 +98,13 @@ namespace AlchemistNPCRebornAgain.Interface
             var session = new DimensionalCasketShopSession();
             try
             {
-                // Capture identity again immediately before native setup.
+                // Bind exact item slot and shown NPC, then let the range proof
+                // observe all native writes before arming. No unowned cancel.
                 if (!SameContext() || !ExactMerchant() ||
-                    !session.TryOpenResolved(owner, NPCID.Merchant, name, targetIndex))
-                    return false;
-                if (!SameContext() || !ExactMerchant() || owner.talkNPC != targetIndex ||
-                    !DimensionalCasketRangeProof.TryAcquire(session, owner, out proof, out _))
+                    !DimensionalCasketRangeProof.TryOpenOwned(session, owner, casket, casketSlot, targetIndex,
+                        target, NPCID.Merchant, name, () => SameContext() && ExactMerchant(), out proof, out _))
                 {
-                    // Without a verified ownership lease do not close any possibly
-                    // replaced native UI. No automatic fallback/reassert or purchase.
-                    session.Abandon();
-                    HideSelector();
-                    ClearContext();
+                    HideSelector(); ClearContext();
                     return false;
                 }
                 if (!SameContext())
@@ -166,7 +164,13 @@ namespace AlchemistNPCRebornAgain.Interface
         private void ClearContext()
         {
             owner = null; casket = null; world = null; playerFile = null;
-            target = null; targetIndex = -1;
+            target = null; targetIndex = -1; casketSlot = -1;
+        }
+
+        internal void CancelSelector(UIState displayed)
+        {
+            if (Terraria.Program.IsMainThread && selector != null && ReferenceEquals(selector, displayed))
+                Cancel();
         }
 
         internal void Cancel()
@@ -235,7 +239,7 @@ namespace AlchemistNPCRebornAgain.Interface
                 if (merchantAvailable)
                     merchant.OnLeftClick += (_, __) =>
                     {
-                        if (!interaction.TrySelect(MerchantCallback) && status != null)
+                        if (!interaction.TrySelect(this, MerchantCallback) && status != null)
                             status.SetText(Language.GetTextValue(TextPrefix + "MerchantUnavailable"));
                     };
                 else merchant.BackgroundColor = Color.DimGray;
@@ -251,7 +255,7 @@ namespace AlchemistNPCRebornAgain.Interface
                 close.Height.Set(36f, 0f);
                 close.HAlign = 0.5f;
                 close.Top.Set(112f, 0f);
-                close.OnLeftClick += (_, __) => interaction.Cancel();
+                close.OnLeftClick += (_, __) => interaction.CancelSelector(this);
                 panel.Append(close);
             }
 
