@@ -40,18 +40,6 @@ namespace AlchemistNPCReforged.Items.Summoning
 			return (!Collision.SolidCollision(vector2, player.width, player.height));
 		}
 
-		public override bool? UseItem(Player player)
-		{
-			if (player.whoAmI == Main.myPlayer) {
-
-				int type = NPCID.Unicorn;
-
-				if (Main.netMode != NetmodeID.MultiplayerClient) {
-					NPC.SpawnOnPlayer(player.whoAmI, type);
-				}
-			}
-			return true;
-		}
 		
         public override string Texture
 		{

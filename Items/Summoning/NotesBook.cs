@@ -48,19 +48,6 @@ namespace AlchemistNPCReforged.Items.Summoning
 			return false;
 		}
 
-		public override bool? UseItem(Player player)
-		{
-			if (player.whoAmI == Main.myPlayer) {
-
-				int type = ModContent.NPCType<NPCs.OtherworldlyPortal>();
-
-				if (Main.netMode != NetmodeID.MultiplayerClient) {
-					NPC.SpawnOnPlayer(player.whoAmI, type);
-				}
-			}
-			return true;
-		}
-
 		public override void OnConsumeItem(Player player)
 		{
             Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("NPCS.OtherworldlyPotal.portal")), 255, 255, 255);
