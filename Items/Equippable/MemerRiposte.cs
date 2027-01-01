@@ -26,14 +26,14 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
             player.GetDamage(DamageClass.Generic) += 0.15f;
             if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).AutoinjectorMK2 == false)
             {
-                player.GetCritChance(DamageClass.Generic) -= 25;
+                player.GetCritChance(DamageClass.Melee) -= 25;
                 player.GetCritChance(DamageClass.Magic) -= 25;
                 player.GetCritChance(DamageClass.Ranged) -= 25;
                 player.GetCritChance(DamageClass.Throwing) -= 25;
             }
             if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).AutoinjectorMK2)
             {
-                player.GetCritChance(DamageClass.Generic) -= 15;
+                player.GetCritChance(DamageClass.Melee) -= 15;
                 player.GetCritChance(DamageClass.Magic) -= 15;
                 player.GetCritChance(DamageClass.Ranged) -= 15;
                 player.GetCritChance(DamageClass.Throwing) -= 15;
