@@ -82,6 +82,7 @@ namespace AlchemistNPCRebornAgain.Interface
                     Architect registered = ModContent.GetInstance<Architect>();
                     return Type > 0 && registered != null && registered.Type == Type &&
                         ownMod != null && ReferenceEquals(registered.Mod, ownMod) && registered.Mod.Name == "AlchemistNPCRebornAgain" &&
+                        ModLoader.TryGetMod("AlchemistNPCRebornAgain", out Mod loaded) && ReferenceEquals(loaded, ownMod) &&
                         ownInstance != null && ownInstance.GetType() == typeof(Architect) &&
                         ReferenceEquals(Npc.ModNPC, ownInstance) && ReferenceEquals(ownInstance.NPC, Npc) &&
                         ownInstance.Type == Type && ReferenceEquals(ownInstance.Mod, ownMod) &&

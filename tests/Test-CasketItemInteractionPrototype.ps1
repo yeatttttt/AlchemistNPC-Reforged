@@ -18,7 +18,7 @@ namespace Fixture {
  public enum Keys{Escape} public struct KeyboardState{public bool Escape;public bool IsKeyDown(Keys k)=>Escape;}
  public class Item{public int type,stack;public string Name="Casket";public bool IsAir=>type<=0||stack<=0;}
  public class DimensionalCasket{}
- public class Mod { public string Name="AlchemistNPCRebornAgain"; }
+ public class Mod { public string Name="AlchemistNPCRebornAgain"; } public static class ModLoader {public static Mod Loaded; public static bool TryGetMod(string name,out Mod loaded){loaded=Loaded;return Loaded!=null&&Loaded.Name==name;}}
  public class ModNPC { public NPC NPC; public int Type; public Mod Mod; }
  public class Architect:ModNPC {}
  public class Impostor:ModNPC {}
@@ -82,7 +82,7 @@ namespace Fixture {
    Main.LocalPlayer=new Player();Main.LocalPlayer.inventory[0]=new Item{type=101,stack=1};
    Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Merchant}};
    DimensionalCasketRangeProof.CanBegin=DimensionalCasketRangeProof.AcquireAllowed=true;
-   CasketRouteManifest.Available=true; CasketRouteManifest.Calls=0; CasketRouteManifest.ArchitectName="AlchemistNPCRebornAgain/Architect/Torch";ModContent.Registered=new Architect{Type=501,Mod=new Mod()};NPCShopDatabase.Shop=new AbstractNPCShop();
+   CasketRouteManifest.Available=true; CasketRouteManifest.Calls=0; CasketRouteManifest.ArchitectName="AlchemistNPCRebornAgain/Architect/Torch";ModContent.Registered=new Architect{Type=501,Mod=new Mod()};NPCShopDatabase.Shop=new AbstractNPCShop();ModLoader.Loaded=ModContent.Registered.Mod;
    DimensionalCasketRangeProof.Acquires=DimensionalCasketRangeProof.Disposes=DimensionalCasketShopSession.OpenCalls=DimensionalCasketShopSession.Abandons=0;
    DimensionalCasketShopSession.DuringOpen=null;UserInterface.Current=null;return Main.LocalPlayer;
   }
@@ -102,9 +102,14 @@ namespace Fixture {
     Check(Present(c,p)&&ArchitectButton().ClickHandlers==1,"exact own Torch route enabled");
     Check(!c.TrySelect(UserInterface.Current,"206")&&!c.TrySelect(UserInterface.Current,"201")&&!c.TrySelect(UserInterface.Current,"7R"),"only Torch supported; no adjacent or special routes");
     ArchitectButton().Click();Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==0&&DimensionalCasketShopSession.LastType==501&&DimensionalCasketShopSession.LastName=="AlchemistNPCRebornAgain/Architect/Torch","exact native Torch name and NPC");
+    ModLoader.Loaded=new Mod();Check(!c.HasOwnedShop,"live loaded registry replacement revokes proof");c.Cancel();
+   }
+   {
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"live exact ModNPC setup");
+    ArchitectButton().Click();Check(c.HasOwnedShop,"owned before ModNPC replacement");
     Main.npc[0].ModNPC=new Architect{NPC=Main.npc[0],Type=501,Mod=ModContent.Registered.Mod};Check(!c.HasOwnedShop,"live exact ModNPC replacement revokes proof");c.Cancel();
    }
-   foreach(int fault in Enumerable.Range(0,11)){
+   foreach(int fault in Enumerable.Range(0,13)){
     var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();var n=Main.npc[0];
     Action change=()=>{switch(fault){
      case 0:n.ModNPC=new Impostor{NPC=n,Type=501,Mod=ModContent.Registered.Mod};break;
@@ -116,7 +121,7 @@ namespace Fixture {
      case 6:NPCShopDatabase.Shop=new AbstractNPCShop();break;
      case 7:NPCShopDatabase.Shop.Name="Candle";break;
      case 8:NPCShopDatabase.Shop.NpcType=502;break;
-     case 9:NPCShopDatabase.Shop.ActiveEntries=Array.Empty<int>();break;case 10:n.ModNPC.Mod=ModContent.Registered.Mod=new Mod();break;}};
+     case 9:NPCShopDatabase.Shop.ActiveEntries=Array.Empty<int>();break;case 10:n.ModNPC.Mod=ModContent.Registered.Mod=new Mod();break;case 11:ModLoader.Loaded=null;break;case 12:ModLoader.Loaded=new Mod();break;}};
     Check(Present(c,p)&&ArchitectButton().ClickHandlers==1,"valid before alteration "+fault);change();
     ArchitectButton().Click();NoShop("changed owner/registration cannot open "+fault);c.Cancel();
    }
