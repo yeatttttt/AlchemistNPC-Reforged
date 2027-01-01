@@ -994,9 +994,9 @@ namespace AlchemistNPCRebornAgain.NPCs
         }
 
         private static bool IsLegacyThoriumBagEligible(Mod mod, string itemName, int itemType,
-            string boss, bool hardmode)
+            string boss, bool hardmode, bool moonLord)
         {
-            if (!NPC.downedBoss3 || (hardmode && !Main.hardMode) ||
+            if (!NPC.downedBoss3 || (hardmode && !Main.hardMode) || (moonLord && !NPC.downedMoonlord) ||
                 !TryResolveLegacyOptionalBag(mod, itemName, out int currentType, "ThoriumMod") || currentType != itemType)
                 return false;
 
@@ -1011,13 +1011,13 @@ namespace AlchemistNPCRebornAgain.NPCs
         }
 
         private static void AddLegacyThoriumBag(NPCShop shop, Mod mod, string itemName,
-            int tier, int coinPrice, int cashPrice, string boss, bool hardmode = false)
+            int tier, int coinPrice, int cashPrice, string boss, bool hardmode = false, bool moonLord = false)
         {
             if (!TryResolveLegacyOptionalBag(mod, itemName, out int itemType, "ThoriumMod"))
                 return;
 
             shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
-                () => IsLegacyThoriumBagEligible(mod, itemName, itemType, boss, hardmode)));
+                () => IsLegacyThoriumBagEligible(mod, itemName, itemType, boss, hardmode, moonLord)));
         }
 
         public override void AddShops()
@@ -1193,7 +1193,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             AddLegacyThoriumBag(shop, ThoriumMod, "BeholderBag", 2, 10, 2000000, "FallenBeholder", true);
             AddLegacyThoriumBag(shop, ThoriumMod, "LichBag", 3, 10, 3000000, "Lich", true);
             AddLegacyThoriumBag(shop, ThoriumMod, "AbyssionBag", 4, 10, 3500000, "ForgottenOne", true);
-            shop.AddModItemToShop(ThoriumMod, "RagBag", 5000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "ThePrimordials"));
+            AddLegacyThoriumBag(shop, ThoriumMod, "ThePrimordialsTreasureBag", 4, 50, 5000000, "ThePrimordials", moonLord: true);
             shop.Register();
 
             shop = new NPCShop(Type, Bags2Shop);

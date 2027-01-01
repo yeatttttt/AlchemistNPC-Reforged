@@ -15,7 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace LegacyCalamityBagFixture {
- public class NPC {public static bool downedBoss3;}
+ public class NPC {public static bool downedBoss3,downedMoonlord;}
  public static class Main {public static bool expertMode,hardMode;}
  public class Item {
   public int type,shopSpecialCurrency=-1; public int? shopCustomPrice;
@@ -123,9 +123,9 @@ namespace LegacyCalamityBagFixture {
    Assert(shop.Entries.Count==25&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==25,"one exact native entry per shared identity");
    Assert(calamity.CallCount==0,"no optional boss API during registration");
    var unchanged=new (string mod,string name,int price)[]{
-    ("ThoriumMod","RagBag",5000000)
+
    };
-   Assert(shop.Unchanged.SequenceEqual(unchanged),"only unresolved Ragnarok remains intact");
+   Assert(shop.Unchanged.SequenceEqual(unchanged),"no obsolete mixed-shop rows");
    foreach(var row in expected){
     int id=calamity.Items[row.name].Type;
     var entry=shop.Entries.Single(e=>e.Item.type==id);
