@@ -396,7 +396,7 @@ namespace AlchemistNPCReforged.NPCs
             ModLoader.TryGetMod("Redemption", out Mod Redemption);
             var shop = new NPCShop(Type, BaseShop)
                 .Add(new Item(ItemID.LesserHealingPotion) { shopCustomPrice = 1000 })
-                .Add(new Item(ItemID.HealingPotion) { shopCustomPrice = 5000 },
+                .Add(new Item(ItemID.HealingPotion) { shopCustomPrice = 2500 },
                     Condition.DownedEowOrBoc)
                 .Add(new Item(ItemID.GreaterHealingPotion) { shopCustomPrice = 10000 },
                     Condition.Hardmode)
