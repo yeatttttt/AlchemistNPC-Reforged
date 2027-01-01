@@ -26,7 +26,7 @@ Calamity|Signus|6|1|1
 Calamity|Polterghast|6|4|5
 Calamity|OldDuke|6|5|6
 Calamity|DevourerofGodsHead|6|6|8
-Calamity|Bumblefuck|5|3|5
+Calamity|Dragonfolly|5|3|5
 Calamity|Yharon|6|12|14
 Calamity|SupremeCalamitas|6|66|66
 Thorium|TheGrandThunderBirdv2|1|1|1
@@ -140,6 +140,10 @@ namespace OptionalCoinContract {
     var noMod=new NPCLoot();RegisterOptional(new NPC{type=123},noMod,null,null,null);
     Check(noMod.Rules.Count==0,"absent mods stay absent: "+name);
    }
+   var obsolete=new NPCLoot();
+   var oldName=new Mod{RegisteredName="Bumblefuck",Registered=new ModNPC{Type=123}};
+   RegisterOptional(new NPC{type=123},obsolete,oldName,null,null);
+   Check(obsolete.Rules.Count==0,"obsolete Calamity NPC name does not substitute for Dragonfolly");
    return checks-start;
   }
   static int checks;
