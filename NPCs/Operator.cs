@@ -852,6 +852,49 @@ namespace AlchemistNPCRebornAgain.NPCs
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Summoning.APMC>(), 1));
         }
 
+        private static bool TryGetKingSlimeBagPrice(out int price, out int currency)
+        {
+            price = 0;
+            currency = -1;
+            var config = AlchemistNPCRebornAgain.modConfiguration;
+            if (config is null || !NPC.downedBoss3 || !Main.expertMode)
+                return false;
+
+            if (!config.CoinsDrop)
+            {
+                price = 250000;
+                return true;
+            }
+
+            int tier1 = AlchemistNPCRebornAgain.ReversivityCoinTier1ID;
+            if (!Terraria.GameContent.UI.CustomCurrencyManager.TryGetCurrencySystem(tier1, out var system) ||
+                system is not ReversivityCoinTier1Data)
+                return false;
+
+            price = 5;
+            currency = tier1;
+            return true;
+        }
+
+        // One native offer: choose the currency when tML fills a fresh shop item,
+        // not at registration time. An unavailable configuration/currency offers nothing.
+        private static NPCShop.Entry CreateKingSlimeBagOffer()
+        {
+            return new NPCShop.Entry(new Item(ItemID.KingSlimeBossBag) { shopCustomPrice = 250000 },
+                new Condition("", () => TryGetKingSlimeBagPrice(out _, out _)))
+                .AddShopOpenedCallback((item, _) =>
+                {
+                    if (!TryGetKingSlimeBagPrice(out int price, out int currency))
+                    {
+                        item.TurnToAir();
+                        return;
+                    }
+
+                    item.shopCustomPrice = price;
+                    item.shopSpecialCurrency = currency;
+                });
+        }
+
         public override void AddShops()
         {
             ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
@@ -949,8 +992,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             shop = new NPCShop(Type, VanillaBagsShop)
                 .Add(new Item(ModContent.ItemType<Items.Notes.InformatingNote>()) { shopCustomPrice = 30000 },
                     new Condition("", () => !NPC.downedBoss3))
-                .Add(new Item(ItemID.KingSlimeBossBag) { shopCustomPrice = 250000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateKingSlimeBagOffer())
                 .Add(new Item(ItemID.EyeOfCthulhuBossBag) { shopCustomPrice = 350000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode))
                 .Add(new Item(ItemID.EaterOfWorldsBossBag) { shopCustomPrice = 500000 },

@@ -459,7 +459,8 @@ namespace AlchemistNPCRebornAgain.Items
             return true;
         }
 
-        public override float UseTimeMultiplier(Item item, Player player)
+        // tML 1.4 multiplies duration in UseTimeMultiplier; speed uses the inverse timing hook.
+        public override float UseSpeedMultiplier(Item item, Player player)
         {
             if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).GolemBooster == 1 && item.useTime > 3)
             {
@@ -484,7 +485,7 @@ namespace AlchemistNPCRebornAgain.Items
                 }
             }
 
-            return base.UseTimeMultiplier(item, player);
+            return base.UseSpeedMultiplier(item, player);
         }
 
         public override bool Shoot(Item item, Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
