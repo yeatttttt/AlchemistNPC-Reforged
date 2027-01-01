@@ -515,19 +515,6 @@ namespace AlchemistNPCRebornAgain
                 target.AddBuff(BuffID.Regeneration, 100);
             }
 
-            if (target.friendly == false)
-            {
-                if (Player.HasBuff(ModContent.BuffType<Buffs.RainbowFlaskBuff>()))
-                {
-                    target.buffImmune[BuffID.BetsysCurse] = false;
-                    target.buffImmune[BuffID.Ichor] = false;
-                    target.buffImmune[BuffID.Daybreak] = false;
-                    target.AddBuff(ModContent.BuffType<Buffs.Corrosion>(), 600);
-                    target.AddBuff(BuffID.BetsysCurse, 600);
-                    target.AddBuff(BuffID.Ichor, 600);
-                    target.AddBuff(BuffID.Daybreak, 600);
-                }
-            }
         }
 
         // Item and projectile hit hooks each run after the generic OnHitNPC hook.
@@ -541,27 +528,30 @@ namespace AlchemistNPCRebornAgain
             target.AddBuff(BuffID.Daybreak, 300);
         }
 
+        private void ApplyRainbowFlask(NPC target)
+        {
+            if (target.friendly || !Player.HasBuff(ModContent.BuffType<Buffs.RainbowFlaskBuff>()))
+                return;
+
+            target.buffImmune[BuffID.BetsysCurse] = false;
+            target.buffImmune[BuffID.Ichor] = false;
+            target.buffImmune[BuffID.Daybreak] = false;
+            target.AddBuff(ModContent.BuffType<Buffs.Corrosion>(), 600);
+            target.AddBuff(BuffID.BetsysCurse, 600);
+            target.AddBuff(BuffID.Ichor, 600);
+            target.AddBuff(BuffID.Daybreak, 600);
+        }
+
         public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
         {
             ApplyBetsyDaybreak(target);
+            ApplyRainbowFlask(target);
         }
 
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
             ApplyBetsyDaybreak(target);
-            if (target.friendly == false)
-            {
-                if (Player.HasBuff(ModContent.BuffType<Buffs.RainbowFlaskBuff>()))
-                {
-                    target.buffImmune[BuffID.BetsysCurse] = false;
-                    target.buffImmune[BuffID.Ichor] = false;
-                    target.buffImmune[BuffID.Daybreak] = false;
-                    target.AddBuff(ModContent.BuffType<Buffs.Corrosion>(), 600);
-                    target.AddBuff(BuffID.BetsysCurse, 600);
-                    target.AddBuff(BuffID.Ichor, 600);
-                    target.AddBuff(BuffID.Daybreak, 600);
-                }
-            }
+            ApplyRainbowFlask(target);
         }
 
         // Preserve the original Moon Lord booster's 10% incoming enemy-hit reduction.
