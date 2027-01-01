@@ -25,7 +25,8 @@ namespace AlchemistNPCRebornAgain.Interface
             LegacyBagEligibility,
             UnregisteredShop,
             ShopIdentityMismatch,
-            NoRegisteredEntries
+            NoRegisteredEntries,
+            NativeLookupFailed
         }
 
         internal enum Eligibility
@@ -160,63 +161,93 @@ namespace AlchemistNPCRebornAgain.Interface
                 reason = route.Block;
                 return false;
             }
-            if (Main.gameMenu || Main.netMode != NetmodeID.SinglePlayer ||
-                Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers ||
-                Main.player[Main.myPlayer]?.active != true || Main.player[Main.myPlayer].dead)
+            int localIndex = Main.myPlayer;
+            Player[] players = Main.player;
+            if (Main.gameMenu || Main.dedServ || Main.netMode != NetmodeID.SinglePlayer ||
+                players is null || localIndex < 0 || localIndex >= Main.maxPlayers || localIndex >= players.Length ||
+                players[localIndex] is not Player localPlayer || !localPlayer.active || localPlayer.dead)
             {
                 reason = Unavailable.UnsupportedSession;
                 return false;
             }
 
-            int npcType = route.NpcType();
-            if (npcIndex < 0 || npcIndex >= Main.maxNPCs ||
-                Main.npc[npcIndex] is not NPC npc || !npc.active ||
-                npc.whoAmI != npcIndex || npc.type != npcType || !npc.townNPC)
+            NPC[] npcs = Main.npc;
+            if (npcs is null || npcIndex < 0 || npcIndex >= Main.maxNPCs || npcIndex >= npcs.Length ||
+                npcs[npcIndex] is not NPC npc || !npc.active || !npc.friendly ||
+                npc.whoAmI != npcIndex || !npc.townNPC)
             {
                 reason = Unavailable.InvalidNpc;
                 return false;
             }
 
-            // VanillaBags has the pre-Skeletron informational note. ModBags1 currently
-            // lacks that note and the original common Expert + Skeletron shop gates.
-            if ((route.Gate == Eligibility.VanillaBags && NPC.downedBoss3 && !Main.expertMode) ||
-                (route.Gate == Eligibility.ModBags && (!NPC.downedBoss3 || !Main.expertMode)))
+            // VanillaBags has the pre-Skeletron informational note regardless of
+            // configuration. ModBags1 lacks that note. For this inactive candidate,
+            // require Expert + Skeletron + explicit CoinsDrop. Legacy also had a cash
+            // alternative when CoinsDrop was off; both currency paths require separate
+            // price-parity validation before activation. Do not alter native prices here.
+            bool paidBags = NPC.downedBoss3 && Main.expertMode &&
+                AlchemistNPCRebornAgain.modConfiguration?.CoinsDrop == true;
+            if ((route.Gate == Eligibility.VanillaBags && NPC.downedBoss3 && !paidBags) ||
+                (route.Gate == Eligibility.ModBags && !paidBags))
             {
                 reason = Unavailable.LegacyBagEligibility;
                 return false;
             }
 
-            string expected = NPCShopDatabase.GetShopName(npcType, route.ShopName);
-            string candidate = route.VanillaIndex.HasValue
-                ? NPCShopDatabase.GetShopNameFromVanillaIndex(route.VanillaIndex.Value)
-                : expected;
-            if (!string.Equals(candidate, expected, StringComparison.Ordinal))
+            // Native information is not always available during content load/unload.
+            // Failure to resolve the exact registered name/type does not permit a fallback.
+            try
             {
-                reason = Unavailable.ShopIdentityMismatch;
-                return false;
-            }
-            if (!NPCShopDatabase.TryGetNPCShop(candidate, out AbstractNPCShop shop))
-            {
-                reason = Unavailable.UnregisteredShop;
-                return false;
-            }
-            if (shop.NpcType != npcType || !string.Equals(shop.Name, route.ShopName, StringComparison.Ordinal) ||
-                !string.Equals(shop.FullName, expected, StringComparison.Ordinal))
-            {
-                reason = Unavailable.ShopIdentityMismatch;
-                return false;
-            }
-            // Explorer intentionally registers an empty shop and populates it via
-            // ModifyActiveShop. Other empty registrations are unavailable, not substitutes.
-            if (!route.DynamicShop && !shop.ActiveEntries.Any())
-            {
-                reason = Unavailable.NoRegisteredEntries;
-                return false;
-            }
+                int npcType = route.NpcType();
+                if (npcType <= 0)
+                {
+                    reason = Unavailable.NativeLookupFailed;
+                    return false;
+                }
+                if (npc.type != npcType)
+                {
+                    reason = Unavailable.InvalidNpc;
+                    return false;
+                }
 
-            fullShopName = candidate;
-            reason = Unavailable.None;
-            return true;
+                string expected = NPCShopDatabase.GetShopName(npcType, route.ShopName);
+                string candidate = route.VanillaIndex.HasValue
+                    ? NPCShopDatabase.GetShopNameFromVanillaIndex(route.VanillaIndex.Value)
+                    : expected;
+                if (string.IsNullOrEmpty(expected) || !string.Equals(candidate, expected, StringComparison.Ordinal))
+                {
+                    reason = Unavailable.ShopIdentityMismatch;
+                    return false;
+                }
+                if (!NPCShopDatabase.TryGetNPCShop(candidate, out AbstractNPCShop shop) || shop is null)
+                {
+                    reason = Unavailable.UnregisteredShop;
+                    return false;
+                }
+                if (shop.NpcType != npcType || !string.Equals(shop.Name, route.ShopName, StringComparison.Ordinal) ||
+                    !string.Equals(shop.FullName, expected, StringComparison.Ordinal))
+                {
+                    reason = Unavailable.ShopIdentityMismatch;
+                    return false;
+                }
+                // ActiveEntries describes registered, non-disabled rows, not their current
+                // eligibility. Native shop opening still evaluates all item conditions.
+                // Explorer's registered empty shop is deliberately populated dynamically.
+                if (!route.DynamicShop && shop.ActiveEntries?.Any() != true)
+                {
+                    reason = Unavailable.NoRegisteredEntries;
+                    return false;
+                }
+
+                fullShopName = candidate;
+                reason = Unavailable.None;
+                return true;
+            }
+            catch (Exception)
+            {
+                reason = Unavailable.NativeLookupFailed;
+                return false;
+            }
         }
     }
 }

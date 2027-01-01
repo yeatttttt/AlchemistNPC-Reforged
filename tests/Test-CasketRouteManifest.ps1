@@ -78,14 +78,18 @@ namespace Terraria.ID {
  public static class NetmodeID { public const int SinglePlayer=0,MultiplayerClient=1,Server=2; }
 }
 namespace Terraria {
- public class NPC { public int type,whoAmI; public bool active,townNPC; public static bool downedBoss3; }
+ public class NPC { public int type,whoAmI; public bool active,townNPC,friendly; public static bool downedBoss3; }
  public class Player { public bool active,dead; }
  public static class Main {
   public const int maxNPCs=200,maxPlayers=255;
-  public static int netMode,myPlayer; public static bool gameMenu,expertMode;
+  public static int netMode,myPlayer; public static bool gameMenu,expertMode,dedServ;
   public static Player[] player=new Player[maxPlayers];
   public static NPC[] npc=new NPC[maxNPCs];
  }
+}
+namespace AlchemistNPCRebornAgain {
+ public class ModConfiguration { public bool CoinsDrop; }
+ public class AlchemistNPCRebornAgain { public static ModConfiguration modConfiguration; }
 }
 namespace AlchemistNPCRebornAgain.NPCs {
  public class Alchemist:Terraria.ModLoader.ModNPC{}
@@ -100,7 +104,8 @@ namespace AlchemistNPCRebornAgain.NPCs {
 namespace Terraria.ModLoader {
  public class ModNPC {}
  public static class ModContent {
-  public static int NPCType<T>() where T:ModNPC=>100+Array.IndexOf(new[]{"Alchemist","Brewer","Architect","Operator","Jeweler","YoungBrewer","Musician","Explorer"},typeof(T).Name);
+  public static bool ThrowType, InvalidType;
+  public static int NPCType<T>() where T:ModNPC {if(ThrowType)throw new InvalidOperationException("type lookup");if(InvalidType)return 0;return 100+Array.IndexOf(new[]{"Alchemist","Brewer","Architect","Operator","Jeweler","YoungBrewer","Musician","Explorer"},typeof(T).Name);}
  }
  public class AbstractNPCShop {
   public int NpcType; public string Name;
@@ -111,11 +116,11 @@ namespace Terraria.ModLoader {
   public static string[] Names={"","Merchant","ArmsDealer","Dryad","Demolitionist","Clothier","GoblinTinkerer","Wizard","Mechanic","SantaClaus","Truffle","Steampunker","DyeTrader","PartyGirl","Cyborg","Painter","WitchDoctor","Pirate","Stylist"};
   public static string[] Mods={"Alchemist","Brewer","Architect","Operator","Jeweler","YoungBrewer","Musician","Explorer"};
   public static Dictionary<string,AbstractNPCShop> Shops=new Dictionary<string,AbstractNPCShop>();
-  public static bool WrongIndex;
+  public static bool WrongIndex, ThrowName, ThrowRegistry, EmptyName;
   public static string NpcName(int n)=>n>=100?Mods[n-100]:Names[n];
-  public static string GetShopName(int npcType,string name="Shop")=>(npcType>=100?"AlchemistNPCRebornAgain/":"Terraria/")+NpcName(npcType)+"/"+name;
+  public static string GetShopName(int npcType,string name="Shop"){if(ThrowName)throw new InvalidOperationException("name lookup");if(EmptyName)return null;return (npcType>=100?"AlchemistNPCRebornAgain/":"Terraria/")+NpcName(npcType)+"/"+name;}
   public static string GetShopNameFromVanillaIndex(int index)=>GetShopName(WrongIndex?1:index);
-  public static bool TryGetNPCShop(string name,out AbstractNPCShop shop)=>Shops.TryGetValue(name,out shop);
+  public static bool TryGetNPCShop(string name,out AbstractNPCShop shop){if(ThrowRegistry)throw new InvalidOperationException("registry lookup");return Shops.TryGetValue(name,out shop);}
  }
 }
 namespace AlchemistNPCRebornAgain.Interface {
@@ -124,7 +129,7 @@ namespace AlchemistNPCRebornAgain.Interface {
   static void Check(bool ok,string label) { if(!ok)throw new Exception(label);checks++; }
   static CasketRouteManifest.Route Route(string id)=>CasketRouteManifest.FindByCallback(id);
   static void Live(CasketRouteManifest.Route r,int i=4) {
-   Main.npc[i]=new NPC{type=r.NpcType(),whoAmI=i,active=true,townNPC=true};
+   Main.npc[i]=new NPC{type=r.NpcType(),whoAmI=i,active=true,townNPC=true,friendly=true};
   }
   static string Register(CasketRouteManifest.Route r,bool empty=false,int? wrongType=null) {
    string name=NPCShopDatabase.GetShopName(r.NpcType(),r.ShopName);
@@ -137,7 +142,7 @@ namespace AlchemistNPCRebornAgain.Interface {
   }
   public static string Run(string expectedTable) {
    var rows=expectedTable.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
-   Main.player[0]=new Player{active=true};Main.myPlayer=0;Main.expertMode=true;NPC.downedBoss3=true;
+   Main.player[0]=new Player{active=true};Main.myPlayer=0;Main.expertMode=true;NPC.downedBoss3=true;AlchemistNPCRebornAgain.modConfiguration=new ModConfiguration{CoinsDrop=true};
    Check(CasketRouteManifest.Routes.Count==50 && rows.Length==50,"all routes");
    Check(CasketRouteManifest.Routes.Select(x=>x.CallbackId).Distinct().Count()==50,"unique callbacks");
    Check(CasketRouteManifest.Routes.Select(x=>x.ButtonId).Distinct().Count()==50,"unique buttons");
@@ -160,20 +165,40 @@ namespace AlchemistNPCRebornAgain.Interface {
    Live(m);Main.npc[4].type=NPCID.ArmsDealer;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);
    Live(m);Main.npc[4].whoAmI=5;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);
    Live(m);Main.npc[4].townNPC=false;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);
+   Live(m);Main.npc[4].friendly=false;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);
+   Live(m);Main.npc[4]=null;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);
+   var npcArray=Main.npc;Main.npc=null;Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);Main.npc=new NPC[1];Resolve("2",4,CasketRouteManifest.Unavailable.InvalidNpc);Main.npc=npcArray;Live(m);
    Live(m);Main.netMode=NetmodeID.MultiplayerClient;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);
    Main.netMode=NetmodeID.Server;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);
    Main.netMode=NetmodeID.SinglePlayer;Main.gameMenu=true;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);
    Main.gameMenu=false;Main.player[0].dead=true;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);
    Main.player[0].dead=false;Main.player[0].active=false;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);
    Main.player[0].active=true;
+   Main.dedServ=true;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.dedServ=false;
+   var players=Main.player;Main.player=null;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.player=new Player[0];Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.player=players;
+   var local=Main.player[0];Main.player[0]=null;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.player[0]=local;
+   Main.myPlayer=-1;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.myPlayer=Main.maxPlayers;Resolve("2",4,CasketRouteManifest.Unavailable.UnsupportedSession);Main.myPlayer=0;
    NPCShopDatabase.Shops.Remove(merchant);Resolve("2",4,CasketRouteManifest.Unavailable.UnregisteredShop);
    Register(m,wrongType:NPCID.ArmsDealer);Resolve("2",4,CasketRouteManifest.Unavailable.ShopIdentityMismatch);
    Register(m,true);Resolve("2",4,CasketRouteManifest.Unavailable.NoRegisteredEntries);
    Register(m);Resolve("2",4,CasketRouteManifest.Unavailable.None,merchant);
+   NPCShopDatabase.Shops[merchant]=null;Resolve("2",4,CasketRouteManifest.Unavailable.UnregisteredShop);Register(m);
+   NPCShopDatabase.Shops[merchant].ActiveEntries=null;Resolve("2",4,CasketRouteManifest.Unavailable.NoRegisteredEntries);Register(m);
+   NPCShopDatabase.ThrowName=true;Resolve("2",4,CasketRouteManifest.Unavailable.NativeLookupFailed);NPCShopDatabase.ThrowName=false;
+   NPCShopDatabase.ThrowRegistry=true;Resolve("2",4,CasketRouteManifest.Unavailable.NativeLookupFailed);NPCShopDatabase.ThrowRegistry=false;
+   NPCShopDatabase.EmptyName=true;Resolve("2",4,CasketRouteManifest.Unavailable.ShopIdentityMismatch);NPCShopDatabase.EmptyName=false;
+   var alchemist=Route("18");Live(alchemist);Register(alchemist);ModContent.ThrowType=true;Resolve("18",4,CasketRouteManifest.Unavailable.NativeLookupFailed);ModContent.ThrowType=false;ModContent.InvalidType=true;Resolve("18",4,CasketRouteManifest.Unavailable.NativeLookupFailed);ModContent.InvalidType=false;
    var arms=Route("1");Live(arms);Register(arms);NPCShopDatabase.WrongIndex=true;Resolve("1",4,CasketRouteManifest.Unavailable.ShopIdentityMismatch);NPCShopDatabase.WrongIndex=false;
-   var vanilla=Route("213");Live(vanilla);string vb=Register(vanilla);NPC.downedBoss3=false;Main.expertMode=false;Resolve("213",4,CasketRouteManifest.Unavailable.None,vb);
-   NPC.downedBoss3=true;Resolve("213",4,CasketRouteManifest.Unavailable.LegacyBagEligibility);Main.expertMode=true;Resolve("213",4,CasketRouteManifest.Unavailable.None,vb);
-   var mod=Route("214");Live(mod);string mb=Register(mod);NPC.downedBoss3=false;Resolve("214",4,CasketRouteManifest.Unavailable.LegacyBagEligibility);NPC.downedBoss3=true;Main.expertMode=false;Resolve("214",4,CasketRouteManifest.Unavailable.LegacyBagEligibility);Main.expertMode=true;Resolve("214",4,CasketRouteManifest.Unavailable.None,mb);
+   var vanilla=Route("213");Live(vanilla);string vb=Register(vanilla);
+   var mod=Route("214");string mb=Register(mod);
+   foreach(bool? config in new bool?[]{null,false,true})foreach(bool expert in new[]{false,true})foreach(bool skeletron in new[]{false,true}) {
+    AlchemistNPCRebornAgain.modConfiguration=config.HasValue?new ModConfiguration{CoinsDrop=config.Value}:null;
+    Main.expertMode=expert;NPC.downedBoss3=skeletron;
+    bool paid=skeletron&&expert&&config==true;
+    Live(vanilla);bool noteOrPaid=!skeletron||paid;
+    Resolve("213",4,noteOrPaid?CasketRouteManifest.Unavailable.None:CasketRouteManifest.Unavailable.LegacyBagEligibility,noteOrPaid?vb:null);
+    Live(mod);Resolve("214",4,paid?CasketRouteManifest.Unavailable.None:CasketRouteManifest.Unavailable.LegacyBagEligibility,paid?mb:null);
+   }
    var explorer=Route("25");Live(explorer);string ex=Register(explorer,true);Resolve("25",4,CasketRouteManifest.Unavailable.None,ex);
    return "CASKET_ROUTE_MANIFEST_PASS exact_legacy_routes=50 eligible_candidates="+available+" explicitly_blocked="+blocked+" checks="+checks+" mocked native database only";
   }
