@@ -22,8 +22,14 @@ $root=LocalPath $ScratchRoot $true
 $full=[IO.Path]::GetFullPath($AssemblyCopy)
 Check ($full.StartsWith($root+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) 'Assembly outside explicit scratch'
 $p=LocalPath $full $false
-Check ([IO.Path]::GetFileName($p) -ceq "$ExpectedModId.dll" -and (Get-Item -LiteralPath $p).Length -le 16MB) 'Unexpected assembly file'
-$bytes=[IO.File]::ReadAllBytes($p)
+Check ([IO.Path]::GetFileName($p) -ceq "$ExpectedModId.dll") 'Unexpected assembly file'
+$file=[IO.FileStream]::new($p,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+try{
+ $length=$file.Length;Check ($length -gt 0 -and $length -le 16MB) 'Assembly size bound'
+ $bytes=[byte[]]::new([int]$length);$pos=0
+ while($pos -lt $bytes.Length){$n=$file.Read($bytes,$pos,$bytes.Length-$pos);Check ($n -gt 0) 'Assembly shortened during bounded read';$pos+=$n}
+ Check ($file.ReadByte() -eq -1 -and $file.Length -eq $length) 'Assembly grew during bounded read'
+}finally{$file.Dispose()}
 Check ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ieq $ExpectedSha256) 'Assembly SHA mismatch'
 Add-Type -AssemblyName System.Reflection.Metadata
 $stream=[IO.MemoryStream]::new($bytes,$false)

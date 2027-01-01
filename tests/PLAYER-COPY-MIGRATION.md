@@ -39,9 +39,13 @@ D0162E3D2BFF4A60559E8538BF4BAFD5CEA921ACD28B3052D19922FE679067BF)
 was inspected as PE metadata, not loaded. The old map has 369 nonabstract
 ModItem candidates, 91 ModBuff candidates and AlchemistNPCRebornPlayer.
 It excludes six conditionally loaded optional content types and the
-unverified InvalidPrefix. Type definitions and base classes are not a
-proof of native registration; the target build must independently produce
-the same reviewed map and actual native registration must be checked.
+unverified InvalidPrefix. Type definitions and base classes are not a proof of native registration.
+The separately compiled new-ID assembly from exact main 85a002c,
+SHA-256 FCA849527F931BE9145F54ED4464036BFC9EDCA56CB79B89900B399F2268C567,
+was inspected through the same metadata-only tool: all 461 typed rows
+match, normalized map SHA-256
+736AEF4445D4CF859FFEFEC056C7AB8B8E19BE8A3012FEB6FC6C7D9BBC3DA9AA.
+Actual native registered names and save/load still require verification.
 Get-PlayerMigrationContentMap.ps1 reads only a copied local DLL with
 explicit identity and SHA and emits map rows, not executable output.
 The pinned map is tab-separated kind/name.
@@ -53,7 +57,18 @@ standalone mod in usedMods. The vanilla companion is copied byte-for-byte;
 this does not verify its encrypted identity or matching character.
 Supported typed item inventory/banks/armor/dye/loadouts/temporary slots,
 research, buffs, own player data and usedMods. Existing vanilla item/buff
-IDs and supported scalar fields remain unchanged. Unsupported fields,
+IDs and supported scalar fields remain unchanged. Exact slot bounds:
+armor 20, dye 10, inventory 59, miscEquips/miscDyes 5 each, bank/bank2/
+bank3/bank4 40 each, temporary slots 4, loadouts 0–2 with armor 20 and dye
+10. Evidence: pinned Player.cs.patch blob 193a5e033618a9f544d95b5841d051b5954e8ef9
+array declarations and bank constructors; Chest.cs.patch
+5ca870b98a5db6a48ff01264bdfb61c97e7d6ffc initializes Item[40].
+Installed tModLoader.dll SHA-256
+A77D5C150323ACB3CF12DD13C5CE2B928EECED9B99768CD59F71A81A68027141
+was inspected only as PE/IL metadata: EquipmentLoadout constructor calls
+CreateItemArray(20/10) then stores Armor/Dye fields; Player constructor
+allocates exactly 3 EquipmentLoadout entries. Slots outside those bounds
+or duplicate slots are refused. Unsupported fields,
 unknown names, duplicate slots, mixed identities, other mods, modded
 prefixes, non-empty custom/global data, unloaded records, modded hair,
 modpack/info display/toggle state, malformed or oversized tag data are
@@ -63,7 +78,7 @@ Migrate-PlayerCopy.ps1 uses explicit fixed-local scratch path, input copies
 in its input subdirectory, expected source and companion hashes, a separately
 supplied target-content-map copy and its hash, expected version, and a
 create-new output name. It refuses reparse ancestors before reading.
-Default is dry-run: no output files or directories are created. Receipt
+Default is dry-run (PreviewOnly): no output files or directories are created. Each input is read through a held bounded FileStream with exact length, EOF and hash checks; the original copies are rehashed before a successful receipt (not a guarantee against later concurrent changes). Receipt
 contains SHA-256 values, identity/version and exact changed field paths only.
 An already-new sidecar yields no output and preserves its bytes exactly.
 
@@ -94,8 +109,8 @@ fields also need pinned schemas. Do not global-replace mod names or copy
 world headers while ignoring these records. Historical generatedWithMods
 is provenance, not automatically renamed.
 
-Next: validate exact old and new compiled content maps and real registered
-names in a disposable native fixture, migrate a generated .plr/.tplr pair
+Next: validate real registered names (compiled typed maps already matched)
+in a disposable native fixture, migrate a generated .plr/.tplr pair
 and verify save/load under the new ID, then adjudicate actual-copy output.
 Separate world validation needs pinned TileIO stream/container/entity
 coverage and disposable .wld/.twld integration (no real saves or Steam

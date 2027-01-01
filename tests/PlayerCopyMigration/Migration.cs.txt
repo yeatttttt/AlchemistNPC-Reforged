@@ -75,7 +75,7 @@ namespace ReforgedMigration {
   public static Node N(int n,byte id=3){byte[] b=new byte[id==2?2:id==1?1:4];if(id==2)BinaryPrimitives.WriteInt16BigEndian(b,(short)n);else if(id==1)b[0]=(byte)n;else BinaryPrimitives.WriteInt32BigEndian(b,n);return new Node(id,b);}
   public static Node L(byte id,params Node[] n)=>new Node(9,n.ToList(),id);
   static int Number(Node n,byte id){Require(n.Id==id,"Unexpected numeric tag");var b=(byte[])n.Value;return id==3?BinaryPrimitives.ReadInt32BigEndian(b):id==2?BinaryPrimitives.ReadInt16BigEndian(b):b[0];}
-  static readonly HashSet<string> InventoryKeys=new HashSet<string>(new[]{"armor","dye","inventory","miscEquips","miscDyes","bank","bank2","bank3","bank4","temporaryItemSlots"},StringComparer.Ordinal);
+  static readonly Dictionary<string,int> InventorySlots=new Dictionary<string,int>(StringComparer.Ordinal){{"armor",20},{"dye",10},{"inventory",59},{"miscEquips",5},{"miscDyes",5},{"bank",40},{"bank2",40},{"bank3",40},{"bank4",40},{"temporaryItemSlots",4}};
   static readonly HashSet<string> BoostKeys=new HashSet<string>(new[]{"KeepBuffs","BillIsDowned","KingSlimeBooster","EyeOfCthulhuBooster","EaterOfWorldsBooster","BrainOfCthulhuBooster","QueenBeeBooster","SkeletronBooster","WoFBooster","DarkMageBooster","CustomBooster1","CustomBooster2","DestroyerBooster","PrimeBooster","TwinsBooster","IceGolemBooster","PigronBooster","OgreBooster","PlanteraBooster","GolemBooster","BetsyBooster","GSummonerBooster","FishronBooster","MartianSaucerBooster","CultistBooster","MoonLordBooster"},StringComparer.Ordinal);
   public sealed class Result {public byte[] Bytes;public string[] Changes;public bool AlreadyNew;}
   sealed class Migrator {
@@ -86,9 +86,9 @@ namespace ReforgedMigration {
    static void ListType(Node n,byte id){Require(n.Id==9&&n.Element==id,"Unexpected list type");}
    static bool Empty(Node n)=>n.Id==10?n.Compound.Count==0:n.Id==9?n.List.Count==0:n.Id==8?n.Str=="":false;
    void Identity(Node n,string typedName,string path){string mod=n.Str;Require(mod==OldId||mod==NewId,"Unsupported mod identity");Require(allow.Contains(typedName),"Unknown or unsupported content identity");if(mod==OldId){oldSeen=true;n.Value=NewId;changes.Add(path);}else newSeen=true;}
-   void Inventory(Node n,string path){ListType(n,10);var slots=new HashSet<int>();int i=0;foreach(var e in n.List){
+   void Inventory(Node n,string path,int slotLimit){ListType(n,10);var slots=new HashSet<int>();int i=0;foreach(var e in n.List){
     var d=e.Compound;Keys(d,"mod","id","name","data","modPrefixMod","modPrefixName","prefix","stack","fav","globalData","slot");
-    int slot=Number(Get(d,"slot"),2);Require(slot>=0&&slot<1024&&slots.Add(slot),"Invalid or duplicate inventory slot");
+    int slot=Number(Get(d,"slot"),2);Require(slot>=0&&slot<slotLimit&&slots.Add(slot),"Invalid or duplicate inventory slot");
     var mod=Get(d,"mod");if(mod.Str=="Terraria"){Require(Number(Get(d,"id"),3)>0&&!d.ContainsKey("name")&&!d.ContainsKey("data"),"Unsupported vanilla item shape");}
     else {Require(!d.ContainsKey("id"),"Unexpected modded item id");Identity(mod,"ModItem\t"+Get(d,"name").Str,path+"["+i+"].mod");if(d.TryGetValue("data",out var data))Require(data.Id==10&&Empty(data),"Unsupported item custom data");}
     Require(!d.ContainsKey("modPrefixMod")&&!d.ContainsKey("modPrefixName"),"Unsupported modded prefix");
@@ -102,9 +102,9 @@ namespace ReforgedMigration {
    void ModData(Node n){ListType(n,10);Require(n.List.Count<=1,"Unsupported player data record count");foreach(var e in n.List){var d=e.Compound;Keys(d,"mod","name","data");Identity(Get(d,"mod"),"ModPlayer\t"+Get(d,"name").Str,"modData[0].mod");var data=Get(d,"data").Compound;Keys(data,"boosts","snatcherC","lifeC");foreach(string key in new[]{"boosts","snatcherC","lifeC"}){var list=Get(data,key);ListType(list,8);if(key=="boosts"){var used=new HashSet<string>(StringComparer.Ordinal);foreach(var boost in list.List)Require(BoostKeys.Contains(boost.Str)&&used.Add(boost.Str),"Unsupported booster data");}else{Require(list.List.Count==1&&int.TryParse(list.List[0].Str,NumberStyles.None,CultureInfo.InvariantCulture,out int value)&&value>=0,"Unsupported player counter data");}}}}
    void Used(Node n){ListType(n,8);Require(n.List.Count==1,"Expected exactly one standalone mod identity");var seen=new HashSet<string>(StringComparer.Ordinal);int i=0;foreach(var mod in n.List){Require(seen.Add(mod.Str),"Duplicate usedMods");if(mod.Str==OldId){oldSeen=true;mod.Value=NewId;changes.Add("usedMods["+i+"]");}else if(mod.Str==NewId)newSeen=true;else throw new InvalidDataException("Other mod in usedMods; unsupported mixed modpack");i++;}}
    public Result Run(Node root){var d=root.Compound;foreach(var e in d){
-    if(InventoryKeys.Contains(e.Key)){Inventory(e.Value,e.Key);continue;}
+    if(InventorySlots.TryGetValue(e.Key,out int slotLimit)){Inventory(e.Value,e.Key,slotLimit);continue;}
     switch(e.Key){
-     case "loadouts":foreach(var gear in e.Value.Compound){Require(System.Text.RegularExpressions.Regex.IsMatch(gear.Key,@"^loadout[0-2](Armor|Dye)$"),"Unsupported loadout");Inventory(gear.Value,"loadouts."+gear.Key);}break;
+     case "loadouts":foreach(var gear in e.Value.Compound){Require(System.Text.RegularExpressions.Regex.IsMatch(gear.Key,@"^loadout[0-2](Armor|Dye)$"),"Unsupported loadout");Inventory(gear.Value,"loadouts."+gear.Key,gear.Key.EndsWith("Armor",StringComparison.Ordinal)?20:10);}break;
      case "research":Research(e.Value);break;
      case "modBuffs":Buffs(e.Value);break;
      case "modData":ModData(e.Value);break;

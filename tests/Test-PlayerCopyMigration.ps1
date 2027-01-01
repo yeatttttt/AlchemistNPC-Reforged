@@ -49,6 +49,20 @@ namespace ReforgedMigration {
    mutate(p=>p.Compound["modData"].List[0].Compound["data"].Compound["snatcherC"].List[0].Value="-1");
    mutate(p=>p.Compound["hair"].Value=PlayerSidecar.OldId+"/UnknownHair");
    mutate(p=>p.Compound["modBuffs"].List[0].Compound["name"].Value="BetsyBooster"); // wrong typed category
+   var limits=new System.Collections.Generic.Dictionary<string,int>{{"armor",20},{"dye",10},{"inventory",59},{"miscEquips",5},{"miscDyes",5},{"bank",40},{"bank2",40},{"bank3",40},{"bank4",40},{"temporaryItemSlots",4}};
+   foreach(var kv in limits){
+    var good=Make();good.Compound[kv.Key]=PlayerSidecar.L(10,Item(slot:kv.Value-1));PlayerSidecar.ConvertCopy(PlayerSidecar.Encode(good),map,map,PlayerSidecar.Format);checks++;
+    mutate(p=>p.Compound[kv.Key]=PlayerSidecar.L(10,Item(slot:kv.Value)));
+    mutate(p=>p.Compound[kv.Key]=PlayerSidecar.L(10,Item(slot:-1)));
+   }
+   foreach(int index in new[]{0,1,2})foreach(bool armor in new[]{false,true}){
+    string key="loadout"+index+(armor?"Armor":"Dye");int limit=armor?20:10;
+    var good=Make();good.Compound["loadouts"].Compound[key]=PlayerSidecar.L(10,Item(slot:limit-1));PlayerSidecar.ConvertCopy(PlayerSidecar.Encode(good),map,map,PlayerSidecar.Format);checks++;
+    mutate(p=>p.Compound["loadouts"].Compound[key]=PlayerSidecar.L(10,Item(slot:limit)));
+    mutate(p=>p.Compound["loadouts"].Compound[key]=PlayerSidecar.L(10,Item(slot:-1)));
+   }
+   mutate(p=>p.Compound["loadouts"].Compound["loadout3Armor"]=PlayerSidecar.L(10,Item(slot:0)));
+   mutate(p=>p.Compound["bank"]=PlayerSidecar.L(10,Item(slot:100)));
    var corrupt=(byte[])original.Clone();corrupt[corrupt.Length-8]^=1;Reject(()=>PlayerSidecar.Decode(corrupt));checks++;
    Reject(()=>PlayerSidecar.Decode(new byte[]{1,2,3}));checks++;
    var trailing=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(original,new byte[]{1,2,3}));Reject(()=>PlayerSidecar.Decode(trailing));checks++;
@@ -76,11 +90,17 @@ Copy-Item -LiteralPath $mapPath -Destination $targetMap
 $sideHash=(Get-FileHash $side).Hash;$playerHash=(Get-FileHash $player).Hash;$targetHash=(Get-FileHash $targetMap).Hash
 $args=@{ScratchRoot=$root;SidecarCopy=$side;ExpectedSidecarSha256=$sideHash;ExpectedPlayerSha256=$playerHash;TargetContentMap=$targetMap;ExpectedTargetMapSha256=$targetHash;DeclaredSourceFormat='2026.10.3.1';OutputName='result'}
 $script=Join-Path $PSScriptRoot 'Migrate-PlayerCopy.ps1'
+$wrong=$args.Clone();$wrong.ExpectedSidecarSha256='0'*64
+$failed=$false;try{& $script @wrong|Out-Null}catch{if($_.Exception.Message -like '*Input hash changed*'){$failed=$true}else{throw}};if(!$failed){throw 'Wrong source hash accepted'}
+$oversized=Join-Path $root 'oversized-synthetic-map.tsv'
+$fs=[IO.FileStream]::new($oversized,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);try{$fs.SetLength(1MB+1)}finally{$fs.Dispose()}
+$wrong=$args.Clone();$wrong.TargetContentMap=$oversized
+$failed=$false;try{& $script @wrong|Out-Null}catch{if($_.Exception.Message -like '*File size bound*'){$failed=$true}else{throw}};if(!$failed){throw 'Oversized map accepted'}
 $d=& $script @args
-if(!$d.dryRun -or $d.status -ne 'Ready' -or (Test-Path (Join-Path $root 'result'))){throw 'Default dry-run wrote output'}
+if(!$d.dryRun -or $d.status -ne 'PreviewOnly' -or !$d.originalUnchangedAtRecheck -or (Test-Path (Join-Path $root 'result'))){throw 'Default dry-run wrote output'}
 $failed=$false;try{& $script @args -WriteCopy|Out-Null}catch{if($_.Exception.Message -like '*Preview write is restricted*'){$failed=$true}else{throw}};if(!$failed){throw 'Preview real-write gate not enforced'}
 $copies=& $script @args -WriteCopy -SyntheticFixture
-if($copies.status -ne 'CopyCreated' -or (Get-FileHash $side).Hash -ne $sideHash -or (Get-FileHash $player).Hash -ne $playerHash){throw 'Original changed'}
+if($copies.status -ne 'CopyCreated' -or !$copies.originalUnchangedAtRecheck -or (Get-FileHash $side).Hash -ne $sideHash -or (Get-FileHash $player).Hash -ne $playerHash){throw 'Original changed'}
 foreach($f in @('backup/fixture.tplr','backup/fixture.plr','player/fixture.plr')){$expected=if($f.EndsWith('.tplr')){$sideHash}else{$playerHash};if((Get-FileHash (Join-Path $root "result/$f")).Hash -ne $expected){throw 'Backup or companion mismatch'}}
 if((Get-FileHash (Join-Path $root 'result/player/fixture.tplr')).Hash -ne $copies.migratedSidecarSha256){throw 'Migrated receipt mismatch'}
 $failed=$false;try{& $script @args -WriteCopy -SyntheticFixture|Out-Null}catch{if($_.Exception.Message -like '*Output already exists*'){$failed=$true}else{throw}};if(!$failed){throw 'Overwrote output'}
@@ -91,4 +111,4 @@ $again=& $script @newArgs -WriteCopy -SyntheticFixture
 if($again.status -ne 'AlreadyNew' -or (Test-Path (Join-Path $root 'already-new'))){throw 'Already-new created output'}
 $worldArgs=$args.Clone();$worldArgs.SidecarCopy=Join-Path $root 'input/fixture.twld'
 $failed=$false;try{& $script @worldArgs|Out-Null}catch{if($_.Exception.Message -like '*.twld/world*'){$failed=$true}else{throw}};if(!$failed){throw 'World conversion not refused'}
-"PASS: $checks typed parser/migration checks + dry-run, atomic copied pair/backup, original SHA, preview write gate, no overwrite, already-new and world refusal; synthetic only. Fixture retained in dedicated temporary scratch."
+"PASS: $checks typed parser/migration checks + dry-run, atomic copied pair/backup, original SHA, bounded read/hash refusal, preview write gate, no overwrite, already-new and world refusal; synthetic only. Fixture retained in dedicated temporary scratch."
