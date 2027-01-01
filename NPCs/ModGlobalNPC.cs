@@ -1355,7 +1355,7 @@ namespace AlchemistNPCReforged.NPCs
 				if (MatchesOptionalLootNpc(Calamity, "Polterghast", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 4, 5);}
 				if (MatchesOptionalLootNpc(Calamity, "OldDuke", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 5, 6);}
 				if (MatchesOptionalLootNpc(Calamity, "DevourerofGodsHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 6, 8);}
-				if (MatchesOptionalLootNpc(Calamity, "Bumblefuck", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "Dragonfolly", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), 3, 5);}
 				if (MatchesOptionalLootNpc(Calamity, "Yharon", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 12, 14);}
 				if (MatchesOptionalLootNpc(Calamity, "SupremeCalamitas", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 66, 66);}
 			}
