@@ -1,5 +1,11 @@
 Mods: {
 	AlchemistNPCReforged: {
+		CasketPrototype: {
+			OtherRoutesDisabled: Other routes unavailable in this prototype.
+			RouteUnavailable: Selected route unavailable.
+			ArchitectTorch: "Architect: Torches"
+			Close: Close
+		}
 		MultiplayerSafety: {
 			TeleportUnavailable: Teleportation is temporarily unavailable in multiplayer.
 			SnatcherProgressUnavailable: Soul collection is temporarily unavailable in multiplayer.
