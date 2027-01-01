@@ -15,7 +15,7 @@ Reforged is a work-in-progress restoration of the full AlchemistNPC mod. The goa
 
 ## Development progress
 
-The [restoration draft](../../pull/1) contains source fixes under review. Examples include:
+The [restoration draft](https://github.com/yeatttttt/AlchemistNPCRebornAgain/pull/1) contains source fixes under review. Examples include:
 
 | Area | Work completed in the development branch |
 | --- | --- |
