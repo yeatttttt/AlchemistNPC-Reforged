@@ -435,6 +435,7 @@ namespace AlchemistNPCRebornAgain.NPCs
                 .AddModItemToShop<OceanTeleporterPotion>(20000, () => NPC.downedBoss3)
                 .AddModItemToShop<DungeonTeleportationPotion>(25000, () => NPC.downedBoss3)
                 .AddModItemToShop<UnderworldTeleportationPotion>(50000, () => Main.hardMode)
+                .AddModItemToShop<BeaconTeleportator>(25000, () => Main.hardMode)
                 .AddModItemToShop<TempleTeleportationPotion>(100000, () => NPC.downedPlantBoss)
                 .Add(new Item(ItemID.Bottle) { shopCustomPrice = 100 })
                 .Add(new Item(ItemID.BottledWater) { shopCustomPrice = 500 })
