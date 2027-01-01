@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Linq;
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Security.Cryptography;
+
+namespace ReforgedMigration {
+ public static class PlayerSidecar {
+  public const string OldId="AlchemistNPCRebornAgain", NewId="AlchemistNPCReforged", Format="2026.10.3.1";
+  const int MaxBytes=32*1024*1024, MaxNodes=200000, MaxDepth=40, MaxList=100000;
+  static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
+  public sealed class Node {
+   public byte Id; public object Value; public byte Element;
+   public Node(byte id,object value,byte element=0){Id=id;Value=value;Element=element;}
+   public Dictionary<string,Node> Compound => Id==10?(Dictionary<string,Node>)Value:throw new InvalidDataException("Expected compound");
+   public List<Node> List => Id==9?(List<Node>)Value:throw new InvalidDataException("Expected list");
+   public string Str => Id==8?(string)Value:throw new InvalidDataException("Expected string");
+  }
+  static void Require(bool good,string why){if(!good)throw new InvalidDataException(why);}
+  static byte[] ReadExact(Stream s,int n){Require(n>=0 && n<=MaxBytes,"Length bound");var b=new byte[n];int pos=0;while(pos<n){int k=s.Read(b,pos,n-pos);Require(k>0,"Truncated tag");pos+=k;}return b;}
+  static byte One(Stream s){int b=s.ReadByte();Require(b>=0,"Truncated tag");return (byte)b;}
+  static int I32(Stream s)=>BinaryPrimitives.ReadInt32BigEndian(ReadExact(s,4));
+  static short I16(Stream s)=>BinaryPrimitives.ReadInt16BigEndian(ReadExact(s,2));
+  static void Put32(Stream s,int n){byte[] b=new byte[4];BinaryPrimitives.WriteInt32BigEndian(b,n);s.Write(b,0,4);}
+  static void Put16(Stream s,short n){byte[] b=new byte[2];BinaryPrimitives.WriteInt16BigEndian(b,n);s.Write(b,0,2);}
+  static string ReadString(Stream s){int len=I16(s);Require(len>=0,"String length");return Utf8.GetString(ReadExact(s,len));}
+  static void WriteString(Stream s,string text){var b=Utf8.GetBytes(text);Require(b.Length<=short.MaxValue,"String length");Put16(s,(short)b.Length);s.Write(b,0,b.Length);}
+  static Node Parse(Stream s,byte id,int depth,ref int count){
+   Require(depth<=MaxDepth && ++count<=MaxNodes,"Tag structure bound");
+   switch(id){
+    case 1:return new Node(id,ReadExact(s,1));
+    case 2:return new Node(id,ReadExact(s,2));
+    case 3:case 5:return new Node(id,ReadExact(s,4));
+    case 4:case 6:return new Node(id,ReadExact(s,8));
+    case 7:{int n=I32(s);return new Node(id,ReadExact(s,n));}
+    case 8:return new Node(id,ReadString(s));
+    case 9:{byte elem=One(s);int n=I32(s);Require(elem>=1&&elem<=11&&n>=0&&n<=MaxList,"List type/count");var list=new List<Node>();for(int i=0;i<n;i++)list.Add(Parse(s,elem,depth+1,ref count));return new Node(id,list,elem);}
+    case 10:{var map=new Dictionary<string,Node>(StringComparer.Ordinal);while(true){byte tag=One(s);if(tag==0)break;string key=ReadString(s);Require(key.Length>0&&!map.ContainsKey(key),"Empty or duplicate tag key");map.Add(key,Parse(s,tag,depth+1,ref count));}return new Node(id,map);}
+    case 11:{int n=I32(s);Require(n>=0&&n<=MaxBytes/4,"Int array bound");return new Node(id,ReadExact(s,checked(n*4)));}
+    default:throw new InvalidDataException("Unknown tag type");
+   }
+  }
+  static void Write(Stream s,Node n){
+   switch(n.Id){
+    case 1:case 2:case 3:case 4:case 5:case 6:{var b=(byte[])n.Value;s.Write(b,0,b.Length);break;}
+    case 7:case 11:{var b=(byte[])n.Value;Put32(s,n.Id==11?b.Length/4:b.Length);s.Write(b,0,b.Length);break;}
+    case 8:WriteString(s,n.Str);break;
+    case 9:s.WriteByte(n.Element);Put32(s,n.List.Count);foreach(var x in n.List){Require(x.Id==n.Element,"List type changed");Write(s,x);}break;
+    case 10:foreach(var p in n.Compound){s.WriteByte(p.Value.Id);WriteString(s,p.Key);Write(s,p.Value);}s.WriteByte(0);break;
+    default:throw new InvalidDataException("Unknown tag type");
+   }
+  }
+  static uint Crc(byte[] b){uint crc=0xffffffff;foreach(byte x in b){crc^=x;for(int i=0;i<8;i++)crc=(crc>>1)^((crc&1)!=0?0xedb88320u:0u);}return ~crc;}
+  // tML writes a single .NET gzip member with no optional header fields.
+  // Limit raw deflate read-ahead to one byte so extra member/trailing data cannot be silently ignored.
+  sealed class ExactDeflateInput:MemoryStream {
+   public ExactDeflateInput(byte[] data,int offset,int len):base(data,offset,len,false){}
+   public override int Read(byte[] buffer,int offset,int count)=>base.Read(buffer,offset,Math.Min(1,count));
+   public override int Read(Span<byte> buffer)=>base.Read(buffer.Slice(0,Math.Min(1,buffer.Length)));
+  }
+  public static Node Decode(byte[] compressed){
+   Require(compressed.Length>=18&&compressed.Length<=MaxBytes&&compressed[0]==31&&compressed[1]==139&&compressed[2]==8&&compressed[3]==0,"Unsupported gzip header");
+   byte[] raw;using(var input=new ExactDeflateInput(compressed,10,compressed.Length-18))using(var gz=new DeflateStream(input,CompressionMode.Decompress))using(var output=new MemoryStream()){
+    byte[] buf=new byte[65536];int n;while((n=gz.Read(buf,0,buf.Length))>0){Require(output.Length+n<=MaxBytes,"Inflated size bound");output.Write(buf,0,n);}Require(input.Position==input.Length,"Trailing compressed data");raw=output.ToArray();}
+   Require(BinaryPrimitives.ReadUInt32LittleEndian(compressed.AsSpan(compressed.Length-4))==(uint)raw.Length&&BinaryPrimitives.ReadUInt32LittleEndian(compressed.AsSpan(compressed.Length-8,4))==Crc(raw),"Gzip trailer mismatch");
+   using(var stream=new MemoryStream(raw,false)){Require(One(stream)==10&&ReadString(stream)=="","Unexpected root tag");int count=0;var root=Parse(stream,10,0,ref count);Require(stream.Position==stream.Length,"Trailing tag data");return root;}
+  }
+  public static byte[] Encode(Node root){using(var raw=new MemoryStream()){raw.WriteByte(10);WriteString(raw,"");Write(raw,root);Require(raw.Length<=MaxBytes,"Encoded size bound");using(var output=new MemoryStream()){using(var gz=new GZipStream(output,CompressionLevel.Optimal,true)){var data=raw.ToArray();gz.Write(data,0,data.Length);}return output.ToArray();}}}
+  public static Node C(params (string,Node)[] rows){var d=new Dictionary<string,Node>(StringComparer.Ordinal);foreach(var r in rows)d.Add(r.Item1,r.Item2);return new Node(10,d);}
+  public static Node S(string s)=>new Node(8,s);
+  public static Node N(int n,byte id=3){byte[] b=new byte[id==2?2:id==1?1:4];if(id==2)BinaryPrimitives.WriteInt16BigEndian(b,(short)n);else if(id==1)b[0]=(byte)n;else BinaryPrimitives.WriteInt32BigEndian(b,n);return new Node(id,b);}
+  public static Node L(byte id,params Node[] n)=>new Node(9,n.ToList(),id);
+  static int Number(Node n,byte id){Require(n.Id==id,"Unexpected numeric tag");var b=(byte[])n.Value;return id==3?BinaryPrimitives.ReadInt32BigEndian(b):id==2?BinaryPrimitives.ReadInt16BigEndian(b):b[0];}
+  static readonly Dictionary<string,int> InventorySlots=new Dictionary<string,int>(StringComparer.Ordinal){{"armor",20},{"dye",10},{"inventory",59},{"miscEquips",5},{"miscDyes",5},{"bank",40},{"bank2",40},{"bank3",40},{"bank4",40},{"temporaryItemSlots",4}};
+  static readonly HashSet<string> BoostKeys=new HashSet<string>(new[]{"KeepBuffs","BillIsDowned","KingSlimeBooster","EyeOfCthulhuBooster","EaterOfWorldsBooster","BrainOfCthulhuBooster","QueenBeeBooster","SkeletronBooster","WoFBooster","DarkMageBooster","CustomBooster1","CustomBooster2","DestroyerBooster","PrimeBooster","TwinsBooster","IceGolemBooster","PigronBooster","OgreBooster","PlanteraBooster","GolemBooster","BetsyBooster","GSummonerBooster","FishronBooster","MartianSaucerBooster","CultistBooster","MoonLordBooster"},StringComparer.Ordinal);
+  public sealed class Result {public byte[] Bytes;public string[] Changes;public bool AlreadyNew;}
+  sealed class Migrator {
+   readonly HashSet<string> allow;readonly List<string> changes=new List<string>();bool oldSeen,newSeen;
+   public Migrator(IEnumerable<string> names){allow=new HashSet<string>(names,StringComparer.Ordinal);}
+   static Node Get(Dictionary<string,Node> d,string key){Require(d.TryGetValue(key,out var v),"Required tag missing");return v;}
+   static void Keys(Dictionary<string,Node> d,params string[] allowed){foreach(string k in d.Keys)Require(allowed.Contains(k,StringComparer.Ordinal),"Unsupported record field");}
+   static void ListType(Node n,byte id){Require(n.Id==9&&n.Element==id,"Unexpected list type");}
+   static bool Empty(Node n)=>n.Id==10?n.Compound.Count==0:n.Id==9?n.List.Count==0:n.Id==8?n.Str=="":false;
+   void Identity(Node n,string typedName,string path){string mod=n.Str;Require(mod==OldId||mod==NewId,"Unsupported mod identity");Require(allow.Contains(typedName),"Unknown or unsupported content identity");if(mod==OldId){oldSeen=true;n.Value=NewId;changes.Add(path);}else newSeen=true;}
+   void Inventory(Node n,string path,int slotLimit){ListType(n,10);var slots=new HashSet<int>();int i=0;foreach(var e in n.List){
+    var d=e.Compound;Keys(d,"mod","id","name","data","modPrefixMod","modPrefixName","prefix","stack","fav","globalData","slot");
+    int slot=Number(Get(d,"slot"),2);Require(slot>=0&&slot<slotLimit&&slots.Add(slot),"Invalid or duplicate inventory slot");
+    var mod=Get(d,"mod");if(mod.Str=="Terraria"){Require(Number(Get(d,"id"),3)>0&&!d.ContainsKey("name")&&!d.ContainsKey("data"),"Unsupported vanilla item shape");}
+    else {Require(!d.ContainsKey("id"),"Unexpected modded item id");Identity(mod,"ModItem\t"+Get(d,"name").Str,path+"["+i+"].mod");if(d.TryGetValue("data",out var data))Require(data.Id==10&&Empty(data),"Unsupported item custom data");}
+    Require(!d.ContainsKey("modPrefixMod")&&!d.ContainsKey("modPrefixName"),"Unsupported modded prefix");
+    if(d.TryGetValue("prefix",out var prefix))Number(prefix,1);
+    if(d.TryGetValue("stack",out var stack))Require(Number(stack,3)>0,"Invalid stack");
+    if(d.TryGetValue("fav",out var fav))Require(Number(fav,1)<=1,"Invalid favorite");
+    if(d.TryGetValue("globalData",out var global)){ListType(global,10);Require(Empty(global),"Unsupported global item data");}i++;
+   }}
+   void Research(Node n){ListType(n,10);int i=0;var names=new HashSet<string>(StringComparer.Ordinal);foreach(var e in n.List){var d=e.Compound;Keys(d,"mod","name","sacrificeCount");string name=Get(d,"name").Str;Require(names.Add(name)&&Number(Get(d,"sacrificeCount"),3)>=0,"Invalid research");Identity(Get(d,"mod"),"ModItem\t"+name,"research["+i+++"].mod");}}
+   void Buffs(Node n){ListType(n,10);int i=0;foreach(var e in n.List){var d=e.Compound;Keys(d,"mod","name","id","time");Require(Number(Get(d,"time"),3)>=0,"Invalid buff time");var mod=Get(d,"mod");if(mod.Str=="Terraria"){Require(!d.ContainsKey("name")&&Number(Get(d,"id"),3)>0,"Unsupported vanilla buff");}else{Require(!d.ContainsKey("id"),"Unexpected modded buff id");Identity(mod,"ModBuff\t"+Get(d,"name").Str,"modBuffs["+i+"].mod");}i++;}}
+   void ModData(Node n){ListType(n,10);Require(n.List.Count<=1,"Unsupported player data record count");foreach(var e in n.List){var d=e.Compound;Keys(d,"mod","name","data");Identity(Get(d,"mod"),"ModPlayer\t"+Get(d,"name").Str,"modData[0].mod");var data=Get(d,"data").Compound;Keys(data,"boosts","snatcherC","lifeC");foreach(string key in new[]{"boosts","snatcherC","lifeC"}){var list=Get(data,key);ListType(list,8);if(key=="boosts"){var used=new HashSet<string>(StringComparer.Ordinal);foreach(var boost in list.List)Require(BoostKeys.Contains(boost.Str)&&used.Add(boost.Str),"Unsupported booster data");}else{Require(list.List.Count==1&&int.TryParse(list.List[0].Str,NumberStyles.None,CultureInfo.InvariantCulture,out int value)&&value>=0,"Unsupported player counter data");}}}}
+   void Used(Node n){ListType(n,8);Require(n.List.Count==1,"Expected exactly one standalone mod identity");var seen=new HashSet<string>(StringComparer.Ordinal);int i=0;foreach(var mod in n.List){Require(seen.Add(mod.Str),"Duplicate usedMods");if(mod.Str==OldId){oldSeen=true;mod.Value=NewId;changes.Add("usedMods["+i+"]");}else if(mod.Str==NewId)newSeen=true;else throw new InvalidDataException("Other mod in usedMods; unsupported mixed modpack");i++;}}
+   public Result Run(Node root){var d=root.Compound;foreach(var e in d){
+    if(InventorySlots.TryGetValue(e.Key,out int slotLimit)){Inventory(e.Value,e.Key,slotLimit);continue;}
+    switch(e.Key){
+     case "loadouts":foreach(var gear in e.Value.Compound){Require(System.Text.RegularExpressions.Regex.IsMatch(gear.Key,@"^loadout[0-2](Armor|Dye)$"),"Unsupported loadout");Inventory(gear.Value,"loadouts."+gear.Key,gear.Key.EndsWith("Armor",StringComparison.Ordinal)?20:10);}break;
+     case "research":Research(e.Value);break;
+     case "modBuffs":Buffs(e.Value);break;
+     case "modData":ModData(e.Value);break;
+     case "usedMods":Used(e.Value);break;
+     case "hairDye":case "hair":case "usedModPack":Require(e.Value.Id==8&&Empty(e.Value),"Unsupported modded hair/modpack");break;
+     case "infoDisplays":ListType(e.Value,8);Require(Empty(e.Value),"Unsupported info display");break;
+     case "builderToggles":ListType(e.Value,10);Require(Empty(e.Value),"Unsupported builder toggle");break;
+     default:throw new InvalidDataException("Unsupported root field");
+    }
+   }
+   Require(d.ContainsKey("usedMods")&&(oldSeen||newSeen)&&!(oldSeen&&newSeen),"Missing or mixed migration identity");
+   return new Result{Changes=changes.ToArray(),AlreadyNew=newSeen,Bytes=Encode(root)};
+   }
+  }
+  public static Result ConvertCopy(byte[] bytes,string[] oldMap,string[] newMap,string format){
+   Require(format==Format,"Unsupported declared save format");
+   Require(oldMap!=null&&newMap!=null&&oldMap.Length>0&&oldMap.Length<=10000,"Missing content maps");
+   var oldSet=new HashSet<string>(oldMap,StringComparer.Ordinal);var newSet=new HashSet<string>(newMap,StringComparer.Ordinal);
+   Require(oldSet.Count==oldMap.Length&&newSet.Count==newMap.Length,"Duplicate map record");
+   foreach(string s in oldSet)Require(System.Text.RegularExpressions.Regex.IsMatch(s,@"^(ModItem|ModBuff|ModPlayer)\t[A-Za-z_][A-Za-z0-9_]*$"),"Invalid map record");
+   Require(oldSet.SetEquals(newSet),"Target identity set not verified");
+   var result=new Migrator(oldSet).Run(Decode(bytes));
+   if(result.AlreadyNew)result.Bytes=(byte[])bytes.Clone(); // preserve exact already-new bytes
+   return result;
+  }
+ }
+}
