@@ -1331,60 +1331,60 @@ namespace AlchemistNPCReforged.NPCs
 
 			if (Calamity != null)
 			{
-				if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,3)));}
-				if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
-				if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));}
-				if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(12,15)));}
-				if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(9,12)));}
-				if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "RavagerBody", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "AstrumDeusHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(5,7)));}
-				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianCommander", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianDefender", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianHealer", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "Providence", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(12,15)));}
-				if (MatchesOptionalLootNpc(Calamity, "CeaselessVoid", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (MatchesOptionalLootNpc(Calamity, "StormWeaverHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (MatchesOptionalLootNpc(Calamity, "Signus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (MatchesOptionalLootNpc(Calamity, "Polterghast", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(4,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "OldDuke", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(5,7)));}
-				if (MatchesOptionalLootNpc(Calamity, "DevourerofGodsHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Calamity, "Bumblefuck", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Calamity, "Yharon", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(12,15)));}
-				if (MatchesOptionalLootNpc(Calamity, "SupremeCalamitas", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 66));}
+				if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 1, 2);}
+				if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), 2, 2);}
+				if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 2, 2);}
+				if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 12, 14);}
+				if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 9, 11);}
+				if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "RavagerBody", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "AstrumDeusHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 5, 6);}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianCommander", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianDefender", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianHealer", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "Providence", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), 12, 14);}
+				if (MatchesOptionalLootNpc(Calamity, "CeaselessVoid", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1, 1);}
+				if (MatchesOptionalLootNpc(Calamity, "StormWeaverHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1, 1);}
+				if (MatchesOptionalLootNpc(Calamity, "Signus", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1, 1);}
+				if (MatchesOptionalLootNpc(Calamity, "Polterghast", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 4, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "OldDuke", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 5, 6);}
+				if (MatchesOptionalLootNpc(Calamity, "DevourerofGodsHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Calamity, "Bumblefuck", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Calamity, "Yharon", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 12, 14);}
+				if (MatchesOptionalLootNpc(Calamity, "SupremeCalamitas", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 66, 66);}
 			}
 
 			if (Thorium != null)
 			{
-				if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,2)));}
-				if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(5,7)));}
-				if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
-				if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
-				if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Thorium, "RealityBreaker", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33));}
+				if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 1, 1);}
+				if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 5, 6);}
+				if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 9, 11);}
+				if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), 2, 2);}
+				if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Thorium, "RealityBreaker", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33, 33);}
 			}
 
 			if (Spirit != null)
 			{
-				if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(2,3)));}
-				if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
-				if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
-				if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 2, 2);}
+				if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 6, 8);}
+				if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), 9, 11);}
+				if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), 3, 5);}
+				if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), 3, 5);}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SpiritCore").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("IlluminantMaster").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(6,9)));}
-				if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) {AddVanillaCoinDrop(npcLoot, ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 6, 8);}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Overseer").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33));}
 			}
 
