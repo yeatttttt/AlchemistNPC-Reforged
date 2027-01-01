@@ -1,6 +1,6 @@
 # Local source-only compile gate
 
-This gate checks a clean checkout at an explicitly supplied Git commit. It compiles every tracked production C# file against local tModLoader and reference assemblies, excluding `tests/`. It does not build a `.tmod`, write a production DLL/PDB, load or execute mod binaries, or start Terraria/Steam.
+This gate checks a clean checkout at an explicitly supplied Git commit. It compiles every tracked production C# file against local tModLoader and reference assemblies, excluding `tests/`. Git objects are read without checkout filters into a private temporary source tree and each blob identity is independently verified. The tracked probe uses a `.cs.txt` source so it cannot enter native tML C# compilation. It does not build a `.tmod`, write a production DLL/PDB, load or execute mod binaries, or start Terraria/Steam.
 
 ## Required local inputs
 
@@ -21,7 +21,7 @@ pwsh -NoProfile -File ./tests/Compile-Source.ps1 `
     -CalamityReference <local-CalamityMod.dll>
 ```
 
-The script selects the requested SDK without roll-forward and creates a uniquely named temporary directory; it copies only its own probe sources there. Restore uses an explicit empty-source NuGet configuration and existing local framework packs/references, with NuGet/CLI caches redirected to scratch. No package dependency or network restore is needed. A compiler failure, wrong commit, dirty checkout or missing input is a failure, not a skipped gate. Scratch and build outputs for the probe itself are removed on exit; production output stays in memory.
+The script accepts local fixed-volume inputs, selects the requested SDK without roll-forward and creates a uniquely named temporary directory; it stages only exact production source blobs and its own committed probe/gate sources there. Links, junctions and reparse descendants are refused; ancestor MSBuild props/targets and central package imports are disabled, with empty scratch-local equivalents. The probe explicitly compiles only its single tooling source. Restore uses an explicit empty-source NuGet configuration and existing local framework packs/references, with NuGet/CLI caches redirected to scratch. No package dependency or network restore is needed. A compiler failure, wrong commit, dirty checkout, changed gate script, missing input or unsafe path is a failure, not a skipped gate. Primary tML/Calamity/Net80 reference hashes are printed for repeatability. Scratch and build outputs for the probe itself are removed on exit; production output stays in memory.
 
 Expected baseline: `729` tracked production C# files, `75` tML/Calamity metadata references and `163` .NET 8 references for the previously tested local installation. Existing warning classes can be reported; a successful emit indicates source compilation only. Counts may change as deliberate source or pinned reference changes are reviewed.
 
