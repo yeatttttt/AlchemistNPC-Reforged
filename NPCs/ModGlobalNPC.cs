@@ -1135,10 +1135,18 @@ namespace AlchemistNPCRebornAgain.NPCs
             public string GetConditionDescription() => null;
         }
 
-        private static void AddTornNoteDrop(NPCLoot loot, int item)
+        private static void AddTornNoteDrop(NPCLoot loot, int item, IItemDropRuleCondition completion = null)
         {
             LeadingConditionRule notesEnabled = new(new TornNotesEnabledCondition());
-            notesEnabled.OnSuccess(ItemDropRule.NotScalingWithLuck(item, 1));
+            IItemDropRule note = ItemDropRule.NotScalingWithLuck(item, 1);
+            if (completion == null)
+                notesEnabled.OnSuccess(note);
+            else
+            {
+                LeadingConditionRule completed = new(completion);
+                completed.OnSuccess(note);
+                notesEnabled.OnSuccess(completed);
+            }
             loot.Add(notesEnabled);
         }
         private sealed class TinkererEnabledCondition : IItemDropRuleCondition
@@ -1281,14 +1289,13 @@ namespace AlchemistNPCRebornAgain.NPCs
 			{
                 AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote1>());
 			}
-			if (npc.type == NPCID.Creeper)
-			{
-				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
-			}
-			if (npc.type == NPCID.EaterofWorldsBody)
-			{
-				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
-			}
+            // Original progression awards the complete second note on evil-boss defeat.
+            // Use the same modern final-segment condition as the existing Paper Tube rule.
+            if (npc.type == NPCID.BrainofCthulhu)
+                AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2>());
+            if (npc.type == NPCID.EaterofWorldsHead || npc.type == NPCID.EaterofWorldsBody || npc.type == NPCID.EaterofWorldsTail)
+                AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2>(),
+                    new Terraria.GameContent.ItemDropRules.Conditions.LegacyHack_IsABoss());
 			if (npc.type == NPCID.SkeletronHead)
 			{
 				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote3>());
