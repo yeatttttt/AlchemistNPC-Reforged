@@ -1,0 +1,730 @@
+current_source_path	hook_name_candidates	evidence_status
+AlchemistNPCRebornPlayer.cs	persist,hit	functional-test-required
+AlchemistNPCRebornWorld.cs	persist	functional-test-required
+AlchemistNPCReforged.cs	recipe	functional-test-required
+Buffs/Akumu.cs	update	functional-test-required
+Buffs/AlchemistNPCRebornGlobalBuff.cs	update	functional-test-required
+Buffs/AntiBuff.cs	update	functional-test-required
+Buffs/ArmorDestruction.cs	update	functional-test-required
+Buffs/Banned.cs	update	functional-test-required
+Buffs/BastScroll.cs	update	functional-test-required
+Buffs/BattleComb.cs	update	functional-test-required
+Buffs/BigBirdLamp.cs	update	functional-test-required
+Buffs/Blurring.cs	update	functional-test-required
+Buffs/BuilderComb.cs	update	functional-test-required
+Buffs/CalamityComb.cs	update	functional-test-required
+Buffs/ChaosState.cs	update	functional-test-required
+Buffs/CloakOfFear.cs	update	functional-test-required
+Buffs/CloakOfFearDebuff.cs	update	functional-test-required
+Buffs/Corrosion.cs	update	functional-test-required
+Buffs/CrimsonSoda.cs	update	functional-test-required
+Buffs/CurseOfLight.cs	update	functional-test-required
+Buffs/DemonSlayer.cs	update	functional-test-required
+Buffs/Devilsknife.cs	update	functional-test-required
+Buffs/DiscordBuff.cs		functional-test-required
+Buffs/Drainer.cs	update	functional-test-required
+Buffs/Electrocute.cs	update	functional-test-required
+Buffs/EvilPresence.cs	update	functional-test-required
+Buffs/ExecutionersEyes.cs	update	functional-test-required
+Buffs/Exhausted.cs	update	functional-test-required
+Buffs/ExplorerComb.cs	update	functional-test-required
+Buffs/ExplorersBrew.cs	update	functional-test-required
+Buffs/FishingComb.cs	update	functional-test-required
+Buffs/Fortitude.cs	update	functional-test-required
+Buffs/GreaterDangersense.cs	update	functional-test-required
+Buffs/GrimReaper.cs	update	functional-test-required
+Buffs/GuarantCrit.cs	update	functional-test-required
+Buffs/Hate.cs	update	functional-test-required
+Buffs/HoloprojectorCorruption.cs	update	functional-test-required
+Buffs/HoloprojectorCrimson.cs	update	functional-test-required
+Buffs/HoloprojectorDesert.cs	update	functional-test-required
+Buffs/HoloprojectorDungeon.cs	update	functional-test-required
+Buffs/HoloprojectorHallowed.cs	update	functional-test-required
+Buffs/HoloprojectorJungle.cs	update	functional-test-required
+Buffs/HoloprojectorOcean.cs	update	functional-test-required
+Buffs/HoloprojectorSnow.cs	update	functional-test-required
+Buffs/HoloprojectorSpace.cs	update	functional-test-required
+Buffs/IField.cs	update	functional-test-required
+Buffs/IlluminatiCooldown.cs		functional-test-required
+Buffs/IlluminatiHeal.cs	update	functional-test-required
+Buffs/Infested.cs	update	functional-test-required
+Buffs/Judgement.cs	update	functional-test-required
+Buffs/JustitiaPale.cs	update	functional-test-required
+Buffs/LaserBattery.cs	update	functional-test-required
+Buffs/LittleWitchMonster.cs	update	functional-test-required
+Buffs/LongInvincible.cs	update	functional-test-required
+Buffs/Madness.cs	update	functional-test-required
+Buffs/MageComb.cs	update	functional-test-required
+Buffs/MindBurn.cs	update	functional-test-required
+Buffs/MysticAmulet.cs	update	functional-test-required
+Buffs/NinjaSkill.cs	update	functional-test-required
+Buffs/NULL.cs	update	functional-test-required
+Buffs/NULLCD.cs		functional-test-required
+Buffs/OnyxSoda.cs	update	functional-test-required
+Buffs/Patience.cs	update	functional-test-required
+Buffs/Petrified.cs	update	functional-test-required
+Buffs/PinkGoldSoda.cs	update	functional-test-required
+Buffs/Poro.cs	update	functional-test-required
+Buffs/ProjCounter.cs	update	functional-test-required
+Buffs/RainbowFlaskBuff.cs	update	functional-test-required
+Buffs/RangerComb.cs	update	functional-test-required
+Buffs/SapphireSoda.cs	update	functional-test-required
+Buffs/ShieldofSpring.cs	update	functional-test-required
+Buffs/Slowness.cs	update	functional-test-required
+Buffs/Snatcher.cs	update	functional-test-required
+Buffs/StationUltimaBuff.cs	update	functional-test-required
+Buffs/SummonerComb.cs	update	functional-test-required
+Buffs/Sunshine.cs	update	functional-test-required
+Buffs/SymbDef.cs		functional-test-required
+Buffs/SymbOff.cs		functional-test-required
+Buffs/SymbolOfPain.cs		functional-test-required
+Buffs/TankComb.cs	update	functional-test-required
+Buffs/ThoriumComb.cs	update	functional-test-required
+Buffs/TitanSkin.cs	update	functional-test-required
+Buffs/TrapsBuff.cs	update	functional-test-required
+Buffs/TrueAkumu.cs	update	functional-test-required
+Buffs/TrueAkumuAttack.cs	update	functional-test-required
+Buffs/TrueDiscordBuff.cs	update	functional-test-required
+Buffs/TrueUganda.cs	update	functional-test-required
+Buffs/Turret.cs	update	functional-test-required
+Buffs/Twilight.cs	update	functional-test-required
+Buffs/TwilightBoost.cs	update	functional-test-required
+Buffs/TwilightCD.cs		functional-test-required
+Buffs/UgandanWarrior.cs	update	functional-test-required
+Buffs/UniversalComb.cs	update	functional-test-required
+Buffs/VanTankComb.cs	update	functional-test-required
+Buffs/WatcherCrystal.cs	update	functional-test-required
+Buffs/Yui.cs	update	functional-test-required
+Buffs/YuiS.cs	update	functional-test-required
+Dusts/AlchFlask.cs		functional-test-required
+Dusts/BastScroll.cs		functional-test-required
+Dusts/CrystalDust.cs		functional-test-required
+Dusts/Electrocute.cs		functional-test-required
+Dusts/Hate.cs		functional-test-required
+Dusts/JustitiaPale.cs		functional-test-required
+Dusts/RainbowDust.cs		functional-test-required
+Dusts/SA.cs		functional-test-required
+Dusts/ShroomiteTrail.cs		functional-test-required
+Dusts/Sparkle.cs		functional-test-required
+ExternalHelpers/AlchemistHelper.cs		functional-test-required
+ExternalHelpers/ExternalModCache.cs	hit	functional-test-required
+ExternalHelpers/SubMods/CalamityHelper.cs		functional-test-required
+Interface/DimensionalCasketUI.cs		functional-test-required
+Interface/HealingUI.cs		functional-test-required
+Interface/InterfaceHelper.cs		functional-test-required
+Interface/ShopChangeUI.cs		functional-test-required
+Interface/ShopChangeUIA.cs		functional-test-required
+Interface/ShopChangeUIM.cs		functional-test-required
+Interface/ShopChangeUIO.cs		functional-test-required
+Items/AlchemistGlobalItem.cs	use,shoot,loot	functional-test-required
+Items/Armor/BlackCatBody.cs		functional-test-required
+Items/Armor/BlackCatHead.cs		functional-test-required
+Items/Armor/BlackCatLegs.cs		functional-test-required
+Items/Armor/BloodMoonCirclet.cs		functional-test-required
+Items/Armor/BloodMoonDress.cs		functional-test-required
+Items/Armor/BloodMoonStockings.cs		functional-test-required
+Items/Armor/JustitiaCrown.cs	recipe,equip	functional-test-required
+Items/Armor/JustitiaLeggings.cs	recipe,equip	functional-test-required
+Items/Armor/JustitiaSuit.cs	recipe,equip	functional-test-required
+Items/Armor/LaetitiaCoat.cs	recipe,equip	functional-test-required
+Items/Armor/LaetitiaLeggings.cs	recipe,equip	functional-test-required
+Items/Armor/LaetitiaRibbon.cs	recipe,equip	functional-test-required
+Items/Armor/ParadiseLostBody.cs	recipe,equip	functional-test-required
+Items/Armor/ParadiseLostHead.cs	recipe,equip	functional-test-required
+Items/Armor/ParadiseLostLegs.cs	recipe,equip	functional-test-required
+Items/Armor/PinkGuyBody.cs		functional-test-required
+Items/Armor/PinkGuyHead.cs		functional-test-required
+Items/Armor/PinkGuyLegs.cs		functional-test-required
+Items/Armor/ReverberationBody.cs	recipe,equip	functional-test-required
+Items/Armor/ReverberationHead.cs	recipe,equip	functional-test-required
+Items/Armor/ReverberationLegs.cs	recipe,equip	functional-test-required
+Items/Armor/Skyline222Body.cs		functional-test-required
+Items/Armor/Skyline222Hair.cs		functional-test-required
+Items/Armor/Skyline222Legs.cs		functional-test-required
+Items/Armor/somebody0214Hood.cs		functional-test-required
+Items/Armor/somebody0214Robe.cs		functional-test-required
+Items/Armor/StrangeTopHat.cs		functional-test-required
+Items/Armor/TheSecretVR.cs		functional-test-required
+Items/Armor/TwilightCrown.cs	recipe,equip	functional-test-required
+Items/Armor/TwilightLeggings.cs	recipe,equip	functional-test-required
+Items/Armor/TwilightSuit.cs	recipe,equip	functional-test-required
+Items/BattleCombination.cs	recipe	functional-test-required
+Items/BeachTeleporterPotion.cs	use,rightclick	functional-test-required
+Items/BeaconTeleportator.cs	use	functional-test-required
+Items/BewitchingPotion.cs	recipe	functional-test-required
+Items/BlurringPotion.cs	recipe	functional-test-required
+Items/Boosters/BetsyBooster.cs	use	functional-test-required
+Items/Boosters/BrainOfCthulhuBooster.cs	use	functional-test-required
+Items/Boosters/BrokenBooster1.cs		functional-test-required
+Items/Boosters/BrokenBooster2.cs		functional-test-required
+Items/Boosters/CultistBooster.cs	use	functional-test-required
+Items/Boosters/CustomBooster1.cs	recipe,use	functional-test-required
+Items/Boosters/CustomBooster2.cs	recipe,use	functional-test-required
+Items/Boosters/DarkMageBooster.cs	use	functional-test-required
+Items/Boosters/DestroyerBooster.cs	use	functional-test-required
+Items/Boosters/EaterOfWorldsBooster.cs	use	functional-test-required
+Items/Boosters/EyeOfCthulhuBooster.cs	use	functional-test-required
+Items/Boosters/FishronBooster.cs	use	functional-test-required
+Items/Boosters/GolemBooster.cs	use	functional-test-required
+Items/Boosters/GSummonerBooster.cs	use	functional-test-required
+Items/Boosters/IceGolemBooster.cs	use	functional-test-required
+Items/Boosters/KingSlimeBooster.cs	use	functional-test-required
+Items/Boosters/MartianSaucerBooster.cs	use	functional-test-required
+Items/Boosters/MoonLordBooster.cs	use	functional-test-required
+Items/Boosters/OgreBooster.cs	use	functional-test-required
+Items/Boosters/PigronBooster.cs	use	functional-test-required
+Items/Boosters/PlanteraBooster.cs	use	functional-test-required
+Items/Boosters/PrimeBooster.cs	use	functional-test-required
+Items/Boosters/QueenBeeBooster.cs	use	functional-test-required
+Items/Boosters/SkeletronBooster.cs	use	functional-test-required
+Items/Boosters/TwinsBooster.cs	use	functional-test-required
+Items/Boosters/WoFBooster.cs	use	functional-test-required
+Items/BuilderCombination.cs	recipe	functional-test-required
+Items/CalamityCombination.cs	recipe	functional-test-required
+Items/CloakOfFear.cs	use	functional-test-required
+Items/CrimsonCherrySoda.cs	use	functional-test-required
+Items/DiscordPotion.cs		functional-test-required
+Items/Dopamine.cs	recipe	functional-test-required
+Items/DungeonTeleportationPotion.cs	use	functional-test-required
+Items/Equippable/AlchemistNecklace.cs	recipe,accessory	functional-test-required
+Items/Equippable/Autoinjector.cs	recipe,use,accessory	functional-test-required
+Items/Equippable/AutoinjectorMK2.cs	accessory	functional-test-required
+Items/Equippable/Barrage.cs	recipe,accessory	functional-test-required
+Items/Equippable/BastScroll.cs	recipe,accessory	functional-test-required
+Items/Equippable/BigBirdLamp.cs	recipe,accessory	functional-test-required
+Items/Equippable/Blinker.cs	recipe,accessory	functional-test-required
+Items/Equippable/CelestialHook.cs	recipe	functional-test-required
+Items/Equippable/CrackedCrown.cs		functional-test-required
+Items/Equippable/DeltaRune.cs	recipe,accessory	functional-test-required
+Items/Equippable/Godhead.cs	recipe,accessory	functional-test-required
+Items/Equippable/GrapplingHookGun.cs		functional-test-required
+Items/Equippable/HeartofYui.cs	recipe	functional-test-required
+Items/Equippable/HeartofYuiS.cs	recipe	functional-test-required
+Items/Equippable/IlluminatiGift.cs	accessory	functional-test-required
+Items/Equippable/LaetitiaGift.cs	recipe,accessory	functional-test-required
+Items/Equippable/LilithCharm.cs	recipe,accessory	functional-test-required
+Items/Equippable/LilithEmblem.cs	recipe,accessory	functional-test-required
+Items/Equippable/MasterYoyoBag.cs	recipe,accessory	functional-test-required
+Items/Equippable/MechanicalWings.cs	recipe,accessory	functional-test-required
+Items/Equippable/MemerRiposte.cs	recipe,accessory	functional-test-required
+Items/Equippable/MysticAmulet.cs		functional-test-required
+Items/Equippable/OtherworldlyAmulet.cs		functional-test-required
+Items/Equippable/ParadiseLostWings.cs	recipe,accessory	functional-test-required
+Items/Equippable/RampageComponents.cs	recipe,accessory	functional-test-required
+Items/Equippable/SephirothicFruit.cs	recipe,accessory	functional-test-required
+Items/Equippable/ShieldBelt.cs	recipe,accessory	functional-test-required
+Items/Equippable/SoulOfFear.cs	recipe,accessory	functional-test-required
+Items/Equippable/SoulOfPower.cs	recipe,accessory	functional-test-required
+Items/Equippable/SoulOfVision.cs	recipe,accessory	functional-test-required
+Items/Equippable/SupremeRampageComponents.cs	recipe,accessory	functional-test-required
+Items/Equippable/SuspiciousLookingScythe.cs		functional-test-required
+Items/Equippable/Symbiote.cs	accessory	functional-test-required
+Items/Equippable/TerrarianA.cs	recipe,accessory	functional-test-required
+Items/Equippable/TimeTwistBraclet.cs	accessory	functional-test-required
+Items/Equippable/TwilightWings.cs	recipe,accessory	functional-test-required
+Items/Equippable/UltimateSephirothicFruit.cs	recipe,accessory	functional-test-required
+Items/ExecutionersEyes.cs	use	functional-test-required
+Items/ExplorerCombination.cs	recipe	functional-test-required
+Items/ExplorersBrew.cs		functional-test-required
+Items/FishingCombination.cs	recipe	functional-test-required
+Items/FortitudePotion.cs	recipe	functional-test-required
+Items/GreaterDangersensePotion.cs		functional-test-required
+Items/HeartAttackPotion.cs	use	functional-test-required
+Items/InvalidItem.cs	use,rightclick	functional-test-required
+Items/InvincibilityPotion.cs	recipe	functional-test-required
+Items/JungleTeleporterPotion.cs	use,rightclick	functional-test-required
+Items/MageCombination.cs	recipe	functional-test-required
+Items/Materials/AlchemicalBundle.cs	recipe	functional-test-required
+Items/Materials/BrokenDimensionalCasket.cs		functional-test-required
+Items/Materials/ChromaticCrystal.cs	recipe	functional-test-required
+Items/Materials/CrystalDust.cs	recipe	functional-test-required
+Items/Materials/CursedIce.cs	recipe	functional-test-required
+Items/Materials/DivineLava.cs	recipe	functional-test-required
+Items/Materials/EmagledFragmentation.cs		functional-test-required
+Items/Materials/HateVial.cs	use	functional-test-required
+Items/Materials/MasksBundle.cs	recipe	functional-test-required
+Items/Materials/NyctosythiaCrystal.cs	recipe	functional-test-required
+Items/Materials/SoulEssence.cs		functional-test-required
+Items/Materials/SunkroveraCrystal.cs	recipe	functional-test-required
+Items/Materials/SupremeEnergyCore.cs	recipe	functional-test-required
+Items/Misc/AlchemistCharmTier1.cs		functional-test-required
+Items/Misc/AlchemistCharmTier2.cs	recipe	functional-test-required
+Items/Misc/AlchemistCharmTier3.cs	recipe	functional-test-required
+Items/Misc/AlchemistCharmTier4.cs	recipe	functional-test-required
+Items/Misc/AnitBuffItem.cs	recipe,use	functional-test-required
+Items/Misc/BillCipherBag.cs	loot,rightclick	functional-test-required
+Items/Misc/BillSoul.cs	use	functional-test-required
+Items/Misc/BoomBox.cs		functional-test-required
+Items/Misc/CursedMirror.cs		functional-test-required
+Items/Misc/DimensionalCasket.cs	recipe,use,rightclick	functional-test-required
+Items/Misc/Drainer.cs	recipe,use	functional-test-required
+Items/Misc/EnchantedMirror.cs	recipe,use	functional-test-required
+Items/Misc/Extractor.cs	recipe	functional-test-required
+Items/Misc/Fuaran.cs	use	functional-test-required
+Items/Misc/GlobalTeleporter.cs		functional-test-required
+Items/Misc/GlobalTeleporterUp.cs		functional-test-required
+Items/Misc/KnucklesBag.cs	loot,rightclick	functional-test-required
+Items/Misc/LifeElixir.cs	use	functional-test-required
+Items/Misc/LuckCharm.cs		functional-test-required
+Items/Misc/LuckCharmT2.cs	recipe	functional-test-required
+Items/Misc/LuckyToken.cs		functional-test-required
+Items/Misc/MannafromHeaven.cs	use	functional-test-required
+Items/Misc/MenacingToken.cs		functional-test-required
+Items/Misc/MoneyVacuum.cs	recipe	functional-test-required
+Items/Misc/PaperTube.cs	use	functional-test-required
+Items/Misc/PaperTube2.cs	use	functional-test-required
+Items/Misc/PaperTube3.cs	use	functional-test-required
+Items/Misc/PerfectionToken.cs		functional-test-required
+Items/Misc/PHD.cs	use	functional-test-required
+Items/Misc/Pommel.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier1.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier2.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier3.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier4.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier5.cs	recipe	functional-test-required
+Items/Misc/ReversivityCoinTier6.cs		functional-test-required
+Items/Misc/ScreamingHead.cs		functional-test-required
+Items/Misc/StatsChecker.cs		functional-test-required
+Items/Misc/StatsChecker2.cs	recipe,use	functional-test-required
+Items/Misc/SymbioteMeteorite.cs		functional-test-required
+Items/Misc/ViolentToken.cs		functional-test-required
+Items/Misc/VoodooDoll.cs		functional-test-required
+Items/Misc/WardingToken.cs		functional-test-required
+Items/Misc/WorldControlUnit.cs	use	functional-test-required
+Items/NatureBlessingPotion.cs		functional-test-required
+Items/NinjaPotion.cs	recipe	functional-test-required
+Items/Notes/InformatingNote.cs		functional-test-required
+Items/Notes/ResearchNote1.cs		functional-test-required
+Items/Notes/ResearchNote2.cs		functional-test-required
+Items/Notes/ResearchNote3.cs		functional-test-required
+Items/Notes/ResearchNote4.cs		functional-test-required
+Items/Notes/ResearchNote5.cs		functional-test-required
+Items/Notes/ResearchNote6.cs		functional-test-required
+Items/Notes/ResearchNote7.cs		functional-test-required
+Items/Notes/ResearchNote8.cs		functional-test-required
+Items/Notes/SecretNote.cs		functional-test-required
+Items/Notes/SecretNote2.cs		functional-test-required
+Items/Notes/SecretNote3.cs		functional-test-required
+Items/Notes/TornNote1.cs		functional-test-required
+Items/Notes/TornNote2.cs	recipe	functional-test-required
+Items/Notes/TornNote2Piece.cs		functional-test-required
+Items/Notes/TornNote3.cs		functional-test-required
+Items/Notes/TornNote4.cs		functional-test-required
+Items/Notes/TornNote5.cs		functional-test-required
+Items/Notes/TornNote6.cs		functional-test-required
+Items/Notes/TornNote7.cs		functional-test-required
+Items/Notes/TornNote8.cs		functional-test-required
+Items/Notes/TornNote9.cs		functional-test-required
+Items/OceanTeleporterPotion.cs	use,rightclick	functional-test-required
+Items/OnyxGrapeSoda.cs	use	functional-test-required
+Items/PaleDamageClass/PaleDamageItem.cs		functional-test-required
+Items/PaleDamageClass/PaleDamagePlayer.cs		functional-test-required
+Items/PerfectDiscordPotion.cs		functional-test-required
+Items/PinkGoldStrawberrySoda.cs	use	functional-test-required
+Items/Placeable/ArtificialAltar.cs	recipe	functional-test-required
+Items/Placeable/Beacon.cs	recipe	functional-test-required
+Items/Placeable/FearEmitter.cs	recipe	functional-test-required
+Items/Placeable/HMCraftPound.cs	recipe	functional-test-required
+Items/Placeable/HoloprojectorCorruption.cs		functional-test-required
+Items/Placeable/HoloprojectorCrimson.cs		functional-test-required
+Items/Placeable/HoloprojectorDesert.cs		functional-test-required
+Items/Placeable/HoloprojectorDungeon.cs		functional-test-required
+Items/Placeable/HoloprojectorHallowed.cs		functional-test-required
+Items/Placeable/HoloprojectorJungle.cs		functional-test-required
+Items/Placeable/HoloprojectorOcean.cs		functional-test-required
+Items/Placeable/HoloprojectorSnow.cs		functional-test-required
+Items/Placeable/HoloprojectorSpace.cs		functional-test-required
+Items/Placeable/ImmortalityFieldProjector.cs	recipe	functional-test-required
+Items/Placeable/MateriaTransmutator.cs	recipe	functional-test-required
+Items/Placeable/MateriaTransmutatorMK2.cs	recipe	functional-test-required
+Items/Placeable/MolecularReplicator.cs	recipe	functional-test-required
+Items/Placeable/PreHMPenny.cs	recipe	functional-test-required
+Items/Placeable/SpecCraftPoint.cs	recipe	functional-test-required
+Items/Placeable/Wellcheers.cs	recipe	functional-test-required
+Items/Placeable/WingoftheWorld.cs	recipe	functional-test-required
+Items/QuestFishes/MiniShark.cs		functional-test-required
+Items/QuestFishes/MosesFish.cs		functional-test-required
+Items/QuestFishes/MutantFish.cs		functional-test-required
+Items/QuestFishes/NebulaFish.cs		functional-test-required
+Items/QuestFishes/SolarFish.cs		functional-test-required
+Items/QuestFishes/StardustFish.cs		functional-test-required
+Items/QuestFishes/VortexFish.cs		functional-test-required
+Items/RainbowFlask.cs		functional-test-required
+Items/RangerCombination.cs	recipe	functional-test-required
+Items/SapphireBlueberrySoda.cs	use	functional-test-required
+Items/SummonerCombination.cs	recipe	functional-test-required
+Items/Summoning/AlchemistHorcrux.cs	use	functional-test-required
+Items/Summoning/APMC.cs	use	functional-test-required
+Items/Summoning/ArchitectHorcrux.cs	use	functional-test-required
+Items/Summoning/BrewerHorcrux.cs	use	functional-test-required
+Items/Summoning/CaughtUnicorn.cs	use	functional-test-required
+Items/Summoning/DimensionalRift.cs	recipe,use	functional-test-required
+Items/Summoning/HorrifyingSkull.cs	use	functional-test-required
+Items/Summoning/JewelerHorcrux.cs	use	functional-test-required
+Items/Summoning/KnucklesUgandaDoll.cs	use	functional-test-required
+Items/Summoning/MusicianHorcrux.cs	use	functional-test-required
+Items/Summoning/NotesBook.cs	use	functional-test-required
+Items/Summoning/RealityPiercer.cs	use	functional-test-required
+Items/Summoning/TinkererHorcrux.cs	use	functional-test-required
+Items/SunshinePotion.cs	recipe	functional-test-required
+Items/TankCombination.cs	recipe	functional-test-required
+Items/TeleportClass.cs		functional-test-required
+Items/TempleTeleportationPotion.cs	use	functional-test-required
+Items/TerrainReformer.cs	use	functional-test-required
+Items/ThoriumCombination.cs	recipe	functional-test-required
+Items/TitanSkinPotion.cs	recipe	functional-test-required
+Items/TrapsPotion.cs		functional-test-required
+Items/UltimaCake.cs		functional-test-required
+Items/UnderworldTeleportationPotion.cs	use,rightclick	functional-test-required
+Items/UniversalCombination.cs		functional-test-required
+Items/VanTankCombination.cs	recipe	functional-test-required
+Items/Weapons/Akumu.cs	use,shoot	functional-test-required
+Items/Weapons/BallisticNebularDestroyer.cs	recipe,shoot	functional-test-required
+Items/Weapons/BanHammer.cs	hit	functional-test-required
+Items/Weapons/BlackWidowGreatbow.cs	recipe,shoot	functional-test-required
+Items/Weapons/BloodthirstyBlade.cs	recipe,shoot	functional-test-required
+Items/Weapons/BreathOfTheVoid.cs		functional-test-required
+Items/Weapons/ChaingunMeatGrinder.cs	recipe,shoot	functional-test-required
+Items/Weapons/ChaosBomb.cs		functional-test-required
+Items/Weapons/ChristmasW.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/ChromovariaArrow.cs	recipe	functional-test-required
+Items/Weapons/ChromovariaArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/ChromovariaBullet.cs	recipe	functional-test-required
+Items/Weapons/ChromovariaBulletInfinite.cs	recipe	functional-test-required
+Items/Weapons/ConeOfCold.cs	recipe,shoot	functional-test-required
+Items/Weapons/CorrosiveFlask.cs	recipe	functional-test-required
+Items/Weapons/CorrosiveFlaskThrown.cs	recipe	functional-test-required
+Items/Weapons/CounterMatter.cs		functional-test-required
+Items/Weapons/CrystalDustBullet.cs	recipe	functional-test-required
+Items/Weapons/CrystalDustBulletInfinite.cs	recipe	functional-test-required
+Items/Weapons/CrystalyzedArrow.cs	recipe	functional-test-required
+Items/Weapons/CrystalyzedArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/CursedWaspnade.cs	recipe	functional-test-required
+Items/Weapons/CurseofArachna.cs	recipe,hit	functional-test-required
+Items/Weapons/DarkMagicWand.cs	recipe	functional-test-required
+Items/Weapons/DeterminationBlade.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/Devilsknife.cs	shoot	functional-test-required
+Items/Weapons/DivineWaspnade.cs	recipe	functional-test-required
+Items/Weapons/DriedFish.cs	hit	functional-test-required
+Items/Weapons/EbonyIvory.cs	recipe,shoot	functional-test-required
+Items/Weapons/EdgeOfChaos.cs	hit	functional-test-required
+Items/Weapons/ElementalWaspnade.cs	recipe	functional-test-required
+Items/Weapons/EnergyCapsule.cs		functional-test-required
+Items/Weapons/EnergyCell.cs		functional-test-required
+Items/Weapons/EyeOfJudgement.cs	shoot	functional-test-required
+Items/Weapons/EyeOfJudgementP.cs	recipe,shoot	functional-test-required
+Items/Weapons/FangBallista.cs	shoot	functional-test-required
+Items/Weapons/FlaskoftheAlchemist.cs	use,shoot	functional-test-required
+Items/Weapons/FuneralofDeadButterflies.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/Fungalosphere.cs	recipe,shoot	functional-test-required
+Items/Weapons/GoldenKnuckles.cs	hit	functional-test-required
+Items/Weapons/GrinderMK4.cs	recipe,use	functional-test-required
+Items/Weapons/Hive.cs		functional-test-required
+Items/Weapons/HolyAvenger.cs	use,hit	functional-test-required
+Items/Weapons/IcedamnedArrow.cs	recipe	functional-test-required
+Items/Weapons/IcedamnedArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/Justitia.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/Laetitia.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/Laoskadyn.cs	recipe,shoot	functional-test-required
+Items/Weapons/LaserCannon.cs		functional-test-required
+Items/Weapons/LastTantrum.cs	shoot	functional-test-required
+Items/Weapons/LightOfCeraSumat.cs	recipe,use,hit	functional-test-required
+Items/Weapons/MagicBullet.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/MagicWand.cs		functional-test-required
+Items/Weapons/MarcoMagicWand.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/MeteorSwarm.cs	use	functional-test-required
+Items/Weapons/MGB.cs		functional-test-required
+Items/Weapons/MordenkainenSword.cs	recipe,shoot	functional-test-required
+Items/Weapons/MP7.cs	shoot	functional-test-required
+Items/Weapons/NULL.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/NyctosythiaArrow.cs	recipe	functional-test-required
+Items/Weapons/NyctosythiaArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/NyctosythiaBullet.cs	recipe	functional-test-required
+Items/Weapons/NyctosythiaBulletInfinite.cs	recipe	functional-test-required
+Items/Weapons/Nyx.cs	recipe,use	functional-test-required
+Items/Weapons/OverloadedPortalGun.cs	recipe	functional-test-required
+Items/Weapons/Pandora.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/PandoraPF013.cs	use,shoot	functional-test-required
+Items/Weapons/PandoraPF124.cs	use,shoot	functional-test-required
+Items/Weapons/PandoraPF262.cs	use,shoot	functional-test-required
+Items/Weapons/PandoraPF398.cs	use,shoot	functional-test-required
+Items/Weapons/PandoraPF422.cs	shoot	functional-test-required
+Items/Weapons/PandoraPF594.cs	use,shoot	functional-test-required
+Items/Weapons/PandoraPF666.cs	use,shoot	functional-test-required
+Items/Weapons/ParadiseLost.cs	recipe,use,shoot,hit	functional-test-required
+Items/Weapons/Penetrator.cs	use,shoot	functional-test-required
+Items/Weapons/PlasmaRound.cs		functional-test-required
+Items/Weapons/PortalGun.cs		functional-test-required
+Items/Weapons/QoHWeapon.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/QuantumDestabilizer.cs		functional-test-required
+Items/Weapons/QuantumDestabilizerFixed.cs	recipe	functional-test-required
+Items/Weapons/RecluseFang.cs	recipe	functional-test-required
+Items/Weapons/Reverberation.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/Sasscade.cs	equip	functional-test-required
+Items/Weapons/SeepingArrow.cs	recipe	functional-test-required
+Items/Weapons/SeepingArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/ShroomiteArrow.cs	recipe	functional-test-required
+Items/Weapons/ShroomiteArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/ShroomiteBullet.cs	recipe	functional-test-required
+Items/Weapons/ShroomiteBulletInfinite.cs	recipe	functional-test-required
+Items/Weapons/SpearofJustice.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/SpiderFangarang.cs	shoot	functional-test-required
+Items/Weapons/Spore.cs	recipe,use	functional-test-required
+Items/Weapons/Stormbreaker.cs	recipe,use,rightclick	functional-test-required
+Items/Weapons/StormbreakerThrown.cs	recipe,use,rightclick	functional-test-required
+Items/Weapons/SunkroveraArrow.cs	recipe	functional-test-required
+Items/Weapons/SunkroveraArrowInfinite.cs	recipe	functional-test-required
+Items/Weapons/SunkroveraBullet.cs	recipe	functional-test-required
+Items/Weapons/SunkroveraBulletInfinite.cs	recipe	functional-test-required
+Items/Weapons/SwordofArachna.cs	hit	functional-test-required
+Items/Weapons/SymbolOfPain.cs	use,shoot	functional-test-required
+Items/Weapons/TerrarianW.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/TheBeak.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/TomeOfOrder.cs	use	functional-test-required
+Items/Weapons/Tritantrum.cs	recipe,shoot	functional-test-required
+Items/Weapons/TrueSasscade.cs	recipe,equip	functional-test-required
+Items/Weapons/TurretStaff.cs	shoot	functional-test-required
+Items/Weapons/Twilight.cs	recipe,use,hit	functional-test-required
+Items/Weapons/UgandanTotem.cs	use,shoot	functional-test-required
+Items/Weapons/UnchainedAkumu.cs	recipe,use,shoot	functional-test-required
+Items/Weapons/WailOfBanshee.cs	use,shoot	functional-test-required
+Items/Weapons/Waspnade.cs	recipe	functional-test-required
+Items/Weapons/WatcherAmulet.cs	recipe,shoot	functional-test-required
+Items/Weapons/WrathOfTheCelestial.cs	shoot	functional-test-required
+Items/Weapons/XtraT.cs	recipe,shoot	functional-test-required
+ModConfig.cs		functional-test-required
+Mounts/MysticAmulet.cs		functional-test-required
+Mounts/Poro.cs		functional-test-required
+NPCs/Alchemist.cs		functional-test-required
+NPCs/Architect.cs		functional-test-required
+NPCs/BillCipher.cs	ai	functional-test-required
+NPCs/Brewer.cs		functional-test-required
+NPCs/Explorer.cs		functional-test-required
+NPCs/GameError.cs	ai	functional-test-required
+NPCs/Jeweler.cs		functional-test-required
+NPCs/Knuckles.cs	loot,ai	functional-test-required
+NPCs/ModGlobalNPC.cs	loot,ai,hit	functional-test-required
+NPCs/Musician.cs		functional-test-required
+NPCs/Operator.cs	loot	functional-test-required
+NPCs/OtherworldlyPortal.cs	ai	functional-test-required
+NPCs/Tinkerer.cs		functional-test-required
+NPCs/YoungBrewer.cs		functional-test-required
+Prefixes/InvalidPrefix.cs		functional-test-required
+Projectiles/Akumu.cs	ai,hit	functional-test-required
+Projectiles/AkumuMirror.cs	ai,hit	functional-test-required
+Projectiles/AkumuShield.cs	ai	functional-test-required
+Projectiles/AkumuSphere.cs	ai,hit	functional-test-required
+Projectiles/AkumuThrow.cs	hit	functional-test-required
+Projectiles/AlchemistGlobalProjectile.cs	hit	functional-test-required
+Projectiles/BB.cs	hit	functional-test-required
+Projectiles/Bees.cs	ai,hit	functional-test-required
+Projectiles/BlueFlame.cs	ai,hit	functional-test-required
+Projectiles/Bolt.cs	ai,hit	functional-test-required
+Projectiles/BreathOfTheVoid.cs	ai	functional-test-required
+Projectiles/CAE.cs	ai,hit	functional-test-required
+Projectiles/CB1.cs	ai,hit	functional-test-required
+Projectiles/CB2.cs	ai,hit	functional-test-required
+Projectiles/CB3.cs	ai,hit	functional-test-required
+Projectiles/CB4.cs	ai,hit	functional-test-required
+Projectiles/ChaosBomb.cs	ai,hit	functional-test-required
+Projectiles/Chloroshard.cs	ai,hit	functional-test-required
+Projectiles/Chloroshard1.cs	ai,hit	functional-test-required
+Projectiles/ChloroshardArrow.cs	hit	functional-test-required
+Projectiles/ChromovariaArrow.cs	ai,hit	functional-test-required
+Projectiles/ChromovariaBullet.cs	hit	functional-test-required
+Projectiles/CloakOfFear.cs	ai	functional-test-required
+Projectiles/ConeOfColdProjectile.cs	hit	functional-test-required
+Projectiles/CorrosiveFlask.cs	hit	functional-test-required
+Projectiles/CorrosiveFlaskCloud.cs	hit	functional-test-required
+Projectiles/CorrosiveFlaskCloudMagic.cs	hit	functional-test-required
+Projectiles/CorrosiveFlaskMagic.cs	hit	functional-test-required
+Projectiles/Counter.cs	ai	functional-test-required
+Projectiles/CrystalDust.cs	hit	functional-test-required
+Projectiles/CrystalyzedArrow.cs	ai,hit	functional-test-required
+Projectiles/CursedWaspnade.cs	ai,hit	functional-test-required
+Projectiles/CursedWasps.cs	ai,hit	functional-test-required
+Projectiles/DarkBomb.cs	hit	functional-test-required
+Projectiles/DarkShot.cs	ai	functional-test-required
+Projectiles/DBB.cs	ai,hit	functional-test-required
+Projectiles/DBD.cs	hit	functional-test-required
+Projectiles/DBI.cs	hit	functional-test-required
+Projectiles/DBJ.cs	hit	functional-test-required
+Projectiles/DBK.cs	hit	functional-test-required
+Projectiles/DBP.cs	hit	functional-test-required
+Projectiles/DBPV.cs	hit	functional-test-required
+Projectiles/DeadlyLaser.cs	hit	functional-test-required
+Projectiles/DemonicBullet.cs	hit	functional-test-required
+Projectiles/DemonicExplosion.cs		functional-test-required
+Projectiles/DimensionalRift.cs	hit	functional-test-required
+Projectiles/DivineWaspnade.cs	ai,hit	functional-test-required
+Projectiles/DivineWasps.cs	ai,hit	functional-test-required
+Projectiles/Drainer.cs	ai,hit	functional-test-required
+Projectiles/DriedFishBubble.cs		functional-test-required
+Projectiles/DTH.cs	ai,hit	functional-test-required
+Projectiles/DTHL.cs	ai,hit	functional-test-required
+Projectiles/ElectricBolt.cs	hit	functional-test-required
+Projectiles/ElementalWaspnade.cs	ai,hit	functional-test-required
+Projectiles/ElementalWasps1.cs	ai,hit	functional-test-required
+Projectiles/ElementalWasps2.cs	ai,hit	functional-test-required
+Projectiles/ElementalWasps3.cs	ai,hit	functional-test-required
+Projectiles/EnergyBall.cs		functional-test-required
+Projectiles/EnergyBurst.cs	ai	functional-test-required
+Projectiles/Explosion.cs	ai,hit	functional-test-required
+Projectiles/ExplosionAvenger.cs	ai,hit	functional-test-required
+Projectiles/ExplosionDummy.cs	hit	functional-test-required
+Projectiles/ExplosionDummyL.cs		functional-test-required
+Projectiles/ExplosionDummyQD.cs	hit	functional-test-required
+Projectiles/ExplosionDummySB.cs	hit	functional-test-required
+Projectiles/ExplosionNyx.cs	ai,hit	functional-test-required
+Projectiles/ExplosionPlasma.cs	ai,hit	functional-test-required
+Projectiles/ExplosionShroom.cs	ai	functional-test-required
+Projectiles/ExplosionSOJ.cs	ai,hit	functional-test-required
+Projectiles/FA1.cs	hit	functional-test-required
+Projectiles/FA11.cs	hit	functional-test-required
+Projectiles/FA12.cs	hit	functional-test-required
+Projectiles/FA13.cs	hit	functional-test-required
+Projectiles/FA2.cs	hit	functional-test-required
+Projectiles/FA21.cs	hit	functional-test-required
+Projectiles/FA22.cs	hit	functional-test-required
+Projectiles/FA23.cs	hit	functional-test-required
+Projectiles/FA3.cs	hit	functional-test-required
+Projectiles/FA31.cs	hit	functional-test-required
+Projectiles/FA32.cs	hit	functional-test-required
+Projectiles/FA33.cs	hit	functional-test-required
+Projectiles/FA4.cs	hit	functional-test-required
+Projectiles/FDB.cs	hit	functional-test-required
+Projectiles/Fear.cs	ai	functional-test-required
+Projectiles/Fear2.cs	ai	functional-test-required
+Projectiles/FearEm.cs	ai	functional-test-required
+Projectiles/FlaskExp.cs	ai,hit	functional-test-required
+Projectiles/FungalosphereProjectile.cs	ai,hit	functional-test-required
+Projectiles/FungalosphereProjectileDummy.cs	ai,hit	functional-test-required
+Projectiles/Gemstone.cs	ai,hit	functional-test-required
+Projectiles/Globe199.cs	ai	functional-test-required
+Projectiles/GrimReaper.cs	ai	functional-test-required
+Projectiles/GrinderMK4.cs	ai,hit	functional-test-required
+Projectiles/HealingPulse.cs	ai	functional-test-required
+Projectiles/Hive.cs	ai,hit	functional-test-required
+Projectiles/Home.cs	ai	functional-test-required
+Projectiles/IcedamnedArrow.cs	ai,hit	functional-test-required
+Projectiles/IField.cs	ai	functional-test-required
+Projectiles/IlluminatiFreeze.cs	ai	functional-test-required
+Projectiles/JP.cs	ai,hit	functional-test-required
+Projectiles/L1.cs	ai,hit	functional-test-required
+Projectiles/L2.cs	ai,hit	functional-test-required
+Projectiles/L3.cs	ai,hit	functional-test-required
+Projectiles/LaserCannon.cs	ai	functional-test-required
+Projectiles/LastTantrum.cs	hit	functional-test-required
+Projectiles/Lightning.cs	hit	functional-test-required
+Projectiles/LocatorProjectile.cs	ai	functional-test-required
+Projectiles/Madness.cs	ai	functional-test-required
+Projectiles/MagicWand.cs	ai,hit	functional-test-required
+Projectiles/MagicWandC.cs	ai,hit	functional-test-required
+Projectiles/MagicWandM.cs	ai,hit	functional-test-required
+Projectiles/MB.cs	ai	functional-test-required
+Projectiles/Minions/Devilsknife.cs	ai,hit	functional-test-required
+Projectiles/Minions/LittleWitchMonster.cs	hit	functional-test-required
+Projectiles/Minions/Turret.cs	ai	functional-test-required
+Projectiles/Minions/UgandanWarrior.cs	ai,hit	functional-test-required
+Projectiles/MM.cs	ai,hit	functional-test-required
+Projectiles/MordenkainenSword.cs	ai,hit	functional-test-required
+Projectiles/NULL.cs	ai,hit	functional-test-required
+Projectiles/NyctosyphiaBeam.cs	ai,hit	functional-test-required
+Projectiles/NyctosythiaArrow.cs	ai,hit	functional-test-required
+Projectiles/NyctosythiaArrowGhost.cs	ai,hit	functional-test-required
+Projectiles/NyctosythiaBullet.cs	hit	functional-test-required
+Projectiles/NyctosythiaBulletGhost.cs	hit	functional-test-required
+Projectiles/Nyx.cs	ai,hit	functional-test-required
+Projectiles/PaleStar.cs	hit	functional-test-required
+Projectiles/ParadiseLost.cs	ai,hit	functional-test-required
+Projectiles/ParadiseLostMirror.cs	ai,hit	functional-test-required
+Projectiles/ParadiseLostProjectile.cs	hit	functional-test-required
+Projectiles/Pets/Snatcher.cs	ai	functional-test-required
+Projectiles/Pets/Yui.cs	ai	functional-test-required
+Projectiles/Pets/YuiS.cs	ai	functional-test-required
+Projectiles/PF398.cs	ai,hit	functional-test-required
+Projectiles/PF422.cs	ai,hit	functional-test-required
+Projectiles/PF666.cs	ai,hit	functional-test-required
+Projectiles/PlasmaBurst.cs	ai,hit	functional-test-required
+Projectiles/PlasmaRound.cs	hit	functional-test-required
+Projectiles/PortalGunProj.cs	hit	functional-test-required
+Projectiles/QoH1.cs	hit	functional-test-required
+Projectiles/QoH2.cs	hit	functional-test-required
+Projectiles/QoH3.cs	hit	functional-test-required
+Projectiles/QoH4.cs	hit	functional-test-required
+Projectiles/QuantumDestabilizer.cs	hit	functional-test-required
+Projectiles/RecluseFang.cs	hit	functional-test-required
+Projectiles/RedWave.cs	ai,hit	functional-test-required
+Projectiles/RedWaveExp.cs	ai,hit	functional-test-required
+Projectiles/Returner.cs		functional-test-required
+Projectiles/Returner2.cs		functional-test-required
+Projectiles/RickPortal1.cs	ai	functional-test-required
+Projectiles/RickPortal2.cs	ai	functional-test-required
+Projectiles/RickPortal3.cs	ai	functional-test-required
+Projectiles/RickPortal4.cs	ai	functional-test-required
+Projectiles/RickPortal5.cs	ai	functional-test-required
+Projectiles/SasscadeYoyo.cs	ai,hit	functional-test-required
+Projectiles/SB.cs	ai,hit	functional-test-required
+Projectiles/SeepingArrow.cs	ai,hit	functional-test-required
+Projectiles/ShadowBurst.cs	ai	functional-test-required
+Projectiles/SharpBone.cs	ai,hit	functional-test-required
+Projectiles/SharpNeedle.cs	hit	functional-test-required
+Projectiles/ShroomiteArrow.cs	ai,hit	functional-test-required
+Projectiles/ShroomiteBullet.cs	ai,hit	functional-test-required
+Projectiles/SpearofJustice.cs	ai,hit	functional-test-required
+Projectiles/SpearofJusticeB.cs	hit	functional-test-required
+Projectiles/SpearofJusticeG.cs	hit	functional-test-required
+Projectiles/SpiderFang.cs	ai,hit	functional-test-required
+Projectiles/SpiderFangarang.cs	hit	functional-test-required
+Projectiles/Spore.cs	ai,hit	functional-test-required
+Projectiles/SporeTrap.cs	hit	functional-test-required
+Projectiles/SpringShield.cs	ai	functional-test-required
+Projectiles/Stormbreaker.cs	hit	functional-test-required
+Projectiles/StormbreakerSwing.cs	ai,hit	functional-test-required
+Projectiles/StormbreakerT.cs	hit	functional-test-required
+Projectiles/SunkroveraArrow.cs	ai,hit	functional-test-required
+Projectiles/SunkroveraBullet.cs	ai,hit	functional-test-required
+Projectiles/SymbioteMeteor.cs	ai	functional-test-required
+Projectiles/SymbolOfPain.cs	ai	functional-test-required
+Projectiles/SymbolOfPainVision.cs	ai	functional-test-required
+Projectiles/TP.cs	hit	functional-test-required
+Projectiles/TrueAkumuShield.cs	ai	functional-test-required
+Projectiles/TrueSasscadeYoyo.cs	ai,hit	functional-test-required
+Projectiles/Vaporizer.cs	hit	functional-test-required
+Projectiles/Void.cs	ai,hit	functional-test-required
+Projectiles/VoidDummy.cs	ai,hit	functional-test-required
+Projectiles/WailOfBanshee.cs	ai,hit	functional-test-required
+Projectiles/Waspnade.cs	ai,hit	functional-test-required
+Projectiles/Wasps.cs	ai,hit	functional-test-required
+Projectiles/WatcherCrystal.cs	ai	functional-test-required
+References/CodexUmbra.cs		functional-test-required
+ReversivityCoinTier1Data.cs		functional-test-required
+ReversivityCoinTier2Data.cs		functional-test-required
+ReversivityCoinTier3Data.cs		functional-test-required
+ReversivityCoinTier4Data.cs		functional-test-required
+ReversivityCoinTier5Data.cs		functional-test-required
+ReversivityCoinTier6Data.cs		functional-test-required
+StarPrice.cs		functional-test-required
+TeleportSystem.cs		functional-test-required
+Tiles/AlchemistNPCRebornTiles.cs		functional-test-required
+Tiles/ArtificialAltar.cs		functional-test-required
+Tiles/Beacon.cs		functional-test-required
+Tiles/FearEmitter.cs		functional-test-required
+Tiles/HMCraftPound.cs		functional-test-required
+Tiles/HoloprojectorCorruption.cs		functional-test-required
+Tiles/HoloprojectorCrimson.cs		functional-test-required
+Tiles/HoloprojectorDesert.cs		functional-test-required
+Tiles/HoloprojectorDungeon.cs		functional-test-required
+Tiles/HoloprojectorHallowed.cs		functional-test-required
+Tiles/HoloprojectorJungle.cs		functional-test-required
+Tiles/HoloprojectorOcean.cs		functional-test-required
+Tiles/HoloprojectorSnow.cs		functional-test-required
+Tiles/HoloprojectorSpace.cs		functional-test-required
+Tiles/ImmortalityFieldProjector.cs		functional-test-required
+Tiles/MateriaTransmutator.cs		functional-test-required
+Tiles/MateriaTransmutatorMK2.cs		functional-test-required
+Tiles/MolecularReplicator.cs		functional-test-required
+Tiles/PreHMPenny.cs		functional-test-required
+Tiles/SpecCraftPoint.cs		functional-test-required
+Tiles/Wellcheers.cs		functional-test-required
+Tiles/WingoftheWorld.cs		functional-test-required
