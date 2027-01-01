@@ -39,11 +39,13 @@ namespace AlchemistNPCReforged.Items.Placeable
 
 		public override void AddRecipes()
 		{
+			if (Calamity == null || !Calamity.TryFind<ModItem>("DraedonsForge", out ModItem currItem)
+			    || currItem == null || currItem.Type <= 0)
+				return;
+
 			Recipe recipe = Recipe.Create(Item.type);
 			recipe.AddIngredient(Mod, "MateriaTransmutator");
-			if(Calamity != null && Calamity.TryFind<ModItem>("DraedonsForge", out ModItem currItem)) {
-				recipe.AddIngredient(currItem.Type);
-			}
+			recipe.AddIngredient(currItem.Type);
 			recipe.Register();
 		}
 		private Mod Calamity;
