@@ -373,13 +373,13 @@ namespace AlchemistNPCRebornAgain.NPCs
                 .Add(new Item(ItemID.CalmingPotion) { shopCustomPrice = 10000 })
                 .Add(new Item(ItemID.BiomeSightPotion) { shopCustomPrice = 10000 })
                 .Add(new Item(ItemID.WrathPotion) { shopCustomPrice = 25000 },
-                    Condition.DownedEowOrBoc)
+                    Condition.DownedSkeletron)
                 .Add(new Item(ItemID.RagePotion) { shopCustomPrice = 25000 },
-                    Condition.DownedEowOrBoc)
+                    Condition.DownedSkeletron)
                 .Add(new Item(ItemID.LifeforcePotion) { shopCustomPrice = 25000 },
                     Condition.Hardmode)
                 .Add(new Item(ItemID.InfernoPotion) { shopCustomPrice = 15000 },
-                    Condition.DownedSkeletron)
+                    Condition.Hardmode)
                 .Add(new Item(ItemID.StinkPotion) { shopCustomPrice = 7500 })
                 .Add(new Item(ItemID.LovePotion) { shopCustomPrice = 7500 },
                     Condition.Hardmode)
