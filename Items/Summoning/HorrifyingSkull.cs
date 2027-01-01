@@ -34,7 +34,18 @@ namespace AlchemistNPCReforged.Items.Summoning
 			if (player.whoAmI == Main.myPlayer) {
 				int type = NPCID.DungeonGuardian;
 
-				if (Main.netMode != NetmodeID.MultiplayerClient) {
+				if (Main.netMode == NetmodeID.SinglePlayer) {
+					// Preserve the original fixed world-coordinate spawn request; do not clamp or search for an alternative.
+					double x = player.position.X;
+					double y = (double)player.position.Y - 350d;
+					if (!double.IsFinite(x) || !double.IsFinite(y) || x < 0 || y < 0 ||
+						x >= Main.maxTilesX * 16d || y >= Main.maxTilesY * 16d)
+						return false;
+
+					int slot = NPC.NewNPC(player.GetSource_ItemUse(Item), (int)x, (int)y, type);
+					return slot >= 0 && slot < Main.maxNPCs;
+				}
+				else if (Main.netMode != NetmodeID.MultiplayerClient) {
 					NPC.SpawnOnPlayer(player.whoAmI, type);
 				}
 				else {
