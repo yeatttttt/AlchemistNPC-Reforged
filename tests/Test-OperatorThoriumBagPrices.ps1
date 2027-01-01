@@ -9,13 +9,13 @@ $a=$s.IndexOf('shop = new NPCShop(Type, Bags1Shop)')
 $b=$s.IndexOf('shop.Register();',$a)
 if($a -lt 0 -or $b -le $a){throw 'Missing native ModBags1 registration'}
 $shop=$s.Substring($a,$b-$a)
-if([regex]::Matches($shop,'AddLegacyThoriumBag\(shop, ThoriumMod,').Count -ne 10){throw 'Expected exactly 10 verified shared legacy rows'}
+if([regex]::Matches($shop,'AddLegacyThoriumBag\(shop, ThoriumMod,').Count -ne 11){throw 'Expected exactly 11 shared legacy rows'}
 $fixture=@"
 using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace LegacyThoriumBagFixture {
- public class NPC {public static bool downedBoss3;}
+ public class NPC {public static bool downedBoss3,downedMoonlord;}
  public static class Main {public static bool expertMode,hardMode;}
  public class Item {
   public int type,shopSpecialCurrency=-1; public int? shopCustomPrice;
@@ -89,37 +89,38 @@ namespace LegacyThoriumBagFixture {
    var ids=new[]{0,17,23,41,52,65,79};
    var systems=new Terraria.GameContent.UI.CustomCurrencySystem[]{null,new ReversivityCoinTier1Data(),new ReversivityCoinTier2Data(),new ReversivityCoinTier3Data(),new ReversivityCoinTier4Data(),new ReversivityCoinTier5Data(),new ReversivityCoinTier6Data()};
    for(int tier=1;tier<=6;tier++)currencies[ids[tier]]=systems[tier];
-   var expected=new (string name,int tier,int coins,int cash,string boss,bool hard)[]{
-    ("ThunderBirdBag",1,5,500000,"TheGrandThunderBird",false),
-    ("JellyFishBag",1,15,750000,"QueenJellyfish",false),
-    ("CountBag",1,20,850000,"Viscount",false),
-    ("GraniteBag",1,30,1000000,"GraniteEnergyStorm",false),
-    ("HeroBag",1,30,1000000,"BuriedChampion",false),
-    ("ScouterBag",1,40,1250000,"StarScouter",false),
-    ("BoreanBag",2,5,1500000,"BoreanStrider",true),
-    ("BeholderBag",2,10,2000000,"FallenBeholder",true),
-    ("LichBag",3,10,3000000,"Lich",true),
-    ("AbyssionBag",4,10,3500000,"ForgottenOne",true)
+   var expected=new (string name,int tier,int coins,int cash,string boss,bool hard,bool moon)[]{
+    ("ThunderBirdBag",1,5,500000,"TheGrandThunderBird",false,false),
+    ("JellyFishBag",1,15,750000,"QueenJellyfish",false,false),
+    ("CountBag",1,20,850000,"Viscount",false,false),
+    ("GraniteBag",1,30,1000000,"GraniteEnergyStorm",false,false),
+    ("HeroBag",1,30,1000000,"BuriedChampion",false,false),
+    ("ScouterBag",1,40,1250000,"StarScouter",false,false),
+    ("BoreanBag",2,5,1500000,"BoreanStrider",true,false),
+    ("BeholderBag",2,10,2000000,"FallenBeholder",true,false),
+    ("LichBag",3,10,3000000,"Lich",true,false),
+    ("AbyssionBag",4,10,3500000,"ForgottenOne",true,false),
+    ("ThePrimordialsTreasureBag",4,50,5000000,"ThePrimordials",false,true)
    };
    var thorium=new Mod{Name="ThoriumMod"};
    int next=1000;foreach(var row in expected)thorium.Items[row.name]=new ModItem{Mod=thorium,Name=row.name,Type=next++};
    ModLoader.Loaded=thorium;
    var shop=Actual.Register(null,thorium);
-   Assert(shop.Entries.Count==10&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==10,"one exact native entry per shared identity");
+   Assert(shop.Entries.Count==11&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==11,"one exact native entry per shared identity");
    Assert(thorium.CallCount==0,"no optional boss API during registration");
-   Assert(shop.Unchanged.Count(x=>x.mod=="ThoriumMod")==1&&shop.Unchanged.Contains(("ThoriumMod","RagBag",5000000)),"unverified Ragnarok unchanged");
+   Assert(shop.Unchanged.Count(x=>x.mod=="ThoriumMod")==0,"no legacy duplicate");
    foreach(var row in expected){
     int id=thorium.Items[row.name].Type;
     var entry=shop.Entries.Single(e=>e.Item.type==id);
-    foreach(bool? setting in new bool?[]{null,false,true})foreach(bool expert in new[]{false,true})foreach(bool skeletron in new[]{false,true})foreach(bool hard in new[]{false,true})foreach(bool downed in new[]{false,true}){
-     Config(setting);Main.expertMode=expert;Main.hardMode=hard;NPC.downedBoss3=skeletron;thorium.Bosses[row.boss]=downed;
+    foreach(bool? setting in new bool?[]{null,false,true})foreach(bool expert in new[]{false,true})foreach(bool skeletron in new[]{false,true})foreach(bool hard in new[]{false,true})foreach(bool moon in new[]{false,true})foreach(bool downed in new[]{false,true}){
+     Config(setting);Main.expertMode=expert;Main.hardMode=hard;NPC.downedBoss3=skeletron;NPC.downedMoonlord=moon;thorium.Bosses[row.boss]=downed;
      int before=thorium.CallCount;var item=entry.Open();
-     if(!setting.HasValue||!skeletron||(row.hard&&!hard)){
+     if(!setting.HasValue||!skeletron||(row.hard&&!hard)||(row.moon&&!moon)){
       Assert(item==null&&thorium.CallCount==before,"no offer or optional API before common gate");
      }else if(!downed)Assert(item==null,"not downed");
      else Price(item,id,setting.Value?row.coins:row.cash,setting.Value?ids[row.tier]:-1,"legacy exact price "+row.name+" independent of expert");
     }
-    Main.expertMode=false;Main.hardMode=true;NPC.downedBoss3=true;thorium.Bosses[row.boss]=true;
+    Main.expertMode=false;Main.hardMode=true;NPC.downedBoss3=true;NPC.downedMoonlord=true;thorium.Bosses[row.boss]=true;
     Config(true);var first=entry.Open();Price(first,id,row.coins,ids[row.tier],"coin offer");
     Config(false);Price(entry.Open(),id,row.cash,-1,"cash on reopen");Price(first,id,row.coins,ids[row.tier],"previous clone unchanged");
     Config(true);Price(entry.Item,id,row.cash,-1,"template unchanged");
@@ -134,16 +135,16 @@ namespace LegacyThoriumBagFixture {
     var saved=thorium.Items[row.name];thorium.Items.Remove(row.name);Assert(entry.Open()==null,"removed item not offered");thorium.Items[row.name]=saved;
     saved.Type=id+3000;Assert(entry.Open()==null,"changed type not offered");saved.Type=id;
    }
-   var e=shop.Entries[0];Config(true);Main.hardMode=true;NPC.downedBoss3=true;thorium.Bosses[expected[0].boss]=true;
+   var e=shop.Entries[0];Config(true);Main.hardMode=true;NPC.downedBoss3=true;NPC.downedMoonlord=true;thorium.Bosses[expected[0].boss]=true;
    ModLoader.Loaded=null;Assert(e.Open()==null&&Actual.Register(null,thorium).Entries.Count==0,"missing loaded provider");
    ModLoader.Loaded=new Mod{Name="ThoriumMod"};Assert(e.Open()==null,"replacement provider blocked");
    ModLoader.Loaded=thorium;ModLoader.ThrowLookup=true;Assert(e.Open()==null,"lookup exception blocked");ModLoader.ThrowLookup=false;
    thorium.ThrowFind=true;Assert(e.Open()==null&&Actual.Register(null,thorium).Entries.Count==0,"find exception blocked");thorium.ThrowFind=false;
-   var representative=thorium.Items[expected[0].name];representative.Mod=new Mod{Name="Other"};Assert(e.Open()==null&&Actual.Register(null,thorium).Entries.Count==9,"wrong item owner blocked");representative.Mod=thorium;
+   var representative=thorium.Items[expected[0].name];representative.Mod=new Mod{Name="Other"};Assert(e.Open()==null&&Actual.Register(null,thorium).Entries.Count==10,"wrong item owner blocked");representative.Mod=thorium;
    representative.Name="other";Assert(e.Open()==null,"wrong item name blocked");representative.Name=expected[0].name;
    representative.Type=0;Assert(e.Open()==null,"invalid item ID blocked");
    Assert(Actual.Register(null,null).Entries.Count==0,"absent optional mod");
-   return "OPERATOR_LEGACY_THORIUM_BAGS_PASS rows=10 checks="+checks+" exact dual currencies/gates and optional identity, no actual mod API";
+   return "OPERATOR_LEGACY_THORIUM_BAGS_PASS rows=11 checks="+checks+" exact dual currencies/gates and optional identity, no actual mod API";
   }
  }
 }
