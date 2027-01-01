@@ -769,27 +769,28 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				for (int k = 0; k < 255; k++)
 				{
-					if (player.active)
+					Player recipient = Main.player[k];
+					if (recipient.active)
 					{
-						AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
+						AlchemistNPCRebornPlayer modPlayer = recipient.GetModPlayer<AlchemistNPCRebornPlayer>();
 						if (modPlayer.CultistBooster == 1)
 						{
 							if ((npc.type == NPCID.StardustWormHead || npc.type == NPCID.StardustCellBig || npc.type == NPCID.StardustJellyfishBig || npc.type == NPCID.StardustSpiderBig || npc.type == NPCID.StardustSoldier) && Main.rand.NextBool(5))
 							{
 								source = npc.GetSource_FromAI();
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentStardust, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentStardust, 1);
 							}
 							if ((npc.type == NPCID.SolarCrawltipedeHead || npc.type == NPCID.SolarDrakomire || npc.type == NPCID.SolarDrakomireRider || npc.type == NPCID.SolarSroller || npc.type == NPCID.SolarCorite || npc.type == NPCID.SolarSolenian) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentSolar, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentSolar, 1);
 							}
 							if ((npc.type == NPCID.NebulaBrain || npc.type == NPCID.NebulaHeadcrab || npc.type == NPCID.NebulaBeast || npc.type == NPCID.NebulaSoldier) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentNebula, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentNebula, 1);
 							}
 							if ((npc.type == NPCID.VortexRifleman || npc.type == NPCID.VortexHornetQueen || npc.type == NPCID.VortexHornet || npc.type == NPCID.VortexSoldier) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentVortex, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentVortex, 1);
 							}
 						}
 					}
