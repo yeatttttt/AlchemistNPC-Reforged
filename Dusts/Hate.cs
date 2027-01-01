@@ -3,7 +3,7 @@ using Terraria;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Dusts
+namespace AlchemistNPCReforged.Dusts
 {
 	public class Hate : ModDust
 	{

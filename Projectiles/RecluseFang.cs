@@ -9,7 +9,7 @@ using static Terraria.ModLoader.ModContent;
 using System;
 using System.Collections.Generic;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class RecluseFang : ModProjectile
 	{

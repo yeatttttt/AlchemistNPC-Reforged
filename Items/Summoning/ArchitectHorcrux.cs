@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Summoning
+namespace AlchemistNPCReforged.Items.Summoning
 {
 	public class ArchitectHorcrux : ModItem
 	{

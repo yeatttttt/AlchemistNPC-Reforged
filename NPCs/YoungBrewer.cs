@@ -7,13 +7,13 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
-using AlchemistNPCRebornAgain.ExternalHelpers;
-using AlchemistNPCRebornAgain.Items;
+using AlchemistNPCReforged.Extensions;
+using AlchemistNPCReforged.ExternalHelpers;
+using AlchemistNPCReforged.Items;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadHead]
     public class YoungBrewer : ModNPC
@@ -24,7 +24,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             get
             {
-                return "AlchemistNPCRebornAgain/NPCs/YoungBrewer";
+                return "AlchemistNPCReforged/NPCs/YoungBrewer";
             }
         }
 
@@ -65,7 +65,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
-                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCRebornAgain.Bestiary.YoungBrewer")
+                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCReforged.Bestiary.YoungBrewer")
             });
         }
 
@@ -87,7 +87,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override bool CanTownNPCSpawn(int numTownNPCs)/* tModPorter Suggestion: Copy the implementation of NPC.SpawnAllowed_Merchant in vanilla if you to count money, and be sure to set a flag when unlocked, so you don't count every tick. */
         {
-            if (Main.hardMode && AlchemistNPCRebornAgain.modConfiguration.YoungBrewerSpawn)
+            if (Main.hardMode && AlchemistNPCReforged.modConfiguration.YoungBrewerSpawn)
             {
                 if (NPC.AnyNPCs(ModContent.NPCType<Brewer>()))
                 {
@@ -103,13 +103,13 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override List<string> SetNPCNameList()
         {                                       //NPC names
-            string Harold = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Harold");
-            string Charles = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Charles");
-            string Monty = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Monty");
-            string Lucas = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Lucas");
-            string Porky = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Porky");
-            string Leeland = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Leeland");
-            string Atreus = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Atreus");
+            string Harold = Language.GetTextValue("Mods.AlchemistNPCReforged.Harold");
+            string Charles = Language.GetTextValue("Mods.AlchemistNPCReforged.Charles");
+            string Monty = Language.GetTextValue("Mods.AlchemistNPCReforged.Monty");
+            string Lucas = Language.GetTextValue("Mods.AlchemistNPCReforged.Lucas");
+            string Porky = Language.GetTextValue("Mods.AlchemistNPCReforged.Porky");
+            string Leeland = Language.GetTextValue("Mods.AlchemistNPCReforged.Leeland");
+            string Atreus = Language.GetTextValue("Mods.AlchemistNPCReforged.Atreus");
 
             return new List<string>() {
                 Harold,
@@ -160,16 +160,16 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string GetChat()
         {                                           //npc chat
-            string Entry1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry1");
-            string Entry2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry2");
-            string Entry3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry3");
-            string Entry4 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry4");
-            string Entry5 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry5");
-            string Entry6 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry6");
-            string Entry7 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry7");
-            string Entry8 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry8");
-            string Entry9 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry9");
-            string Entry10 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Entry10");
+            string Entry1 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry1");
+            string Entry2 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry2");
+            string Entry3 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry3");
+            string Entry4 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry4");
+            string Entry5 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry5");
+            string Entry6 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry6");
+            string Entry7 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry7");
+            string Entry8 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry8");
+            string Entry9 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry9");
+            string Entry10 = Language.GetTextValue("Mods.AlchemistNPCReforged.Entry10");
             int Brewer = NPC.FindFirstNPC(ModContent.NPCType<Brewer>());
             if (Brewer >= 0 && Main.rand.NextBool(4))
             {

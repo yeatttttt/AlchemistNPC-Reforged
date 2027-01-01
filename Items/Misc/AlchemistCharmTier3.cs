@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
     public class AlchemistCharmTier3 : ModItem
     {
@@ -37,8 +37,8 @@ namespace AlchemistNPCRebornAgain.Items.Misc
         {
             Recipe recipe = Recipe.Create(Item.type);
             recipe.AddIngredient(null, "AlchemistCharmTier2");
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 10);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:HardmodeComponent", 20);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 10);
+            recipe.AddRecipeGroup("AlchemistNPCReforged:HardmodeComponent", 20);
             recipe.AddTile(TileID.MythrilAnvil);
             recipe.Register();
         }

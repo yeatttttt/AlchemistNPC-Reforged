@@ -33,11 +33,11 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
-using AlchemistNPCRebornAgain.Projectiles;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
+using AlchemistNPCReforged.Projectiles;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadBossHead]
     class BillCipher : ModNPC

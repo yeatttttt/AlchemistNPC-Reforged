@@ -9,7 +9,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.Localization;
  
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
     public class HeartAttackPotion : ModItem
     {

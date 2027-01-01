@@ -5,9 +5,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
-using AlchemistNPCRebornAgain.Buffs;
+using AlchemistNPCReforged.Buffs;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class Globe199 : ModProjectile
 	{

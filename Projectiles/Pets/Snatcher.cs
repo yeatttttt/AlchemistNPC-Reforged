@@ -7,7 +7,7 @@ using static Terraria.ModLoader.ModContent;
 using System;
 using Microsoft.Xna.Framework;
 
-namespace AlchemistNPCRebornAgain.Projectiles.Pets
+namespace AlchemistNPCReforged.Projectiles.Pets
 {
 	public class Snatcher : ModProjectile
 	{

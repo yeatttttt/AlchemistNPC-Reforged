@@ -7,11 +7,11 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 using Terraria.DataStructures;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	public class BastScroll : ModItem
 	{

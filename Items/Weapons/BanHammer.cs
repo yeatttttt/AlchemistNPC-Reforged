@@ -9,7 +9,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class BanHammer : ModItem
 	{

@@ -6,7 +6,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Microsoft.Xna.Framework;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class SpiderFangarang : ModItem
 	{

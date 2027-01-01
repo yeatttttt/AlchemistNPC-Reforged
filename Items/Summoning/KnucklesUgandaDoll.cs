@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 
-namespace AlchemistNPCRebornAgain.Items.Summoning
+namespace AlchemistNPCReforged.Items.Summoning
 {
     public class KnucklesUgandaDoll : ModItem
     {

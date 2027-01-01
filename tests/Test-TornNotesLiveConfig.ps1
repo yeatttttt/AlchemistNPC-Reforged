@@ -31,7 +31,7 @@ namespace TornNotesLiveFixture {
  namespace Items.Notes {public class TornNote1{}public class TornNote2{}public class TornNote2Piece{}public class TornNote3{}public class TornNote4{}public class TornNote5{}public class TornNote6{}public class TornNote7{}public class TornNote8{}public class TornNote9{}}
  public static class ModContent {public static int ItemType<T>(){string n=typeof(T).Name;return n=="TornNote2Piece"?102:int.Parse(n.Substring(8));}}
  public class Config {public bool TornNotesDrop;}
- public static class AlchemistNPCRebornAgain {public static Config modConfiguration;}
+ public static class AlchemistNPCReforged {public static Config modConfiguration;}
  public static class Actual {
   $helpers
   static int ItemType<T>()=>ModContent.ItemType<T>();
@@ -45,7 +45,7 @@ namespace TornNotesLiveFixture {
   public static int Run(){
    int[] expected={0,1,2,2,2,2,0,3,4,5,5,6,7,8,9};
    foreach(bool? initial in new bool?[]{null,false,true}){
-    AlchemistNPCRebornAgain.modConfiguration=initial==null?null:new Config{TornNotesDrop=initial.Value};
+    AlchemistNPCReforged.modConfiguration=initial==null?null:new Config{TornNotesDrop=initial.Value};
     var rules=new NPCLoot[15];
     for(int i=1;i<=14;i++){
      rules[i]=Actual.Register(i);Check(rules[i].Rules.Count==(expected[i]==0?0:1),"exact registered NPC="+i);
@@ -58,7 +58,7 @@ namespace TornNotesLiveFixture {
     }
     Check(Actual.Register(0).Rules.Count==0&&Actual.Register(15).Rules.Count==0,"unrelated NPC no note");
     foreach(bool? enabled in new bool?[]{false,true,false,null,true}){
-     AlchemistNPCRebornAgain.modConfiguration=enabled==null?null:new Config{TornNotesDrop=enabled.Value};
+     AlchemistNPCReforged.modConfiguration=enabled==null?null:new Config{TornNotesDrop=enabled.Value};
      foreach(bool finalTwin in new[]{false,true})foreach(bool finalEater in new[]{false,true}){
       for(int i=1;i<=14;i++){
        bool expect=enabled==true&&expected[i]!=0&&(i<3||i>5||finalEater)&&(i!=9&&i!=10||finalTwin);

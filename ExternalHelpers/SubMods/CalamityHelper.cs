@@ -5,7 +5,7 @@ using Terraria.Chat;
 using Terraria.Localization;
 using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain.Extensions.SubMods
+namespace AlchemistNPCReforged.Extensions.SubMods
 {
     public static class CalamityHelper
     {

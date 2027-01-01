@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -19,7 +19,7 @@ using Terraria.GameContent.Creative;
 using Terraria.ModLoader;
 
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class Akumu : ModItem
 	{

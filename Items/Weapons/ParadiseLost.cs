@@ -9,11 +9,11 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Items.PaleDamageClass;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Items.PaleDamageClass;
 using Terraria.WorldBuilding;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class ParadiseLost : PaleDamageItem
 	{

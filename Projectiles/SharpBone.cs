@@ -10,7 +10,7 @@ using System;
 using Terraria.Audio;
 using Terraria.GameContent;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class SharpBone : ModProjectile
 	{

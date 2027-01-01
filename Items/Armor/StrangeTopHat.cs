@@ -6,9 +6,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Head)]
 	public class StrangeTopHat : ModItem

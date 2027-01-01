@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Chat;
@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.Interface;
+using AlchemistNPCReforged.Interface;
 
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
 	public class DimensionalCasket : ModItem
 	{
@@ -62,7 +62,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(Mod.FindItem("BrokenDimensionalCasket").Type);
 			recipe.AddIngredient(Mod.FindItem("DivineLava").Type, 15);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 10);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 10);
 			recipe.AddIngredient(ItemID.MechanicalBatteryPiece);
 			recipe.AddTile(TileID.MythrilAnvil);
 			recipe.Register();

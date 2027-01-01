@@ -21,7 +21,7 @@ using Terraria.ModLoader.IO;
 using static Terraria.ModLoader.ModContent;
 
 #nullable enable
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
   public class TeleportSystem : ModPlayer
   {

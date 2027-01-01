@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System.Linq;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
     public class Wasps : ModProjectile
     {

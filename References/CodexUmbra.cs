@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.References
+namespace AlchemistNPCReforged.References
 {
 	public class CodexUmbra : ModItem
 	{

@@ -8,9 +8,9 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
 using Terraria.Audio;
-using AlchemistNPCRebornAgain.Items.Weapons;
+using AlchemistNPCReforged.Items.Weapons;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class RickPortal4 : ModProjectile
 	{

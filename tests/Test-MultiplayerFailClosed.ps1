@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $root=Resolve-Path (Join-Path $PSScriptRoot '..')
 function Source($relative){Get-Content -Raw -LiteralPath (Join-Path $root $relative)}
 function Slice($s,$start,$end){$a=$s.IndexOf($start);$b=$s.IndexOf($end,$a);if($a -lt 0 -or $b -le $a){throw "Missing method boundary $start"};$s.Substring($a,$b-$a)}
-$mod=Source 'AlchemistNPCRebornAgain.cs'
+$mod=Source 'AlchemistNPCReforged.cs'
 $packet=Slice $mod 'public override void HandlePacket(' 'public enum AlchemistNPCRebornMessageType'
 if($packet -match 'reader\s*\.|TeleportClass|Logger\.|GetPacket|Send\('){throw 'Packet dispatcher must perform no reads, writes or effects'}
 if($mod -notmatch 'TeleportPlayer\s*=\s*0'){throw 'Legacy identifier should stay reserved'}

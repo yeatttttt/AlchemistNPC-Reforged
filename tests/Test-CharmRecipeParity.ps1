@@ -6,10 +6,10 @@ function Check-Sequence($actual, $expected, $label) {
     if (($actual -join '|') -cne ($expected -join '|')) { throw "$label differs from the original recipe contract" }
     $script:checks++
 }
-$prefix = 'AlchemistNPCRebornAgain:'
+$prefix = 'AlchemistNPCReforged:'
 $expected = @{
-    2 = @('AddIngredient(null,"AlchemistCharmTier1")', 'AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar",15)', 'AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent",20)', 'AddTile(TileID.Anvils)', 'Register()')
-    3 = @('AddIngredient(null,"AlchemistCharmTier2")', 'AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar",10)', 'AddRecipeGroup("AlchemistNPCRebornAgain:HardmodeComponent",20)', 'AddTile(TileID.MythrilAnvil)', 'Register()')
+    2 = @('AddIngredient(null,"AlchemistCharmTier1")', 'AddRecipeGroup("AlchemistNPCReforged:EvilBar",15)', 'AddRecipeGroup("AlchemistNPCReforged:EvilComponent",20)', 'AddTile(TileID.Anvils)', 'Register()')
+    3 = @('AddIngredient(null,"AlchemistCharmTier2")', 'AddRecipeGroup("AlchemistNPCReforged:Tier3Bar",10)', 'AddRecipeGroup("AlchemistNPCReforged:HardmodeComponent",20)', 'AddTile(TileID.MythrilAnvil)', 'Register()')
     4 = @('AddIngredient(null,"AlchemistCharmTier3")', 'AddIngredient(ItemID.LunarBar,10)', 'AddIngredient(ItemID.FragmentSolar,5)', 'AddIngredient(ItemID.FragmentNebula,5)', 'AddIngredient(ItemID.FragmentVortex,5)', 'AddIngredient(ItemID.FragmentStardust,5)', 'AddTile(TileID.LunarCraftingStation)', 'Register()')
 }
 foreach ($tier in 2..4) {
@@ -21,7 +21,7 @@ foreach ($tier in 2..4) {
     Check-Sequence ([regex]::Matches($body, 'Recipe\.Create\(Item\.type\)') | ForEach-Object Value) @('Recipe.Create(Item.type)') "Tier $tier result"
     Check-Sequence $body ('Reciperecipe=Recipe.Create(Item.type);' + (($expected[$tier] | ForEach-Object {"recipe.$_;"}) -join '')) "Tier $tier full recipe body"
 }
-$groups = Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCRebornAgain.cs')
+$groups = Get-Content -Raw -LiteralPath (Join-Path $root 'AlchemistNPCReforged.cs')
 foreach ($mapping in @(@('EvilBar','DemoniteBar,CrimtaneBar'),@('EvilComponent','ShadowScale,TissueSample'),@('Tier3Bar','AdamantiteBar,TitaniumBar'),@('HardmodeComponent','CursedFlame,Ichor'))) {
     $name = $mapping[0]; $members = $mapping[1] -split ','
     $m = [regex]::Match($groups, ('new int\[\]\s*\{(?<members>[^{}]*)\}\s*\);\s*RecipeGroup.RegisterGroup\("' + [regex]::Escape($prefix+$name) + '",\s*group\);'))

@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
     public class PreHMPenny : ModItem
     {
@@ -37,7 +37,7 @@ namespace AlchemistNPCRebornAgain.Items.Placeable
         {
             Recipe recipe = Recipe.Create(Item.type);
             recipe.AddIngredient(ItemID.WorkBench);
-            recipe.AddRecipeGroup("AlchemistNPCRebornAgain:AnyPreHMAnvil");
+            recipe.AddRecipeGroup("AlchemistNPCReforged:AnyPreHMAnvil");
             recipe.AddIngredient(ItemID.Hellforge);
             recipe.AddIngredient(ItemID.Loom);
             recipe.AddIngredient(ItemID.AlchemyTable);

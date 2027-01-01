@@ -8,7 +8,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Microsoft.Xna.Framework;
 
-namespace AlchemistNPCRebornAgain.Items.Summoning
+namespace AlchemistNPCReforged.Items.Summoning
 {
 	public class TinkererHorcrux : ModItem
 	{

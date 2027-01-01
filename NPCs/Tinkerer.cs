@@ -10,15 +10,15 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.IO;
 using System;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria.ModLoader.IO;
 using Terraria.Utilities;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
-using AlchemistNPCRebornAgain.Interface;
+using AlchemistNPCReforged.Interface;
 using Terraria.GameContent;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadHead]
     public class Tinkerer : ModNPC
@@ -31,14 +31,14 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             get
             {
-                return "AlchemistNPCRebornAgain/NPCs/Tinkerer";
+                return "AlchemistNPCReforged/NPCs/Tinkerer";
             }
         }
         //Possibly Removed
         // public override bool Autoload(ref string name)
         // {
         // 	name = "Tinkerer";
-        // 	return AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn;
+        // 	return AlchemistNPCReforged.modConfiguration.TinkererSpawn;
         // }
 
         public override void SetStaticDefaults()
@@ -71,7 +71,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Snow,
-                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCRebornAgain.Bestiary.Tinkerer")
+                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCReforged.Bestiary.Tinkerer")
             });
         }
 
@@ -93,15 +93,15 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override bool CanTownNPCSpawn(int numTownNPCs)/* tModPorter Suggestion: Copy the implementation of NPC.SpawnAllowed_Merchant in vanilla if you to count money, and be sure to set a flag when unlocked, so you don't count every tick. */
         {
-            if (NPC.downedBoss1) { return AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn; }
+            if (NPC.downedBoss1) { return AlchemistNPCReforged.modConfiguration.TinkererSpawn; }
             return false;
         }
 
 
         public override List<string> SetNPCNameList()
         {
-            string Alexander = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Alexander");
-            string Peter = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Peter");
+            string Alexander = Language.GetTextValue("Mods.AlchemistNPCReforged.Alexander");
+            string Peter = Language.GetTextValue("Mods.AlchemistNPCReforged.Peter");
 
             return new List<string>() {
                 Alexander,
@@ -143,11 +143,11 @@ namespace AlchemistNPCRebornAgain.NPCs
         public override string GetChat()
         {                                           //npc chat
             showTradeMenu = false;
-            string EntryT1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT1");
-            string EntryT2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT2");
-            string EntryT3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT3");
-            string EntryT4 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT4");
-            string EntryT5 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryT5");
+            string EntryT1 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryT1");
+            string EntryT2 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryT2");
+            string EntryT3 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryT3");
+            string EntryT4 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryT4");
+            string EntryT5 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryT5");
             switch (Main.rand.Next(5))
             {
                 case 0:
@@ -287,16 +287,16 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             if (showTradeMenu)
             {
-                button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
+                button = Language.GetTextValue("Mods.AlchemistNPCReforged.TinkererButton2");
                 button2 = selectedTradeTier == 0
                     ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererReward"))
                     : Language.GetTextValue(Mod.GetLocalizationKey("TinkererSellTube"), selectedTradeTier, GoldPrice(selectedTradeTier));
                 return;
             }
-            button = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton1");
+            button = Language.GetTextValue("Mods.AlchemistNPCReforged.TinkererButton1");
             button2 = CanClaimReward(Main.LocalPlayer) || FindSaleTier(Main.LocalPlayer) > 0
                 ? Language.GetTextValue(Mod.GetLocalizationKey("TinkererCombatTrade"))
-                : Language.GetTextValue("Mods.AlchemistNPCRebornAgain.TinkererButton2");
+                : Language.GetTextValue("Mods.AlchemistNPCReforged.TinkererButton2");
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
@@ -328,7 +328,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         // Blueprint discovery is evaluated when the shop is opened, not at registration.
         private static Condition BlueprintFound(Func<bool> isFound) =>
-            new Condition("Mods.AlchemistNPCRebornAgain.TinkererBlueprintRequired", isFound);
+            new Condition("Mods.AlchemistNPCReforged.TinkererBlueprintRequired", isFound);
 
         public override void AddShops()
         {

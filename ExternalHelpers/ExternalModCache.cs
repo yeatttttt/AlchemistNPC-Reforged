@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain.Extensions
+namespace AlchemistNPCReforged.Extensions
 {
     /** Example Usage of this Class
      private static void TestCachedMods()
@@ -66,7 +66,7 @@ namespace AlchemistNPCRebornAgain.Extensions
             {
                 if (GetOrCreateModItem(mod, name, out var result))
                     return result;
-                return AlchemistNPCRebornAgain.InvalidItemInstance;
+                return AlchemistNPCReforged.InvalidItemInstance;
             }
             catch (KeyNotFoundException)
             {
@@ -76,7 +76,7 @@ namespace AlchemistNPCRebornAgain.Extensions
                     Console.WriteLine("[AlchemistNPCReborn] Failed to find an item named \"" + name + "\" from mod \"" + mod.Name + "\"");
                 }
 
-                return AlchemistNPCRebornAgain.InvalidItemInstance;
+                return AlchemistNPCReforged.InvalidItemInstance;
             }
         }
         
@@ -86,7 +86,7 @@ namespace AlchemistNPCRebornAgain.Extensions
             {
                 if (GetOrCreateModPrefix(mod, name, out var result))
                     return result;
-                return AlchemistNPCRebornAgain.InvalidPrefixInstance;
+                return AlchemistNPCReforged.InvalidPrefixInstance;
             }
             catch (KeyNotFoundException)
             {
@@ -96,7 +96,7 @@ namespace AlchemistNPCRebornAgain.Extensions
                     Console.WriteLine("[AlchemistNPCReborn] Failed to find an prefix named \"" + name + "\" from mod \"" + mod.Name + "\"");
                 }
 
-                return AlchemistNPCRebornAgain.InvalidPrefixInstance;
+                return AlchemistNPCReforged.InvalidPrefixInstance;
             }
         }
         

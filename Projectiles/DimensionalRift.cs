@@ -7,9 +7,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class DimensionalRift : ModProjectile
 	{

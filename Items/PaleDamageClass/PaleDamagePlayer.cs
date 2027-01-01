@@ -6,7 +6,7 @@ using Terraria;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 
-namespace AlchemistNPCRebornAgain.Items.PaleDamageClass
+namespace AlchemistNPCReforged.Items.PaleDamageClass
 {
 	public class PaleDamagePlayer : ModPlayer
 	{

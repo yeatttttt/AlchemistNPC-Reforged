@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -8,9 +8,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain.Items.PaleDamageClass;
+using AlchemistNPCReforged.Items.PaleDamageClass;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
     [AutoloadEquip(EquipType.Head)]
     public class ParadiseLostHead : ModItem

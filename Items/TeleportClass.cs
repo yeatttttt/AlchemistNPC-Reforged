@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
     public class TeleportClass : GlobalItem
     {
@@ -99,7 +99,7 @@ namespace AlchemistNPCRebornAgain.Items
 
         private static void HandleBeaconTeleport(Player player)
 		{
-            Mod mod = ModLoader.GetMod("AlchemistNPCRebornAgain");
+            Mod mod = ModLoader.GetMod("AlchemistNPCReforged");
 			Vector2 prePos = player.position;
 			Vector2 pos = prePos;
 			for (int x = 0; x < Main.tile.Width; ++x)

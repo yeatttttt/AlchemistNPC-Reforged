@@ -3,7 +3,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Legs)]
 	public class Skyline222Legs : ModItem

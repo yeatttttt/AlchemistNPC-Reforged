@@ -36,14 +36,14 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ID;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Buffs
+namespace AlchemistNPCReforged.Buffs
 {
     public class TwilightBoost : ModBuff
     {

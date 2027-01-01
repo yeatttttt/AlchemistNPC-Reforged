@@ -4,7 +4,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.QuestFishes
+namespace AlchemistNPCReforged.Items.QuestFishes
 {
 	public class VortexFish : ModItem
 	{

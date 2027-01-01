@@ -9,7 +9,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ID;
 using Terraria.Enums;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class MagicWandC : ModProjectile
 	{
@@ -65,7 +65,7 @@ namespace AlchemistNPCRebornAgain.Projectiles
 			
 			if (Charge == MAX_CHARGE && supercharge < 180)
 			{
-				texture = Request<Texture2D>("AlchemistNPCRebornAgain/Projectiles/MagicWandC", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+				texture = Request<Texture2D>("AlchemistNPCReforged/Projectiles/MagicWandC", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 				#region Draw laser body
 				for (float i = transDist; i <= Distance; i += step)
 				{
@@ -89,7 +89,7 @@ namespace AlchemistNPCRebornAgain.Projectiles
 			}
 			if (Charge == MAX_CHARGE && supercharge >= 180 && hypercharge < 180)
 			{
-				texture = Request<Texture2D>("AlchemistNPCRebornAgain/Projectiles/MagicWandB", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+				texture = Request<Texture2D>("AlchemistNPCReforged/Projectiles/MagicWandB", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 				#region Draw laser body
 				for (float i = transDist; i <= Distance; i += step)
 				{
@@ -113,7 +113,7 @@ namespace AlchemistNPCRebornAgain.Projectiles
 			}
 			if (Charge == MAX_CHARGE && supercharge >= 180 && hypercharge >= 180)
 			{
-				texture = Request<Texture2D>("AlchemistNPCRebornAgain/Projectiles/MagicWandA", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+				texture = Request<Texture2D>("AlchemistNPCReforged/Projectiles/MagicWandA", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 				#region Draw laser body
 				for (float i = transDist; i <= Distance; i += step)
 				{

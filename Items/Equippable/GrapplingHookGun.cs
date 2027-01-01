@@ -7,7 +7,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using System.Linq;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	class GrapplingHookGunItem : ModItem
 	{

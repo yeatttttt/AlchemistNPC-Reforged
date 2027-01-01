@@ -10,12 +10,12 @@ using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
-using AlchemistNPCRebornAgain.Projectiles;
+using AlchemistNPCReforged.Projectiles;
 using System.IO;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 using Terraria.ModLoader.IO;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class AlchemistGlobalProjectile : GlobalProjectile
 	{

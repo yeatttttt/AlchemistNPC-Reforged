@@ -3,7 +3,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
 	public class HoloprojectorJungle : ModItem
 	{

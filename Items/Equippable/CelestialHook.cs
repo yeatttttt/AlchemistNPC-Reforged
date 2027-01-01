@@ -8,7 +8,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using System.Linq;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
 	class CelestialHookItem : ModItem
 	{
@@ -88,7 +88,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
 			Vector2 playerCenter = Main.player[Projectile.owner].MountedCenter;
 			Vector2 center = Projectile.Center;
 			Vector2 distToProj = playerCenter - Projectile.Center;
-			Texture2D texture = Request<Texture2D>("AlchemistNPCRebornAgain/Items/Equippable/CelestialHookChain", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+			Texture2D texture = Request<Texture2D>("AlchemistNPCReforged/Items/Equippable/CelestialHookChain", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
 			float projRotation = distToProj.ToRotation() - 1.57f;
 			float distance = distToProj.Length();
 			while (distance > 20f && !float.IsNaN(distance))

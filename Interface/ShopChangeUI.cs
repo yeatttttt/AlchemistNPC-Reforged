@@ -20,8 +20,8 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
 using System.Linq;
-using AlchemistNPCRebornAgain.ExternalHelpers;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.ExternalHelpers;
+using AlchemistNPCReforged.NPCs;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -32,7 +32,7 @@ using Terraria.Localization;
 using Terraria.UI;
 using Terraria.GameInput;
 
-namespace AlchemistNPCRebornAgain.Interface
+namespace AlchemistNPCReforged.Interface
 {
        class ShopChangeUI : UIState
     {
@@ -153,7 +153,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked1(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = true;
                 Brewer.Shop2 = false;
@@ -167,7 +167,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked2(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = false;
                 Brewer.Shop2 = true;
@@ -181,7 +181,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked3(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = false;
                 Brewer.Shop2 = false;
@@ -195,7 +195,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked4(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = false;
                 Brewer.Shop2 = false;
@@ -209,7 +209,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked5(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = false;
                 Brewer.Shop2 = false;
@@ -223,7 +223,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked6(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Brewer.Shop1 = false;
                 Brewer.Shop2 = false;
@@ -237,7 +237,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void CloseButtonClicked(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 SoundEngine.PlaySound(SoundID.MenuOpen);
                 visible = false;

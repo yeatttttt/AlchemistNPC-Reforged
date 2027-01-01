@@ -35,7 +35,7 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
@@ -71,7 +71,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria;
 using Terraria.Audio;
 using Terraria.Audio;
@@ -89,11 +89,11 @@ using Terraria.ModLoader.Default;
 using Terraria.ObjectData;
 using Terraria.UI.Chat;
 using Terraria.Utilities;
-using AlchemistNPCRebornAgain.Interface;
-using AlchemistNPCRebornAgain.Items;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.Interface;
+using AlchemistNPCReforged.Items;
+using AlchemistNPCReforged.NPCs;
 
-namespace AlchemistNPCRebornAgain
+namespace AlchemistNPCReforged
 {
     public class AlchemistNPCRebornPlayer : ModPlayer
     {
@@ -306,9 +306,9 @@ namespace AlchemistNPCRebornAgain
             AlchemistGlobalItem.Lucky = false;
             AlchemistGlobalItem.Violent = false;
             AlchemistGlobalItem.Warding = false;
-            AlchemistNPCRebornAgain.GreaterDangersense = false;
-            AlchemistNPCRebornAgain.BastScroll = false;
-            AlchemistNPCRebornAgain.Stormbreaker = false;
+            AlchemistNPCReforged.GreaterDangersense = false;
+            AlchemistNPCReforged.BastScroll = false;
+            AlchemistNPCReforged.Stormbreaker = false;
             MeatGrinderOnUse = false;
             AlchemistCharmTier1 = false;
             AlchemistCharmTier2 = false;
@@ -427,7 +427,7 @@ namespace AlchemistNPCRebornAgain
                 now2 = DateTime.Now;
                 if (now2.Day == 1)
                 {
-                    if (AlchemistNPCRebornAgain.modConfiguration.GameError)
+                    if (AlchemistNPCReforged.modConfiguration.GameError)
                     {
                         ModLoader.TryGetMod("AlchemistNPCLite", out Mod Lite);
                         if (Lite != null)
@@ -1365,7 +1365,7 @@ namespace AlchemistNPCRebornAgain
                 //Recipe.FindRecipes();
             }
 
-            if (AlchemistNPCRebornAgain.DiscordBuff.JustPressed)
+            if (AlchemistNPCReforged.DiscordBuff.JustPressed)
             {
                 if (Main.myPlayer == Player.whoAmI && Player.HasBuff(ModContent.BuffType<Buffs.DiscordBuff>()))
                 {

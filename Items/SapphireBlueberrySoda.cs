@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
  
-namespace AlchemistNPCRebornAgain.Items
+namespace AlchemistNPCReforged.Items
 {
     public class SapphireBlueberrySoda : ModItem
     {

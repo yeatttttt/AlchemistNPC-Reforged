@@ -1,5 +1,5 @@
 Mods: {
-	AlchemistNPCRebornAgain: {
+	AlchemistNPCReforged: {
 		MultiplayerSafety: {
 			TeleportUnavailable: Teleportation is temporarily unavailable in multiplayer.
 			SnatcherProgressUnavailable: Soul collection is temporarily unavailable in multiplayer.
@@ -1135,467 +1135,467 @@ Mods: {
 		Buffs: {
 			Akumu: {
 				DisplayName: Akumu
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Akumu.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Akumu.Description
 			}
 
 			AntiBuff: {
 				DisplayName: Anti Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.AntiBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.AntiBuff.Description
 			}
 
 			ArmorDestruction: {
 				DisplayName: Armor Destruction
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ArmorDestruction.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ArmorDestruction.Description
 			}
 
 			Banned: {
 				DisplayName: Banned
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Banned.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Banned.Description
 			}
 
 			BastScroll: {
 				DisplayName: Bast Scroll
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.BastScroll.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.BastScroll.Description
 			}
 
 			BattleComb: {
 				DisplayName: Battle Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.BattleComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.BattleComb.Description
 			}
 
 			BigBirdLamp: {
 				DisplayName: Big Bird Lamp
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.BigBirdLamp.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.BigBirdLamp.Description
 			}
 
 			Blurring: {
 				DisplayName: Blurring
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Blurring.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Blurring.Description
 			}
 
 			BuilderComb: {
 				DisplayName: Builder Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.BuilderComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.BuilderComb.Description
 			}
 
 			CalamityComb: {
 				DisplayName: Calamity Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.CalamityComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.CalamityComb.Description
 			}
 
 			ChaosState: {
 				DisplayName: Chaos State
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ChaosState.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ChaosState.Description
 			}
 
 			CloakOfFear: {
 				DisplayName: Cloak Of Fear
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.CloakOfFear.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.CloakOfFear.Description
 			}
 
 			CloakOfFearDebuff: {
 				DisplayName: Cloak Of Fear Debuff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.CloakOfFearDebuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.CloakOfFearDebuff.Description
 			}
 
 			Corrosion: {
 				DisplayName: Corrosion
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Corrosion.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Corrosion.Description
 			}
 
 			CrimsonSoda: {
 				DisplayName: Crimson Soda
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.CrimsonSoda.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.CrimsonSoda.Description
 			}
 
 			CurseOfLight: {
 				DisplayName: Curse Of Light
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.CurseOfLight.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.CurseOfLight.Description
 			}
 
 			DemonSlayer: {
 				DisplayName: Demon Slayer
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.DemonSlayer.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.DemonSlayer.Description
 			}
 
 			Devilsknife: {
 				DisplayName: Devilsknife
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Devilsknife.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Devilsknife.Description
 			}
 
 			DiscordBuff: {
 				DisplayName: Discord Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.DiscordBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.DiscordBuff.Description
 			}
 
 			Drainer: {
 				DisplayName: Drainer
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Drainer.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Drainer.Description
 			}
 
 			Electrocute: {
 				DisplayName: Electrocute
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Electrocute.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Electrocute.Description
 			}
 
 			EvilPresence: {
 				DisplayName: Evil Presence
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.EvilPresence.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.EvilPresence.Description
 			}
 
 			ExecutionersEyes: {
 				DisplayName: Executioners Eyes
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ExecutionersEyes.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ExecutionersEyes.Description
 			}
 
 			Exhausted: {
 				DisplayName: Exhausted
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Exhausted.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Exhausted.Description
 			}
 
 			ExplorerComb: {
 				DisplayName: Explorer Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ExplorerComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ExplorerComb.Description
 			}
 
 			ExplorersBrew: {
 				DisplayName: Explorers Brew
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ExplorersBrew.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ExplorersBrew.Description
 			}
 
 			FishingComb: {
 				DisplayName: Fishing Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.FishingComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.FishingComb.Description
 			}
 
 			Fortitude: {
 				DisplayName: Fortitude
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Fortitude.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Fortitude.Description
 			}
 
 			GreaterDangersense: {
 				DisplayName: Greater Dangersense
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.GreaterDangersense.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.GreaterDangersense.Description
 			}
 
 			GrimReaper: {
 				DisplayName: Grim Reaper
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.GrimReaper.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.GrimReaper.Description
 			}
 
 			GuarantCrit: {
 				DisplayName: Guarant Crit
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.GuarantCrit.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.GuarantCrit.Description
 			}
 
 			Hate: {
 				DisplayName: Hate
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Hate.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Hate.Description
 			}
 
 			HoloprojectorCorruption: {
 				DisplayName: Holoprojector Corruption
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorCorruption.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorCorruption.Description
 			}
 
 			HoloprojectorCrimson: {
 				DisplayName: Holoprojector Crimson
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorCrimson.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorCrimson.Description
 			}
 
 			HoloprojectorDesert: {
 				DisplayName: Holoprojector Desert
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorDesert.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorDesert.Description
 			}
 
 			HoloprojectorDungeon: {
 				DisplayName: Holoprojector Dungeon
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorDungeon.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorDungeon.Description
 			}
 
 			HoloprojectorHallowed: {
 				DisplayName: Holoprojector Hallowed
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorHallowed.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorHallowed.Description
 			}
 
 			HoloprojectorJungle: {
 				DisplayName: Holoprojector Jungle
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorJungle.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorJungle.Description
 			}
 
 			HoloprojectorOcean: {
 				DisplayName: Holoprojector Ocean
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorOcean.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorOcean.Description
 			}
 
 			HoloprojectorSnow: {
 				DisplayName: Holoprojector Snow
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorSnow.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorSnow.Description
 			}
 
 			HoloprojectorSpace: {
 				DisplayName: Holoprojector Space
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.HoloprojectorSpace.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.HoloprojectorSpace.Description
 			}
 
 			IField: {
 				DisplayName: I Field
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.IField.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.IField.Description
 			}
 
 			IlluminatiCooldown: {
 				DisplayName: Illuminati Cooldown
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.IlluminatiCooldown.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.IlluminatiCooldown.Description
 			}
 
 			IlluminatiHeal: {
 				DisplayName: Illuminati Heal
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.IlluminatiHeal.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.IlluminatiHeal.Description
 			}
 
 			Infested: {
 				DisplayName: Infested
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Infested.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Infested.Description
 			}
 
 			Judgement: {
 				DisplayName: Judgement
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Judgement.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Judgement.Description
 			}
 
 			JustitiaPale: {
 				DisplayName: Justitia Pale
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.JustitiaPale.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.JustitiaPale.Description
 			}
 
 			LaserBattery: {
 				DisplayName: Laser Battery
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.LaserBattery.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.LaserBattery.Description
 			}
 
 			LittleWitchMonster: {
 				DisplayName: Little Witch Monster
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.LittleWitchMonster.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.LittleWitchMonster.Description
 			}
 
 			LongInvincible: {
 				DisplayName: Long Invincible
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.LongInvincible.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.LongInvincible.Description
 			}
 
 			Madness: {
 				DisplayName: Madness
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Madness.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Madness.Description
 			}
 
 			MageComb: {
 				DisplayName: Mage Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.MageComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.MageComb.Description
 			}
 
 			MindBurn: {
 				DisplayName: Mind Burn
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.MindBurn.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.MindBurn.Description
 			}
 
 			MysticAmulet: {
 				DisplayName: Mystic Amulet
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.MysticAmulet.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.MysticAmulet.Description
 			}
 
 			NinjaSkill: {
 				DisplayName: Ninja Skill
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.NinjaSkill.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.NinjaSkill.Description
 			}
 
 			NULL: {
 				DisplayName: N U L L
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.NULL.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.NULL.Description
 			}
 
 			NULLCD: {
 				DisplayName: N U L L C D
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.NULLCD.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.NULLCD.Description
 			}
 
 			OnyxSoda: {
 				DisplayName: Onyx Soda
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.OnyxSoda.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.OnyxSoda.Description
 			}
 
 			Patience: {
 				DisplayName: Patience
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Patience.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Patience.Description
 			}
 
 			Petrified: {
 				DisplayName: Petrified
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Petrified.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Petrified.Description
 			}
 
 			PinkGoldSoda: {
 				DisplayName: Pink Gold Soda
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.PinkGoldSoda.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.PinkGoldSoda.Description
 			}
 
 			Poro: {
 				DisplayName: Poro
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Poro.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Poro.Description
 			}
 
 			ProjCounter: {
 				DisplayName: Proj Counter
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ProjCounter.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ProjCounter.Description
 			}
 
 			RainbowFlaskBuff: {
 				DisplayName: Rainbow Flask Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.RainbowFlaskBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.RainbowFlaskBuff.Description
 			}
 
 			RangerComb: {
 				DisplayName: Ranger Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.RangerComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.RangerComb.Description
 			}
 
 			SapphireSoda: {
 				DisplayName: Sapphire Soda
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.SapphireSoda.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.SapphireSoda.Description
 			}
 
 			ShieldofSpring: {
 				DisplayName: Shieldof Spring
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ShieldofSpring.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ShieldofSpring.Description
 			}
 
 			Slowness: {
 				DisplayName: Slowness
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Slowness.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Slowness.Description
 			}
 
 			Snatcher: {
 				DisplayName: Snatcher
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Snatcher.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Snatcher.Description
 			}
 
 			StationUltimaBuff: {
 				DisplayName: Station Ultima Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.StationUltimaBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.StationUltimaBuff.Description
 			}
 
 			SummonerComb: {
 				DisplayName: Summoner Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.SummonerComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.SummonerComb.Description
 			}
 
 			Sunshine: {
 				DisplayName: Sunshine
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Sunshine.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Sunshine.Description
 			}
 
 			SymbDef: {
 				DisplayName: Symb Def
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.SymbDef.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.SymbDef.Description
 			}
 
 			SymbOff: {
 				DisplayName: Symb Off
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.SymbOff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.SymbOff.Description
 			}
 
 			SymbolOfPain: {
 				DisplayName: Symbol Of Pain
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.SymbolOfPain.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.SymbolOfPain.Description
 			}
 
 			TankComb: {
 				DisplayName: Tank Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TankComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TankComb.Description
 			}
 
 			ThoriumComb: {
 				DisplayName: Thorium Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.ThoriumComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.ThoriumComb.Description
 			}
 
 			TitanSkin: {
 				DisplayName: Titan Skin
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TitanSkin.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TitanSkin.Description
 			}
 
 			TrapsBuff: {
 				DisplayName: Traps Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TrapsBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TrapsBuff.Description
 			}
 
 			TrueAkumu: {
 				DisplayName: True Akumu
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TrueAkumu.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TrueAkumu.Description
 			}
 
 			TrueAkumuAttack: {
 				DisplayName: True Akumu Attack
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TrueAkumuAttack.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TrueAkumuAttack.Description
 			}
 
 			TrueDiscordBuff: {
 				DisplayName: True Discord Buff
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TrueDiscordBuff.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TrueDiscordBuff.Description
 			}
 
 			TrueUganda: {
 				DisplayName: True Uganda
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TrueUganda.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TrueUganda.Description
 			}
 
 			Turret: {
 				DisplayName: Turret
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Turret.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Turret.Description
 			}
 
 			Twilight: {
 				DisplayName: Twilight
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Twilight.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Twilight.Description
 			}
 
 			TwilightBoost: {
 				DisplayName: Twilight Boost
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TwilightBoost.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TwilightBoost.Description
 			}
 
 			TwilightCD: {
 				DisplayName: Twilight C D
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.TwilightCD.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.TwilightCD.Description
 			}
 
 			UgandanWarrior: {
 				DisplayName: Ugandan Warrior
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.UgandanWarrior.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.UgandanWarrior.Description
 			}
 
 			UniversalComb: {
 				DisplayName: Universal Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.UniversalComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.UniversalComb.Description
 			}
 
 			VanTankComb: {
 				DisplayName: Van Tank Comb
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.VanTankComb.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.VanTankComb.Description
 			}
 
 			WatcherCrystal: {
 				DisplayName: Watcher Crystal
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.WatcherCrystal.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.WatcherCrystal.Description
 			}
 
 			Yui: {
 				DisplayName: Yui
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.Yui.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.Yui.Description
 			}
 
 			YuiS: {
 				DisplayName: Yui S
-				Description: Mods.AlchemistNPCRebornAgain.Buffs.YuiS.Description
+				Description: Mods.AlchemistNPCReforged.Buffs.YuiS.Description
 			}
 		}
 
@@ -4974,19 +4974,19 @@ Mods: {
 				DisplayName: Alchemist
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Alchemist.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Alchemist.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -4997,19 +4997,19 @@ Mods: {
 				DisplayName: Architect
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Architect.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Architect.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5020,19 +5020,19 @@ Mods: {
 				DisplayName: Brewer
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Brewer.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Brewer.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5043,19 +5043,19 @@ Mods: {
 				DisplayName: Jeweler
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Jeweler.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Jeweler.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5066,19 +5066,19 @@ Mods: {
 				DisplayName: Musician
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Musician.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Musician.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5089,19 +5089,19 @@ Mods: {
 				DisplayName: Operator
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Operator.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Operator.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5112,19 +5112,19 @@ Mods: {
 				DisplayName: Tinkerer
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.Tinkerer.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.Tinkerer.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 
@@ -5135,19 +5135,19 @@ Mods: {
 				DisplayName: Young Brewer
 
 				TownNPCMood: {
-					Content: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.Content}"
-					NoHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.NoHome}"
-					FarFromHome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.FarFromHome}"
-					LoveSpace: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LoveSpace}"
-					DislikeCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.DislikeCrowded}"
-					HateCrowded: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.HateCrowded}"
-					LoveBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LoveBiome}"
-					LikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LikeBiome}"
-					DislikeBiome: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.DislikeBiome}"
-					LoveNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LoveNPC}"
-					LikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LikeNPC}"
-					DislikeNPC: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.DislikeNPC}"
-					LikeNPC_Princess: "{$Mods.AlchemistNPCRebornAgain.TownNPCMood.YoungBrewer.LikeNPC_Princess}"
+					Content: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.Content}"
+					NoHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.NoHome}"
+					FarFromHome: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.FarFromHome}"
+					LoveSpace: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LoveSpace}"
+					DislikeCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.DislikeCrowded}"
+					HateCrowded: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.HateCrowded}"
+					LoveBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LoveBiome}"
+					LikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LikeBiome}"
+					DislikeBiome: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.DislikeBiome}"
+					LoveNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LoveNPC}"
+					LikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LikeNPC}"
+					DislikeNPC: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.DislikeNPC}"
+					LikeNPC_Princess: "{$Mods.AlchemistNPCReforged.TownNPCMood.YoungBrewer.LikeNPC_Princess}"
 					Princess_LovesNPC: I like {NPCName}.
 				}
 

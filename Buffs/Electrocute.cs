@@ -33,16 +33,16 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.NPCs;
 using Terraria.Localization;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 
-namespace AlchemistNPCRebornAgain.Buffs
+namespace AlchemistNPCReforged.Buffs
 {
 	public class Electrocute : ModBuff
 	{

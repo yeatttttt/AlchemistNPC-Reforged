@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Materials
+namespace AlchemistNPCReforged.Items.Materials
 {
 	public class MasksBundle : ModItem
 	{
@@ -27,7 +27,7 @@ namespace AlchemistNPCRebornAgain.Items.Materials
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.KingSlimeMask, 1);
 			recipe.AddIngredient(ItemID.EyeMask, 1);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMask");
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMask");
 			recipe.AddIngredient(ItemID.BeeMask, 1);
 			recipe.AddIngredient(ItemID.SkeletronMask, 1);
 			recipe.AddIngredient(ItemID.FleshMask, 1);
@@ -37,7 +37,7 @@ namespace AlchemistNPCRebornAgain.Items.Materials
 			recipe.AddIngredient(ItemID.PlanteraMask, 1);
 			recipe.AddIngredient(ItemID.GolemMask, 1);
 			recipe.AddIngredient(ItemID.DukeFishronMask, 1);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:CultistMask");
+			recipe.AddRecipeGroup("AlchemistNPCReforged:CultistMask");
 			recipe.AddIngredient(ItemID.BossMaskMoonlord, 1);
 			recipe.AddTile(TileID.LunarCraftingStation);
 			recipe.Register();

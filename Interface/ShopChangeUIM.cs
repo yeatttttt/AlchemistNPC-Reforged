@@ -12,11 +12,11 @@ using Terraria.Audio;
 using System;
 using Terraria.ID;
 using System.Linq;
-using AlchemistNPCRebornAgain.ExternalHelpers;
-using AlchemistNPCRebornAgain.NPCs;
+using AlchemistNPCReforged.ExternalHelpers;
+using AlchemistNPCReforged.NPCs;
 using ReLogic.Content;
 
-namespace AlchemistNPCRebornAgain.Interface
+namespace AlchemistNPCReforged.Interface
 {
    class ShopChangeUIM : UIState
     {
@@ -123,7 +123,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked1(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Musician.S1 = true;
                 Musician.S2 = false;
@@ -136,7 +136,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked2(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Musician.S1 = false;
                 Musician.S2 = true;
@@ -149,7 +149,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void PlayButtonClicked3(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Musician.S1 = false;
                 Musician.S2 = false;
@@ -162,7 +162,7 @@ namespace AlchemistNPCRebornAgain.Interface
 		
 		private void PlayButtonClicked4(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Musician.S1 = false;
                 Musician.S2 = false;
@@ -175,7 +175,7 @@ namespace AlchemistNPCRebornAgain.Interface
 		
 		private void PlayButtonClicked5(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 Musician.S1 = false;
                 Musician.S2 = false;
@@ -188,7 +188,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void CloseButtonClicked(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (Main.GameUpdateCount - timeStart >= AlchemistNPCRebornAgain.modConfiguration.ShopChangeDelay)
+            if (Main.GameUpdateCount - timeStart >= AlchemistNPCReforged.modConfiguration.ShopChangeDelay)
             {
                 SoundEngine.PlaySound(SoundID.MenuOpen);
                 visible = false;

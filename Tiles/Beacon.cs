@@ -1,5 +1,5 @@
 ﻿using System;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -10,7 +10,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ObjectData;
 using Terraria.DataStructures;
 
-namespace AlchemistNPCRebornAgain.Tiles
+namespace AlchemistNPCReforged.Tiles
 {
 	public class Beacon : ModTile
 	{
@@ -38,7 +38,7 @@ namespace AlchemistNPCRebornAgain.Tiles
 		
 		public override bool CanPlace (int i, int j)
 		{
-			Mod mod = ModLoader.GetMod("AlchemistNPCRebornAgain");
+			Mod mod = ModLoader.GetMod("AlchemistNPCReforged");
 			for (int x = 0; x < Main.tile.Width; ++x)
 			{
 				for (int y = 0; y < Main.tile.Height; ++y)

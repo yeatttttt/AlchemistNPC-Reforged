@@ -1,9 +1,9 @@
 ﻿using System;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria;
 using Terraria.ModLoader;
 
-namespace AlchemistNPCRebornAgain.ExternalHelpers
+namespace AlchemistNPCReforged.ExternalHelpers
 {
 
     public static class AlchemistHelper

@@ -7,9 +7,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
-using AlchemistNPCRebornAgain.Items.Weapons;
+using AlchemistNPCReforged.Items.Weapons;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
 	public class DBD : ModProjectile
 	{
@@ -52,7 +52,7 @@ namespace AlchemistNPCRebornAgain.Projectiles
 		
 		public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
 		{
-			AlchemistNPCRebornAgain.DTH++;
+			AlchemistNPCReforged.DTH++;
 		}
 	}
 }

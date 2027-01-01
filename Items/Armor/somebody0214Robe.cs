@@ -3,7 +3,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using Terraria.ID;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Body)]
 	class somebody0214Robe : ModItem

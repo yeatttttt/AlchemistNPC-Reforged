@@ -4,7 +4,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Placeable
+namespace AlchemistNPCReforged.Items.Placeable
 {
 	public class Beacon : ModItem
 	{
@@ -31,7 +31,7 @@ namespace AlchemistNPCRebornAgain.Items.Placeable
 			recipe.AddIngredient(ItemID.CursedFlame, 15);
 			recipe.AddIngredient(ItemID.SoulofLight, 10);
 			recipe.AddIngredient(ItemID.SoulofNight, 10);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 15);
 			recipe.AddTile(TileID.MythrilAnvil);
 			recipe.Register();
 			recipe = CreateRecipe();
@@ -40,7 +40,7 @@ namespace AlchemistNPCRebornAgain.Items.Placeable
 			recipe.AddIngredient(ItemID.Ichor, 15);
 			recipe.AddIngredient(ItemID.SoulofLight, 10);
 			recipe.AddIngredient(ItemID.SoulofNight, 10);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:Tier3Bar", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:Tier3Bar", 15);
 			recipe.AddTile(TileID.MythrilAnvil);
 			recipe.Register();
 		}

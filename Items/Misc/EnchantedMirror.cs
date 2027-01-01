@@ -29,7 +29,7 @@ using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using static Terraria.ModLoader.ModContent;
  
-namespace AlchemistNPCRebornAgain.Items.Misc
+namespace AlchemistNPCReforged.Items.Misc
 {
     public class EnchantedMirror : ModItem
     {
@@ -54,8 +54,8 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 		{
 			if (player.altFunctionUse == 0)
 			{
-			AlchemistNPCRebornAgain.ppx = player.position.X;
-			AlchemistNPCRebornAgain.ppy = player.position.Y;
+			AlchemistNPCReforged.ppx = player.position.X;
+			AlchemistNPCReforged.ppy = player.position.Y;
 			player.GetModPlayer<TeleportSystem>().DoHomeTeleport();
 			player.AddBuff(BuffID.ChaosState, 300);
 			}
@@ -74,9 +74,9 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 		
 		private static void HandleRecallTeleport(Player player, bool syncData = false)
 		{
-			if (AlchemistNPCRebornAgain.ppx != 0f)
+			if (AlchemistNPCReforged.ppx != 0f)
 			{
-			RunTeleport(player, new Vector2(AlchemistNPCRebornAgain.ppx, AlchemistNPCRebornAgain.ppy), syncData, false);
+			RunTeleport(player, new Vector2(AlchemistNPCReforged.ppx, AlchemistNPCReforged.ppy), syncData, false);
 			}
 			else return;
 		}

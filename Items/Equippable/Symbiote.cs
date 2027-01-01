@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Terraria;
 using Terraria.UI;
 using Terraria.ID;
@@ -10,7 +10,7 @@ using Terraria.Localization;
 using Terraria.Utilities;
 using Microsoft.Xna.Framework;
 
-namespace AlchemistNPCRebornAgain.Items.Equippable
+namespace AlchemistNPCReforged.Items.Equippable
 {
     public class Symbiote : ModItem
     {

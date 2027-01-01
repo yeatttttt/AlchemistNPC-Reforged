@@ -5,7 +5,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ID;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class MagicWand : ModItem
 	{

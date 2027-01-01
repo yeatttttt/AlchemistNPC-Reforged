@@ -6,7 +6,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Notes
+namespace AlchemistNPCReforged.Items.Notes
 {
 	public class InformatingNote : ModItem
 	{

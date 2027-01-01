@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Boosters
+namespace AlchemistNPCReforged.Items.Boosters
 {
 	class EaterOfWorldsBooster : ModItem
 	{

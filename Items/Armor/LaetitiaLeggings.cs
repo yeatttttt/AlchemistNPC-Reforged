@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Armor
+namespace AlchemistNPCReforged.Items.Armor
 {
 	[AutoloadEquip(EquipType.Legs)]
 	public class LaetitiaLeggings : ModItem
@@ -127,8 +127,8 @@ namespace AlchemistNPCRebornAgain.Items.Armor
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.Silk, 20);
 			recipe.AddIngredient(ItemID.Cobweb, 40);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilMush", 10);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilMush", 10);
 			recipe.AddTile(null, "WingoftheWorld");
 			recipe.Register();
 		}

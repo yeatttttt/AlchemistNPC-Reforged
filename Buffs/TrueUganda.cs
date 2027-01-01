@@ -64,12 +64,12 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
 
-namespace AlchemistNPCRebornAgain.Buffs
+namespace AlchemistNPCReforged.Buffs
 {
 	public class TrueUganda : ModBuff
 	{

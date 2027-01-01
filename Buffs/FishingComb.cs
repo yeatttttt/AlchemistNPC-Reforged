@@ -38,7 +38,7 @@ using Terraria.Audio;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -47,7 +47,7 @@ using Terraria.ModLoader.IO;
 using Terraria.GameInput;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Buffs
+namespace AlchemistNPCReforged.Buffs
 {
 	public class FishingComb : ModBuff
 	{

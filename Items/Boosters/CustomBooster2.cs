@@ -7,7 +7,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 
-namespace AlchemistNPCRebornAgain.Items.Boosters
+namespace AlchemistNPCReforged.Items.Boosters
 {
 	class CustomBooster2 : ModItem
 	{
@@ -41,8 +41,8 @@ namespace AlchemistNPCRebornAgain.Items.Boosters
 			recipe.AddIngredient(ItemID.ObsidianSkinPotion, 30);
 			recipe.AddIngredient(ItemID.GillsPotion, 30);
 			recipe.AddIngredient(ItemID.FlipperPotion, 30);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilBar", 8);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:EvilComponent", 15);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilBar", 8);
+			recipe.AddRecipeGroup("AlchemistNPCReforged:EvilComponent", 15);
 			recipe.AddTile(TileID.Anvils);
 			recipe.Register();
 		}

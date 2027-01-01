@@ -1,5 +1,5 @@
 ﻿using System;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -10,7 +10,7 @@ using static Terraria.ModLoader.ModContent;
 using Terraria.ObjectData;
 using Terraria.DataStructures;
 
-namespace AlchemistNPCRebornAgain.Tiles
+namespace AlchemistNPCReforged.Tiles
 {
 	public class Wellcheers : ModTile
 	{

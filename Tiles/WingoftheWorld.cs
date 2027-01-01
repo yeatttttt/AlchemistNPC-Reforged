@@ -1,5 +1,5 @@
 ﻿using System;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged.Extensions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
@@ -10,7 +10,7 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ObjectData;
 
-namespace AlchemistNPCRebornAgain.Tiles
+namespace AlchemistNPCReforged.Tiles
 {
 	public class WingoftheWorld : ModTile
 	{

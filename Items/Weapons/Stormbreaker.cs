@@ -31,11 +31,11 @@ using Terraria;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.ModLoader.IO;
-using AlchemistNPCRebornAgain;
-using AlchemistNPCRebornAgain.Extensions;
+using AlchemistNPCReforged;
+using AlchemistNPCReforged.Extensions;
 using Terraria.WorldBuilding;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class Stormbreaker : ModItem
 	{
@@ -103,7 +103,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		{
 			Recipe recipe = CreateRecipe();
 			recipe.AddIngredient(ItemID.NimbusRod);
-			recipe.AddRecipeGroup("AlchemistNPCRebornAgain:AnyLunarHamaxe");
+			recipe.AddRecipeGroup("AlchemistNPCReforged:AnyLunarHamaxe");
 			recipe.AddIngredient(ItemID.MoltenHamaxe);
 			recipe.AddIngredient(ItemID.MeteorHamaxe);
 			recipe.AddIngredient(ItemID.LivingWoodWand);

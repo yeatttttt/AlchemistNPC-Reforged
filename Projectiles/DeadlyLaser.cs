@@ -8,9 +8,9 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using System;
 using Terraria.GameContent;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 
-namespace AlchemistNPCRebornAgain.Projectiles
+namespace AlchemistNPCReforged.Projectiles
 {
     public class DeadlyLaser : ModProjectile
     {

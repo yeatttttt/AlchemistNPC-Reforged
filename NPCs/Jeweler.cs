@@ -8,12 +8,12 @@ using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
 using System.Collections.Generic;
-using AlchemistNPCRebornAgain.Extensions;
-using AlchemistNPCRebornAgain.ExternalHelpers;
+using AlchemistNPCReforged.Extensions;
+using AlchemistNPCReforged.ExternalHelpers;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
 
-namespace AlchemistNPCRebornAgain.NPCs
+namespace AlchemistNPCReforged.NPCs
 {
     [AutoloadHead]
     public class Jeweler : ModNPC
@@ -65,7 +65,7 @@ namespace AlchemistNPCRebornAgain.NPCs
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
-                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCRebornAgain.Bestiary.Jeweler")
+                new FlavorTextBestiaryInfoElement("Mods.AlchemistNPCReforged.Bestiary.Jeweler")
             });
         }
 
@@ -87,7 +87,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override bool CanTownNPCSpawn(int numTownNPCs)/* tModPorter Suggestion: Copy the implementation of NPC.SpawnAllowed_Merchant in vanilla if you to count money, and be sure to set a flag when unlocked, so you don't count every tick. */
         {
-            if (NPC.downedBoss1 && AlchemistNPCRebornAgain.modConfiguration.JewelerSpawn)
+            if (NPC.downedBoss1 && AlchemistNPCReforged.modConfiguration.JewelerSpawn)
             {
                 return true;
             }
@@ -96,12 +96,12 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override List<string> SetNPCNameList()
         {                                       //NPC names
-            string Carl = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Carl");
-            string John = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.John");
-            string JanMare = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.JanMare");
-            string LuiFransua = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.LuiFransua");
-            string Daniel = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Daniel");
-            string Charley = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.Charley");
+            string Carl = Language.GetTextValue("Mods.AlchemistNPCReforged.Carl");
+            string John = Language.GetTextValue("Mods.AlchemistNPCReforged.John");
+            string JanMare = Language.GetTextValue("Mods.AlchemistNPCReforged.JanMare");
+            string LuiFransua = Language.GetTextValue("Mods.AlchemistNPCReforged.LuiFransua");
+            string Daniel = Language.GetTextValue("Mods.AlchemistNPCReforged.Daniel");
+            string Charley = Language.GetTextValue("Mods.AlchemistNPCReforged.Charley");
 
             return new List<string>() {
                 Carl,
@@ -151,16 +151,16 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override string GetChat()
         {                                           //npc chat
-            string EntryJ1 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ1");
-            string EntryJ2 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ2");
-            string EntryJ3 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ3");
-            string EntryJ4 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ4");
-            string EntryJ5 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ5");
-            string EntryJ6 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ6");
-            string EntryJ7 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ7");
-            string EntryJ8 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ8");
-            string EntryJ9 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ9");
-            string EntryJ10 = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.EntryJ10");
+            string EntryJ1 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ1");
+            string EntryJ2 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ2");
+            string EntryJ3 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ3");
+            string EntryJ4 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ4");
+            string EntryJ5 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ5");
+            string EntryJ6 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ6");
+            string EntryJ7 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ7");
+            string EntryJ8 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ8");
+            string EntryJ9 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ9");
+            string EntryJ10 = Language.GetTextValue("Mods.AlchemistNPCReforged.EntryJ10");
             int Merchant = NPC.FindFirstNPC(NPCID.Merchant);
             if (Merchant >= 0 && Main.rand.Next(5) == 0)
             {
@@ -195,7 +195,7 @@ namespace AlchemistNPCRebornAgain.NPCs
 
         public override void SetChatButtons(ref string button, ref string button2)
         {
-            string ArenaShop = Language.GetTextValue("Mods.AlchemistNPCRebornAgain.ArenaShop");
+            string ArenaShop = Language.GetTextValue("Mods.AlchemistNPCReforged.ArenaShop");
             button = Language.GetTextValue("LegacyInterface.28");
             button2 = ArenaShop;
             if (Main.netMode == NetmodeID.SinglePlayer && FindNoteTrade(Main.LocalPlayer.inventory) != null)

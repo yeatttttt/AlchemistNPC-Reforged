@@ -9,7 +9,7 @@ using Terraria.Localization;
 using Terraria.Utilities;
 using System.Linq;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
 	public class FlaskoftheAlchemist : ModItem
 	{

@@ -6,9 +6,9 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static Terraria.ModLoader.ModContent;
 using Terraria.Localization;
-using AlchemistNPCRebornAgain;
+using AlchemistNPCReforged;
 
-namespace AlchemistNPCRebornAgain.Items.Weapons
+namespace AlchemistNPCReforged.Items.Weapons
 {
     public class DeterminationBlade : ModItem
     {
@@ -39,7 +39,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 
         public override void UpdateInventory(Player player)
         {
-            if (AlchemistNPCRebornAgain.DTH >= 10)
+            if (AlchemistNPCReforged.DTH >= 10)
             {
                 player.AddBuff(Mod.Find<ModBuff>("Hate").Type, 2);
             }
@@ -47,15 +47,15 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 
         public override bool CanUseItem(Player player)
         {
-            if (player.altFunctionUse == 2 && (AlchemistNPCRebornAgain.DTH < 10))
+            if (player.altFunctionUse == 2 && (AlchemistNPCReforged.DTH < 10))
             {
                 return false;
             }
 
-            if (player.altFunctionUse == 2 && (AlchemistNPCRebornAgain.DTH >= 10))
+            if (player.altFunctionUse == 2 && (AlchemistNPCReforged.DTH >= 10))
             {
                 Item.shoot = Mod.Find<ModProjectile>("DTH").Type;
-                AlchemistNPCRebornAgain.DTH = 0;
+                AlchemistNPCReforged.DTH = 0;
             }
 
             if (player.altFunctionUse == 0)
