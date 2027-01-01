@@ -1901,16 +1901,22 @@ namespace AlchemistNPCRebornAgain.Interface
             return false;
         }
 
+        // Forget our lease after native ownership is lost; do not mutate the native UI.
+        internal void Abandon()
+        {
+            owner = null;
+            target = null;
+            targetIndex = -1;
+            targetType = 0;
+        }
+
         internal void Cancel()
         {
             Player player = owner;
             bool ownsContext = IsLocalClient(player) && TargetMatches() &&
                 player.talkNPC == targetIndex && player.sign < 0 && (Main.npcShop == 0 || Main.npcShop == ShopSlot) &&
                 !Main.InReforgeMenu && !Main.hairWindow;
-            owner = null;
-            target = null;
-            targetIndex = -1;
-            targetType = 0;
+            Abandon();
             // Do not close or re-open an unrelated native dialogue/shop.
             if (ownsContext)
             {
