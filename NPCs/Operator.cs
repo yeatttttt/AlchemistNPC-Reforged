@@ -1183,16 +1183,17 @@ namespace AlchemistNPCRebornAgain.NPCs
             AddLegacyCalamityBag(shop, Calamity, "YharonBag", 6, 20, 20000000, "yharon");
             AddLegacyCalamityBag(shop, Calamity, "DraedonTreasureBag", 6, 25, 45000000, "exomechs");
             AddLegacyCalamityBag(shop, Calamity, "SCalBag", 6, 30, 60000000, "supremecalamitas");
-            AddLegacyThoriumBag(shop, ThoriumMod, "ThunderBirdBag", 1, 5, 500000, "TheGrandThunderBird");
-            AddLegacyThoriumBag(shop, ThoriumMod, "JellyFishBag", 1, 15, 750000, "QueenJellyfish");
-            AddLegacyThoriumBag(shop, ThoriumMod, "CountBag", 1, 20, 850000, "Viscount");
-            AddLegacyThoriumBag(shop, ThoriumMod, "GraniteBag", 1, 30, 1000000, "GraniteEnergyStorm");
-            AddLegacyThoriumBag(shop, ThoriumMod, "HeroBag", 1, 30, 1000000, "BuriedChampion");
-            AddLegacyThoriumBag(shop, ThoriumMod, "ScouterBag", 1, 40, 1250000, "StarScouter");
-            AddLegacyThoriumBag(shop, ThoriumMod, "BoreanBag", 2, 5, 1500000, "BoreanStrider", true);
-            AddLegacyThoriumBag(shop, ThoriumMod, "BeholderBag", 2, 10, 2000000, "FallenBeholder", true);
-            AddLegacyThoriumBag(shop, ThoriumMod, "LichBag", 3, 10, 3000000, "Lich", true);
-            AddLegacyThoriumBag(shop, ThoriumMod, "AbyssionBag", 4, 10, 3500000, "ForgottenOne", true);
+            // Canonical item names from Thorium 1.7.3.0 metadata (tML 2026.10.3.1), not LegacyName aliases.
+            AddLegacyThoriumBag(shop, ThoriumMod, "TheGrandThunderBirdTreasureBag", 1, 5, 500000, "TheGrandThunderBird");
+            AddLegacyThoriumBag(shop, ThoriumMod, "QueenJellyfishTreasureBag", 1, 15, 750000, "QueenJellyfish");
+            AddLegacyThoriumBag(shop, ThoriumMod, "ViscountTreasureBag", 1, 20, 850000, "Viscount");
+            AddLegacyThoriumBag(shop, ThoriumMod, "GraniteEnergyStormTreasureBag", 1, 30, 1000000, "GraniteEnergyStorm");
+            AddLegacyThoriumBag(shop, ThoriumMod, "BuriedChampionTreasureBag", 1, 30, 1000000, "BuriedChampion");
+            AddLegacyThoriumBag(shop, ThoriumMod, "StarScouterTreasureBag", 1, 40, 1250000, "StarScouter");
+            AddLegacyThoriumBag(shop, ThoriumMod, "BoreanStriderTreasureBag", 2, 5, 1500000, "BoreanStrider", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "FallenBeholderTreasureBag", 2, 10, 2000000, "FallenBeholder", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "LichTreasureBag", 3, 10, 3000000, "Lich", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "ForgottenOneTreasureBag", 4, 10, 3500000, "ForgottenOne", true);
             AddLegacyThoriumBag(shop, ThoriumMod, "ThePrimordialsTreasureBag", 4, 50, 5000000, "ThePrimordials", moonLord: true);
             shop.Register();
 
