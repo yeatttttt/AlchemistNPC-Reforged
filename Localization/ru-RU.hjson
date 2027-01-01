@@ -2,7 +2,7 @@ Mods: {
     AlchemistNPCRebornAgain: {
         CasketPrototype: {
             OtherRoutesDisabled: Другие маршруты пока недоступны.
-            MerchantUnavailable: Торговец недоступен. Другие маршруты отключены.
+            RouteUnavailable: Выбранный маршрут недоступен.
             Close: Закрыть
         }
         MultiplayerSafety: {

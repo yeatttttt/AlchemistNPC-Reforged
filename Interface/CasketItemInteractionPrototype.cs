@@ -15,17 +15,17 @@ namespace AlchemistNPCRebornAgain.Interface
 {
     // Dormant fixture-only controller. No item override, global UI host or ModSystem
     // calls this class. Only an explicit validated Casket interaction may create UI;
-    // only selection of the native-tested Merchant route can install a range lease.
+    // Only the two explicit fixture routes can request a range lease; no broader activation.
     internal sealed class CasketItemInteractionPrototype : IDisposable
     {
-        private const string MerchantCallback = "2";
+        private const string MerchantCallback = "2", DemolitionistCallback = "3";
         private const string TextPrefix = "Mods.AlchemistNPCRebornAgain.CasketPrototype.";
         private UserInterface ui;
         private Player owner;
         private Item casket;
         private object world, playerFile;
-        private NPC target;
-        private int targetIndex = -1, casketSlot = -1;
+        private RouteTarget merchant, demolitionist;
+        private int casketSlot = -1;
         private CasketSelector selector;
         private DimensionalCasketRangeProof proof;
         private bool selecting, cancelRequested, disposed, previousEscape;
@@ -33,7 +33,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
         internal bool SelectorVisible => selector != null;
         internal bool HasOwnedShop => proof?.IsOwned == true;
-        internal int DisplayedNpcIndex => targetIndex;
+        internal int DisplayedNpcIndex => merchant?.Index ?? -1;
 
         private static bool ValidItem(Player p, Item item) =>
             Terraria.Program.IsMainThread && !Main.dedServ && !Main.gameMenu &&
@@ -50,10 +50,28 @@ namespace AlchemistNPCRebornAgain.Interface
             ReferenceEquals(Main.ActiveWorldFileData, world) &&
             ReferenceEquals(Main.ActivePlayerFileData, playerFile);
 
-        private bool ExactMerchant() => targetIndex >= 0 && Main.npc != null &&
-            targetIndex < Main.npc.Length && ReferenceEquals(Main.npc[targetIndex], target) &&
-            target != null && target.active && target.friendly && target.townNPC &&
-            target.whoAmI == targetIndex && target.type == NPCID.Merchant;
+        private sealed class RouteTarget
+        {
+            internal readonly string Callback;
+            internal readonly int Type, Index;
+            internal readonly NPC Npc;
+            internal readonly bool Available;
+
+            internal RouteTarget(string callback, int type)
+            {
+                Callback = callback; Type = type;
+                Index = Array.FindIndex(Main.npc, npc => npc != null && npc.active &&
+                    npc.friendly && npc.townNPC && npc.type == type &&
+                    npc.whoAmI >= 0 && npc.whoAmI < Main.npc.Length &&
+                    ReferenceEquals(Main.npc[npc.whoAmI], npc));
+                Npc = Index >= 0 ? Main.npc[Index] : null;
+                Available = Exact() && CasketRouteManifest.TryResolve(Callback, Index, out _, out _);
+            }
+
+            internal bool Exact() => Index >= 0 && Main.npc != null && Index < Main.npc.Length &&
+                ReferenceEquals(Main.npc[Index], Npc) && Npc != null && Npc.active &&
+                Npc.friendly && Npc.townNPC && Npc.whoAmI == Index && Npc.type == Type;
+        }
 
         internal bool TryPresentItem(Player player, Item usedItem)
         {
@@ -70,29 +88,26 @@ namespace AlchemistNPCRebornAgain.Interface
             world = Main.ActiveWorldFileData;
             playerFile = Main.ActivePlayerFileData;
             previousEscape = Main.keyState.IsKeyDown(Keys.Escape);
-            targetIndex = Array.FindIndex(Main.npc, npc => npc != null && npc.active &&
-                npc.friendly && npc.townNPC && npc.type == NPCID.Merchant &&
-                npc.whoAmI >= 0 && npc.whoAmI < Main.npc.Length &&
-                ReferenceEquals(Main.npc[npc.whoAmI], npc));
-            target = targetIndex >= 0 ? Main.npc[targetIndex] : null;
-            bool available = ExactMerchant() &&
-                CasketRouteManifest.TryResolve(MerchantCallback, targetIndex, out _, out _);
+            merchant = new RouteTarget(MerchantCallback, NPCID.Merchant);
+            demolitionist = new RouteTarget(DemolitionistCallback, NPCID.Demolitionist);
             ui = new UserInterface();
-            selector = new CasketSelector(this, usedItem.Name, available);
+            selector = new CasketSelector(this, usedItem.Name, merchant, demolitionist);
             ui.SetState(selector);
             return true;
         }
 
         // This is the precise entry invoked by the real button. The displayed NPC
         // identity and current resolved name must still agree; never fall back to
-        // another Merchant, a different route, an empty native shop or a guessed price.
+        // another vendor, a different route, an empty native shop or a guessed price.
         internal bool TrySelect(UIState displayed, string callbackId)
         {
+            RouteTarget chosen = callbackId == MerchantCallback ? merchant :
+                callbackId == DemolitionistCallback ? demolitionist : null;
             if (!Terraria.Program.IsMainThread || disposed || disposeRequested || selecting ||
-                selector == null || !ReferenceEquals(selector, displayed) || !selector.MerchantAvailable || proof != null || callbackId != MerchantCallback ||
-                !SameContext() || !Idle(owner) || !ExactMerchant() ||
+                selector == null || !ReferenceEquals(selector, displayed) || proof != null ||
+                chosen == null || !chosen.Available || !SameContext() || !Idle(owner) || !chosen.Exact() ||
                 !DimensionalCasketRangeProof.CanBegin ||
-                !CasketRouteManifest.TryResolve(callbackId, targetIndex, out string name, out _))
+                !CasketRouteManifest.TryResolve(chosen.Callback, chosen.Index, out string name, out _))
                 return false;
             selecting = true;
             var session = new DimensionalCasketShopSession();
@@ -100,9 +115,9 @@ namespace AlchemistNPCRebornAgain.Interface
             {
                 // Bind exact item slot and shown NPC, then let the range proof
                 // observe all native writes before arming. No unowned cancel.
-                if (!SameContext() || !ExactMerchant() ||
-                    !DimensionalCasketRangeProof.TryOpenOwned(session, owner, casket, casketSlot, targetIndex,
-                        target, NPCID.Merchant, name, () => SameContext() && ExactMerchant(), out proof, out _))
+                if (!SameContext() || !chosen.Exact() ||
+                    !DimensionalCasketRangeProof.TryOpenOwned(session, owner, casket, casketSlot, chosen.Index,
+                        chosen.Npc, chosen.Type, name, () => SameContext() && chosen.Exact(), out proof, out _))
                 {
                     HideSelector(); ClearContext();
                     return false;
@@ -164,7 +179,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private void ClearContext()
         {
             owner = null; casket = null; world = null; playerFile = null;
-            target = null; targetIndex = -1; casketSlot = -1;
+            merchant = null; demolitionist = null; casketSlot = -1;
         }
 
         internal void CancelSelector(UIState displayed)
@@ -204,23 +219,23 @@ namespace AlchemistNPCRebornAgain.Interface
         {
             private readonly CasketItemInteractionPrototype interaction;
             private readonly string title;
-            private readonly bool merchantAvailable;
-            internal bool MerchantAvailable => merchantAvailable;
+            private readonly RouteTarget merchant, demolitionist;
             private UIPanel panel;
             private UIText status;
 
-            internal CasketSelector(CasketItemInteractionPrototype interaction, string title, bool merchantAvailable)
+            internal CasketSelector(CasketItemInteractionPrototype interaction, string title, RouteTarget merchant, RouteTarget demolitionist)
             {
                 this.interaction = interaction;
                 this.title = title;
-                this.merchantAvailable = merchantAvailable;
+                this.merchant = merchant;
+                this.demolitionist = demolitionist;
             }
 
             public override void OnInitialize()
             {
                 panel = new UIPanel();
                 panel.Width.Set(360f, 0f);
-                panel.Height.Set(185f, 0f);
+                panel.Height.Set(231f, 0f);
                 panel.HAlign = 0.5f;
                 panel.VAlign = 0.35f;
                 panel.BackgroundColor = new Color(73, 94, 171);
@@ -231,32 +246,37 @@ namespace AlchemistNPCRebornAgain.Interface
                 heading.Top.Set(8f, 0f);
                 panel.Append(heading);
 
-                var merchant = new UITextPanel<string>(Lang.GetNPCNameValue(NPCID.Merchant));
-                merchant.Width.Set(260f, 0f);
-                merchant.Height.Set(40f, 0f);
-                merchant.HAlign = 0.5f;
-                merchant.Top.Set(36f, 0f);
-                if (merchantAvailable)
-                    merchant.OnLeftClick += (_, __) =>
-                    {
-                        if (!interaction.TrySelect(this, MerchantCallback) && status != null)
-                            status.SetText(Language.GetTextValue(TextPrefix + "MerchantUnavailable"));
-                    };
-                else merchant.BackgroundColor = Color.DimGray;
-                panel.Append(merchant);
+                AddRoute(merchant, 36f);
+                AddRoute(demolitionist, 82f);
 
-                status = new UIText(Language.GetTextValue(TextPrefix +
-                    (merchantAvailable ? "OtherRoutesDisabled" : "MerchantUnavailable")), 0.75f);
-                status.Top.Set(88f, 0f);
+                status = new UIText(Language.GetTextValue(TextPrefix + "OtherRoutesDisabled"), 0.75f);
+                status.Top.Set(134f, 0f);
                 status.HAlign = 0.5f;
                 panel.Append(status);
                 var close = new UITextPanel<string>(Language.GetTextValue(TextPrefix + "Close"));
                 close.Width.Set(130f, 0f);
                 close.Height.Set(36f, 0f);
                 close.HAlign = 0.5f;
-                close.Top.Set(112f, 0f);
+                close.Top.Set(158f, 0f);
                 close.OnLeftClick += (_, __) => interaction.CancelSelector(this);
                 panel.Append(close);
+            }
+
+            private void AddRoute(RouteTarget route, float top)
+            {
+                var button = new UITextPanel<string>(Lang.GetNPCNameValue(route.Type));
+                button.Width.Set(260f, 0f);
+                button.Height.Set(40f, 0f);
+                button.HAlign = 0.5f;
+                button.Top.Set(top, 0f);
+                if (route.Available)
+                    button.OnLeftClick += (_, __) =>
+                    {
+                        if (!interaction.TrySelect(this, route.Callback) && status != null)
+                            status.SetText(Language.GetTextValue(TextPrefix + "RouteUnavailable"));
+                    };
+                else button.BackgroundColor = Color.DimGray;
+                panel.Append(button);
             }
 
             public override void Update(GameTime gameTime)

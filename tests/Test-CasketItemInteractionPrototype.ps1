@@ -19,7 +19,7 @@ namespace Fixture {
  public class Item{public int type,stack;public string Name="Casket";public bool IsAir=>type<=0||stack<=0;}
  public class DimensionalCasket{}
  public static class ModContent{public static int ItemType<T>()=>101;}
- public static class NPCID{public const int Merchant=17;}
+ public static class NPCID{public const int Merchant=17,Demolitionist=38;}
  public static class NetmodeID{public const int SinglePlayer=0;}
  public class Player{
   public Item[] inventory=Enumerable.Range(0,59).Select(_=>new Item()).ToArray();
@@ -31,7 +31,7 @@ namespace Fixture {
   public static int netMode,npcShop;public static Player LocalPlayer;public static NPC[] npc;
   public static object ActiveWorldFileData,ActivePlayerFileData;public static KeyboardState keyState;
  }
- public static class Lang{public static string GetNPCNameValue(int id)=>"Merchant";}
+ public static class Lang{public static string GetNPCNameValue(int id)=>id==NPCID.Merchant?"Merchant":"Demolitionist";}
  public static class Language{public static string GetTextValue(string key)=>key;}
  public class StyleDimension{public void Set(float a,float b){}}
  public class UIElement{public StyleDimension Width=new StyleDimension(),Height=new StyleDimension(),Top=new StyleDimension();public float HAlign,VAlign;public bool IsMouseHovering; public List<UIElement> Children=new List<UIElement>();public void Append(UIElement e)=>Children.Add(e);}
@@ -45,12 +45,12 @@ namespace Fixture {
  }
  public static class CasketRouteManifest{
   public static bool Available=true;public static int Calls;public static bool TryResolve(string id,int slot,out string name,out int reason){
-   Calls++;name="Terraria/Merchant/Shop";reason=0;return Available&&id=="2"&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==NPCID.Merchant;}
+   Calls++;name=id=="2"?"Terraria/Merchant/Shop":"Terraria/Demolitionist/Shop";reason=0;return Available&&slot>=0&&slot<Main.npc.Length&&((id=="2"&&Main.npc[slot].type==NPCID.Merchant)||(id=="3"&&Main.npc[slot].type==NPCID.Demolitionist));}
  }
  public class DimensionalCasketShopSession{
-  public static int OpenCalls,LastSlot,Abandons;public static Action DuringOpen;
+  public static int OpenCalls,LastSlot,LastType,Abandons;public static string LastName;public static Action DuringOpen;
   public bool TryOpenResolved(Player p,int type,string name,int slot){
-   OpenCalls++;LastSlot=slot;p.talkNPC=slot;Main.npcShop=1;DuringOpen?.Invoke();return true;
+   OpenCalls++;LastSlot=slot;LastType=type;LastName=name;p.talkNPC=slot;Main.npcShop=1;DuringOpen?.Invoke();return true;
   }
   public void Abandon()=>Abandons++;
  }
@@ -139,13 +139,37 @@ namespace Fixture {
     Check(Present(c,p),"first selector for stale callbacks");var old=UserInterface.Current;
     var oldButtons=old.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
     c.Cancel();Check(Present(c,p),"replacement selector");
-    oldButtons[0].Click();oldButtons[1].Click();
+    oldButtons[0].Click();oldButtons[1].Click();oldButtons.Last().Click();
     Check(c.SelectorVisible&&UserInterface.Current!=old,"stale select and close cannot affect replacement");NoShop("stale callbacks no native writes");c.Cancel();
    }
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present exact item slot");
     p.inventory[1]=p.inventory[0];p.inventory[0]=new Item{type=101,stack=1};
     MerchantButton().Click();NoShop("item moved to another slot cannot select");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();
+    Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Demolitionist},new NPC{whoAmI=2,type=NPCID.Demolitionist}};
+    Check(Present(c,p),"present both eligible routes");
+    var buttons=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
+    Check(buttons.Length==3&&buttons[1].Text=="Demolitionist"&&buttons[1].ClickHandlers==1,"exact second named route enabled");
+    buttons[1].Click();
+    Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==1&&DimensionalCasketShopSession.LastType==NPCID.Demolitionist&&DimensionalCasketShopSession.LastName=="Terraria/Demolitionist/Shop","selected route resolves exact named shop and target");
+    c.Cancel();Check(!c.HasOwnedShop&&p.talkNPC<0,"second route closes through owned path");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present without demolitionist");
+    var second=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ElementAt(1);
+    Check(second.ClickHandlers==0,"missing demolitionist disabled");
+    Main.npc[1].type=NPCID.Demolitionist;Check(!c.TrySelect(UserInterface.Current,"3"),"new target cannot enable stale disabled route");NoShop("missing route never falls back to merchant");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();
+    Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Demolitionist},new NPC{whoAmI=2,type=NPCID.Demolitionist}};
+    Check(Present(c,p),"present for stale demolitionist");
+    Main.npc[1]=new NPC{whoAmI=1,type=NPCID.Demolitionist};
+    Check(!c.TrySelect(UserInterface.Current,"3"),"replacement same-slot demolitionist denied");NoShop("no cross-route or second same-type fallback");
+    Check(c.TrySelect(UserInterface.Current,"2")&&DimensionalCasketShopSession.LastType==NPCID.Merchant,"independent explicit merchant route remains available");c.Cancel();
    }
    return checks;
   }

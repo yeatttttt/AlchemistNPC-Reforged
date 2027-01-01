@@ -2,7 +2,7 @@ Mods: {
 	AlchemistNPCRebornAgain: {
 		CasketPrototype: {
 			OtherRoutesDisabled: Other routes unavailable in this prototype.
-			MerchantUnavailable: Merchant unavailable. Other routes disabled.
+			RouteUnavailable: Selected route unavailable.
 			Close: Close
 		}
 		MultiplayerSafety: {
