@@ -15,7 +15,7 @@ Reforged is a work-in-progress restoration of the full AlchemistNPC mod. The goa
 
 ## Development progress
 
-The [restoration draft](https://github.com/yeatttttt/AlchemistNPCRebornAgain/pull/1) contains source fixes under review. Examples include:
+The [restoration draft](https://github.com/yeatttttt/AlchemistNPC-Reforged/pull/1) contains source fixes under review. Examples include:
 
 | Area | Work completed in the development branch |
 | --- | --- |
@@ -27,7 +27,7 @@ Source-level checks and isolated single-player tests have been performed for sel
 
 ## Reports and restoration requests
 
-Use the repository's issue tracker when it is open for reports. A useful report includes:
+We welcome bug reports and restoration requests in [GitHub Issues](https://github.com/yeatttttt/AlchemistNPC-Reforged/issues). Choose the relevant template. A useful report includes:
 
 1. The affected mod and a link to its official source or Workshop page.
 2. The Terraria, tModLoader and mod versions, plus any relevant optional mods.
