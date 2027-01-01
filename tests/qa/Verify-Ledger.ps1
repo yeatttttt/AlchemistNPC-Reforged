@@ -25,4 +25,10 @@ if(@($optional|Where-Object family -eq PaperTube).Count -ne 28 -or @($optional|W
 if(@($bags|Where-Object compatibility_target -eq Vanilla).Count -ne 15 -or @($bags|Where-Object compatibility_target -eq CalamityMod).Count -ne 25 -or @($bags|Where-Object compatibility_target -eq ThoriumMod).Count -ne 11){throw 'Operator offer coverage mismatch'}
 $build=& git @gitArgs show "$commit`:build.txt"
 if($LASTEXITCODE -ne 0 -or ($build -join "`n") -notmatch '(?m)^buildIgnore\s*=.*\btests/\*'){throw 'QA files must stay excluded from packages'}
-Write-Output 'LEDGER_INVENTORY_PASS legacy=733 current=729 mapped_rows=749 shops=35 casket_disabled=50 optional_loot=72 legacy_bag_offers=51; metadata consistency only, not functional QA'
+$recipes=@(Import-Csv -Delimiter "`t" -LiteralPath (Join-Path $PSScriptRoot 'recipe-registrations.tsv'))
+$recipePaths=@($recipes.current_path|Sort-Object -Unique -CaseSensitive)
+$recipeKeys=@($recipes|ForEach-Object {"$($_.current_path):$($_.ordinal)"}|Sort-Object -Unique -CaseSensitive)
+$lexical=@(& git @gitArgs grep -l AddRecipes $commit -- '*.cs' | ForEach-Object {$_.Substring($commit.Length+1)})
+if($LASTEXITCODE -ne 0 -or $lexical.Count -ne 177 -or $recipes.Count -ne 199 -or $recipeKeys.Count -ne 199 -or $recipePaths.Count -ne 176 -or (Compare-Object @($lexical|Where-Object {$_ -ne 'Items/ThoriumCombination.cs'}|Sort-Object -CaseSensitive) $recipePaths -CaseSensitive)){throw 'Recipe registration worklist mismatch'}
+if(@($recipes|Where-Object {$_.output -eq '' -or $_.output_stack -notmatch '^[1-9][0-9]*$' -or $_.register_line -notmatch '^[1-9][0-9]*$'}).Count -ne 0 -or @($recipes|Where-Object mapping_status -like 'original recipe tuple matched*').Count -ne 20 -or @($recipes|Where-Object mapping_status -like 'confirmed original mismatch*').Count -ne 3){throw 'Recipe metadata/evidence mismatch'}
+Write-Output 'LEDGER_INVENTORY_PASS legacy=733 current=729 mapped_rows=749 shops=35 casket_disabled=50 optional_loot=72 legacy_bag_offers=51 recipe_sites=199; metadata consistency only, not functional QA'
