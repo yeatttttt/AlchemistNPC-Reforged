@@ -229,9 +229,21 @@ namespace AlchemistNPCRebornAgain.NPCs
                 .AddModItemToShop<BuilderCombination>(35000)
                 .AddModItemToShop<ExplorerCombination>(80000)
                 .AddModItemToShop<SummonerCombination>(30000)
-                .AddModItemToShop<FishingCombination>(100000, () => Main.player[Main.myPlayer].anglerQuestsFinished >= 1)
-                .AddModItemToShop<ThoriumCombination>(250000, () => NPC.downedMechBossAny && ThoriumMod != null)
-                .AddModItemToShop<CalamityCombination>(200000, () => Main.hardMode && Calamity != null)
+                .AddModItemToShop<FishingCombination>(100000, () => Main.player[Main.myPlayer].anglerQuestsFinished >= 5);
+
+            // These own items are not registered when the corresponding optional mod is absent.
+            if (ThoriumMod != null)
+            {
+                int thoriumType = ItemType<ThoriumCombination>();
+                if (thoriumType > 0)
+                    shop.Add(new Item(thoriumType) { shopCustomPrice = 300000 }, Condition.DownedMechBossAny);
+            }
+            if (Calamity != null)
+            {
+                int calamityType = ItemType<CalamityCombination>();
+                if (calamityType > 0)
+                    shop.Add(new Item(calamityType) { shopCustomPrice = 350000 }, Condition.DownedGolem);
+            }
             // IMPLEMENT WHEN WEAKREFERENCES FIXED
             /*
             if (ModLoader.GetMod("MorePotions") != null)
@@ -245,7 +257,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
             */
                 //.AddModItemToShop<SpiritCombination>(250000, () => NPC.downedMechBossAny && SpiritMod != null)
-                .AddModItemToShop<UniversalCombination>(500000, () => NPC.downedMoonlord)
+            shop.AddModItemToShop<UniversalCombination>(500000, () => NPC.downedMoonlord)
                 .AddModItemToShop(ThoriumMod, "FrostCoatingItem", 5000, () => NPC.downedBoss3)
                 .AddModItemToShop(ThoriumMod, "ToxicCoatingItem", 2500, () => NPC.downedBoss3)
                 .AddModItemToShop(ThoriumMod, "GasContainer", 200, () => Main.hardMode)
