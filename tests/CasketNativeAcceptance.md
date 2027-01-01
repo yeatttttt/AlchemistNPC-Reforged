@@ -63,7 +63,7 @@ Native acceptance source `f59760a25a8a8fb287a4b2fa917e7ec33e987540`, diagnostic 
 
 No purchases, physical Escape, gamepad navigation, or other DPI/language layouts tested in this batch. No production activation, multiplayer or Workshop publication. Eleven standard vanilla routes have separately scoped native open/close acceptance; remaining legacy routes are not implied to work.
 
-## Final six ordinary vanilla route candidates (native pending)
+## Final six ordinary vanilla routes
 
 All remaining ordinary vanilla shop callbacks are direct NPC-existence checks and exact vanilla shop index selections in the pinned legacy UI blob; their default modern registrations are confirmed in the same pinned `NPCShopDatabase`. Goblin Tinkerer shop is not reforge (7R) and Stylist shop is not hairstyling (16R). The latter two special actions remain explicitly unsupported; neither is a named ordinary shop. No Nurse shop callback exists in the original; no added vendor or fallback.
 
@@ -76,4 +76,18 @@ All remaining ordinary vanilla shop callbacks are direct NPC-existence checks an
 | 16 | Stylist | 18 | Terraria/Stylist/Shop | [996](https://github.com/VVV101/AlchemistNPC/blob/96065b4863d06890ba0a6314688b7ae5de203125/Interface/DimensionalCasketUI.cs#L996) |
 | 17 | PartyGirl | 13 | Terraria/PartyGirl/Shop | [1035](https://github.com/VVV101/AlchemistNPC/blob/96065b4863d06890ba0a6314688b7ae5de203125/Interface/DimensionalCasketUI.cs#L1035) |
 
-Fixed allowlist now covers all 17 ordinary original vanilla shops; 33 other legacy callbacks (2 special, 31 mod) remain unimplemented in the fixture. The same guard refuses absent/empty/invalid registered shops, stale exact NPC/slot/selection, and no broad fallback. Fixed two-column layout expands to 9 rows (570×553 logical), centered final odd button, separate status/Close; mocked geometry confirms conservative 800×720 logical bounds and no button overlaps. No paging needed at that logical size; actual smaller-window / DPI behavior still requires visual proof. Controller 222, range 193, session 79, manifest 313 mocked checks PASS; pinned build of 732 sources succeeded. The six added routes remain native pending, and the 17-route selector is not activated.
+Fixed allowlist now covers all 17 ordinary original vanilla shops; 33 other legacy callbacks (2 special, 31 mod) remain unimplemented in the fixture. The same guard refuses absent/empty/invalid registered shops, stale exact NPC/slot/selection, and no broad fallback. Fixed two-column layout expands to 9 rows (570×553 logical), centered final odd button, separate status/Close; mocked geometry confirms conservative 800×720 logical bounds and no button overlaps. No paging needed at that logical size; actual smaller-window / DPI behavior still requires visual proof. Controller 222, range 193, session 79, manifest 313 mocked checks PASS; pinned build of 732 sources succeeded. The six added routes receive native acceptance below; the 17-route selector remains dormant.
+
+
+Native acceptance source `5cfa2722a963516d771135399738ef16e7ba774b`, diagnostic package SHA-256 `42124FE853C37BBBD258C6F77989772737CEAB65EA177F6D6B0A2FD7FCF07135` (733 sources including local diagnostic only; emit pass). One isolated single-player Expert session completed the six routes in sequence. Actual rendered seventeen-route selector had nine rows at 2560×1392 window size (engine client 2560×1369); all seventeen vendor labels, status and Close were legible and unclipped, eleven absent vendors gray and six present vendors enabled, final Party Girl button centered. Physical held-item and selector clicks each opened the exact named native shop, vendor distance >1600 pixels, and confirmed three unconditional pinned stock markers:
+
+- Goblin Tinkerer: Rocket Boots, Ruler, Tinkerer's Workshop.
+- Pirate: Cannon, Cannonball, Pirate Hat.
+- Clothier: Black Thread, Pink Thread, Familiar Wig.
+- Truffle: Mushroom Cap, Strange Glowing Mushroom, My Son.
+- Stylist: Hair Dye Remover, Depth Hair Dye, Wilson Beard Short.
+- Party Girl: Beach Ball, Confetti Gun, Smoke Bomb.
+
+No world progression forced to expose gated stock. Each of six physical map open/return cycles closed native shop (`talk=-1 shop=0 inventory=False`) and released owned lease/hook. Exact stale UIState tokens could neither select nor cancel their replacement. Exact Casket instance, coins and remainder of inventory unchanged. Final `ACTUAL_VANILLA_BATCH_DONE checks=71` PASS, six `CASKET_BATCH_CLOSE_PASS` markers. Disposable inventory/state restored, normal client exit verified; ordinary profile config/input/enabled-file hashes and times and Mods-directory modification time matched pre-run metadata.
+
+All seventeen ordinary original vanilla shops now have separately scoped native open/close evidence; only Merchant has the prior actual purchase/debit evidence. This final batch did not purchase, test physical Escape, gamepad navigation or other DPI/language layouts. The two special vanilla callbacks and thirty-one mod callback routes remain unsupported by the dormant fixture. No production activation, multiplayer or Workshop publication.
