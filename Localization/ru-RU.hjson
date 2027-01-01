@@ -1,5 +1,11 @@
 Mods: {
     AlchemistNPCReforged: {
+        CasketPrototype: {
+            OtherRoutesDisabled: ╨Ф╤А╤Г╨│╨╕╨╡ ╨╝╨░╤А╤И╤А╤Г╤В╤Л ╨┐╨╛╨║╨░ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╜╤Л.
+            RouteUnavailable: ╨Т╤Л╨▒╤А╨░╨╜╨╜╤Л╨╣ ╨╝╨░╤А╤И╤А╤Г╤В ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜.
+            ArchitectTorch: "╨Р╤А╤Е╨╕╤В╨╡╨║╤В╨╛╤А: ╨д╨░╨║╨╡╨╗╤Л"
+            Close: ╨Ч╨░╨║╤А╤Л╤В╤М
+        }
         MultiplayerSafety: {
             TeleportUnavailable: Телепортация временно недоступна в многопользовательской игре.
             SnatcherProgressUnavailable: Сбор душ временно недоступен в многопользовательской игре.
