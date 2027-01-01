@@ -15,7 +15,7 @@ namespace AlchemistNPCRebornAgain.Interface
 {
     // Dormant fixture-only controller. No item override, global UI host or ModSystem
     // calls this class. Only an explicit validated Casket interaction may create UI;
-    // Only the six explicit legacy vanilla fixture routes may request a range lease.
+    // Only the eleven explicit legacy vanilla fixture routes may request a range lease.
     internal sealed class CasketItemInteractionPrototype : IDisposable
     {
         private const string MerchantCallback = "2", DemolitionistCallback = "3";
@@ -97,7 +97,12 @@ namespace AlchemistNPCRebornAgain.Interface
                 new RouteTarget("1", NPCID.ArmsDealer),
                 new RouteTarget("4", NPCID.Dryad),
                 new RouteTarget("8", NPCID.Mechanic),
-                new RouteTarget("10", NPCID.Wizard)
+                new RouteTarget("10", NPCID.Wizard),
+                new RouteTarget("5", NPCID.Painter),
+                new RouteTarget("6", NPCID.DyeTrader),
+                new RouteTarget("9", NPCID.Steampunker),
+                new RouteTarget("11", NPCID.WitchDoctor),
+                new RouteTarget("12", NPCID.Cyborg)
             };
             ui = new UserInterface();
             selector = new CasketSelector(this, usedItem.Name, routes);
@@ -242,7 +247,8 @@ namespace AlchemistNPCRebornAgain.Interface
             {
                 panel = new UIPanel();
                 panel.Width.Set(570f, 0f);
-                panel.Height.Set(277f, 0f);
+                int rows = (routes.Length + 1) / 2;
+                panel.Height.Set(139f + 46f * rows, 0f);
                 panel.HAlign = 0.5f;
                 panel.VAlign = 0.35f;
                 panel.BackgroundColor = new Color(73, 94, 171);
@@ -254,17 +260,18 @@ namespace AlchemistNPCRebornAgain.Interface
                 panel.Append(heading);
 
                 for (int i = 0; i < routes.Length; i++)
-                    AddRoute(routes[i], 36f + 46f * (i / 2), i % 2 == 0 ? 0f : 1f);
+                    AddRoute(routes[i], 36f + 46f * (i / 2),
+                        i == routes.Length - 1 && routes.Length % 2 != 0 ? 0.5f : i % 2 == 0 ? 0f : 1f);
 
                 status = new UIText(Language.GetTextValue(TextPrefix + "OtherRoutesDisabled"), 0.75f);
-                status.Top.Set(176f, 0f);
+                status.Top.Set(38f + 46f * rows, 0f);
                 status.HAlign = 0.5f;
                 panel.Append(status);
                 var close = new UITextPanel<string>(Language.GetTextValue(TextPrefix + "Close"));
                 close.Width.Set(130f, 0f);
                 close.Height.Set(36f, 0f);
                 close.HAlign = 0.5f;
-                close.Top.Set(204f, 0f);
+                close.Top.Set(66f + 46f * rows, 0f);
                 close.OnLeftClick += (_, __) => interaction.CancelSelector(this);
                 panel.Append(close);
             }
