@@ -36,8 +36,8 @@ namespace AlchemistNPCReforged
         public static int DTH = 0;
         public static float ppx = 0f;
         public static float ppy = 0f;
-        public static string GithubUserName { get { return "FerrisComplex"; } }
-        public static string GithubProjectName { get { return "AlchemistNPCReforged"; } }
+        public static string GithubUserName { get { return "yeatttttt"; } }
+        public static string GithubProjectName { get { return "AlchemistNPC-Reforged"; } }
         private UserInterface alchemistUserInterface;
         internal ShopChangeUI alchemistUI;
         private UserInterface alchemistUserInterfaceA;

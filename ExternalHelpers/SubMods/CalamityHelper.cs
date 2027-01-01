@@ -49,14 +49,14 @@ namespace AlchemistNPCReforged.Extensions.SubMods
         {
             if (errors == 0)
             {
-                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPCReborn] It Appears Calamity is Semi-Incompatable with this Version!"), Color.Red, Main.myPlayer);
-                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPCReborn] Please report this to Ferris on Steam or Discord!"), Color.Red, Main.myPlayer);
+                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPC: Reforged] It Appears Calamity is Semi-Incompatable with this Version!"), Color.Red, Main.myPlayer);
+                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPC: Reforged] Please report this to the Reforged team: https://github.com/yeatttttt/AlchemistNPC-Reforged/issues"), Color.Red, Main.myPlayer);
             }
             else if (errors == 100)
             {
-                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPCReborn] It Appears Calamity is Semi-Incompatable with this Version!"), Color.Red, Main.myPlayer);
-                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPCReborn] Please report this to Ferris on Steam or Discord!"), Color.Red, Main.myPlayer);
-                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPCReborn] Warnings have been disabled!"), Color.Red, Main.myPlayer);
+                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPC: Reforged] It Appears Calamity is Semi-Incompatable with this Version!"), Color.Red, Main.myPlayer);
+                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPC: Reforged] Please report this to the Reforged team: https://github.com/yeatttttt/AlchemistNPC-Reforged/issues"), Color.Red, Main.myPlayer);
+                ChatHelper.DisplayMessageOnClient(NetworkText.FromLiteral("[AlchemistNPC: Reforged] Warnings have been disabled!"), Color.Red, Main.myPlayer);
             }
         }
         [JITWhenModsEnabled("CalamityMod")]

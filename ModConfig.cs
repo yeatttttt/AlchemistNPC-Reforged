@@ -168,7 +168,7 @@ namespace AlchemistNPCReforged
 			}
 			if (whoAmI != 0)
 			{
-				message = "You have no rights to change AlchemistNPCReborn.modConfiguration.";
+				message = "You have no rights to change AlchemistNPC: Reforged configuration.";
 				return false;
 			}
 			return false;

@@ -73,7 +73,7 @@ namespace AlchemistNPCReforged.Extensions
                 if (!InvalidItemIds.Contains(name))
                 {
                     InvalidItemIds.Add(name);
-                    Console.WriteLine("[AlchemistNPCReborn] Failed to find an item named \"" + name + "\" from mod \"" + mod.Name + "\"");
+                    Console.WriteLine("[AlchemistNPCReforged] Failed to find an item named \"" + name + "\" from mod \"" + mod.Name + "\"");
                 }
 
                 return AlchemistNPCReforged.InvalidItemInstance;
@@ -93,7 +93,7 @@ namespace AlchemistNPCReforged.Extensions
                 if (!InvalidItemIds.Contains(name))
                 {
                     InvalidItemIds.Add(name);
-                    Console.WriteLine("[AlchemistNPCReborn] Failed to find an prefix named \"" + name + "\" from mod \"" + mod.Name + "\"");
+                    Console.WriteLine("[AlchemistNPCReforged] Failed to find an prefix named \"" + name + "\" from mod \"" + mod.Name + "\"");
                 }
 
                 return AlchemistNPCReforged.InvalidPrefixInstance;
@@ -113,7 +113,7 @@ namespace AlchemistNPCReforged.Extensions
                 if (!InvalidItemIds.Contains(name))
                 {
                     InvalidItemIds.Add(name);
-                    Console.WriteLine("[AlchemistNPCReborn] Failed to find an prefix named \"" + name + "\" from mod \"" + mod.Name + "\"");
+                    Console.WriteLine("[AlchemistNPCReforged] Failed to find an prefix named \"" + name + "\" from mod \"" + mod.Name + "\"");
                 }
 
                 return invalidId;
