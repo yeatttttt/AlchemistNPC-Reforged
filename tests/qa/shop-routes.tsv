@@ -26,7 +26,7 @@ NPCs/Musician.cs	477	Sh4	native-fill-4-states-no-overflow-purchase-unverified
 NPCs/Musician.cs	518	Sh5	native-fill-4-states-no-overflow-purchase-unverified
 NPCs/Operator.cs	1030	MaterialShop	native-fill-4-states-no-overflow-purchase-unverified
 NPCs/Operator.cs	1060	ModMaterialShop	native-fill-4-states-no-overflow-purchase-unverified
-NPCs/Operator.cs	1117	VanillaBagsShop	native-fill-4-states-no-overflow-purchase-unverified
+NPCs/Operator.cs	1117	VanillaBagsShop	native-fill-4-states-five-representative-purchases-other-offers-unverified
 NPCs/Operator.cs	1160	Bags1Shop	native-fill-4-states-no-overflow-purchase-unverified
 NPCs/Operator.cs	1200	Bags2Shop	native-fill-4-states-empty-unsupported
 NPCs/Operator.cs	1204	Bags3Shop	native-fill-4-states-empty-unsupported
