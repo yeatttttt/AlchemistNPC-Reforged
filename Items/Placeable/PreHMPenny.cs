@@ -48,6 +48,7 @@ namespace AlchemistNPCReforged.Items.Placeable
             recipe.AddIngredient(ItemID.TinkerersWorkshop);
             recipe.AddIngredient(ItemID.HeavyWorkBench);
             recipe.AddIngredient(ItemID.Sawmill);
+            recipe.AddIngredient<Items.Placeable.ArtificialAltar>();
             recipe.Register();
         }
     }
