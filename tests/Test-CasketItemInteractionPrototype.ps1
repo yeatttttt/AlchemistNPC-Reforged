@@ -1,0 +1,141 @@
+# Real dormant controller logic extracted into a mocked native/UI harness.
+# No game/UI pixels, purchase, activation, saves or network.
+$ErrorActionPreference='Stop'
+$root=Join-Path $PSScriptRoot '..'
+$src=Get-Content -Raw -LiteralPath (Join-Path $root 'Interface/CasketItemInteractionPrototype.cs')
+$refs=Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.cs' | Where-Object {$_.Name -ne 'CasketItemInteractionPrototype.cs'} | Select-String '\bCasketItemInteractionPrototype\b'
+if($refs){throw 'Prototype unexpectedly wired to production item/system/UI'}
+$a=$src.IndexOf('internal sealed class CasketItemInteractionPrototype')
+$body=$src.Substring($a);$body=$body.Substring(0,$body.LastIndexOf('}'))
+$fixture=@"
+using System;
+using System.Linq;
+using System.Collections.Generic;
+namespace Terraria {public static class Program {public static bool IsMainThread=true;}}
+namespace Fixture {
+ public class GameTime {} public class SpriteBatch {}
+ public struct Color {public Color(int r,int g,int b){} public static Color DimGray;}
+ public enum Keys{Escape} public struct KeyboardState{public bool Escape;public bool IsKeyDown(Keys k)=>Escape;}
+ public class Item{public int type,stack;public string Name="Casket";public bool IsAir=>type<=0||stack<=0;}
+ public class DimensionalCasket{}
+ public static class ModContent{public static int ItemType<T>()=>101;}
+ public static class NPCID{public const int Merchant=17;}
+ public static class NetmodeID{public const int SinglePlayer=0;}
+ public class Player{
+  public Item[] inventory=Enumerable.Range(0,59).Select(_=>new Item()).ToArray();
+  public bool active=true,dead,mouseInterface;public int chest=-1,talkNPC=-1,sign=-1;
+ }
+ public class NPC{public bool active=true,friendly=true,townNPC=true;public int whoAmI,type;}
+ public static class Main{
+  public static bool dedServ,gameMenu,InReforgeMenu,hairWindow;
+  public static int netMode,npcShop;public static Player LocalPlayer;public static NPC[] npc;
+  public static object ActiveWorldFileData,ActivePlayerFileData;public static KeyboardState keyState;
+ }
+ public static class Lang{public static string GetNPCNameValue(int id)=>"Merchant";}
+ public static class Language{public static string GetTextValue(string key)=>key;}
+ public class StyleDimension{public void Set(float a,float b){}}
+ public class UIElement{public StyleDimension Width=new StyleDimension(),Height=new StyleDimension(),Top=new StyleDimension();public float HAlign,VAlign;public bool IsMouseHovering; public List<UIElement> Children=new List<UIElement>();public void Append(UIElement e)=>Children.Add(e);}
+ public class UIState:UIElement{public virtual void OnInitialize(){}public virtual void Update(GameTime t){}}
+ public class UIPanel:UIElement{public Color BackgroundColor;}
+ public class UIText:UIElement{public string Text;public UIText(string text,float f=1){Text=text;}public void SetText(string s){Text=s;}}
+ public class UITextPanel<T>:UIElement{public T Text;public event Action<object,object> OnLeftClick;public Color BackgroundColor;public UITextPanel(T t){Text=t;}public int ClickHandlers=>OnLeftClick==null?0:1;public void Click()=>OnLeftClick?.Invoke(null,this);}
+ public class UserInterface{
+  public static UIState Current;public void SetState(UIState s){Current=s;s?.OnInitialize();}
+  public void Update(GameTime t)=>Current?.Update(t);public void Draw(SpriteBatch b,GameTime t){}
+ }
+ public static class CasketRouteManifest{
+  public static bool Available=true;public static int Calls;public static bool TryResolve(string id,int slot,out string name,out int reason){
+   Calls++;name="Terraria/Merchant/Shop";reason=0;return Available&&id=="2"&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==NPCID.Merchant;}
+ }
+ public class DimensionalCasketShopSession{
+  public static int OpenCalls,LastSlot,Abandons;public static Action DuringOpen;
+  public bool TryOpenResolved(Player p,int type,string name,int slot){
+   OpenCalls++;LastSlot=slot;p.talkNPC=slot;Main.npcShop=1;DuringOpen?.Invoke();return true;
+  }
+  public void Abandon()=>Abandons++;
+ }
+ public class DimensionalCasketRangeProof:IDisposable{
+  public static bool CanBegin=true,AcquireAllowed=true;public static int Acquires,Disposes;
+  public bool IsOwned=true;
+  public static bool TryAcquire(DimensionalCasketShopSession s,Player p,out DimensionalCasketRangeProof proof,out string reason){
+   Acquires++;reason="mock"; proof=AcquireAllowed?new DimensionalCasketRangeProof():null;return AcquireAllowed;
+  }
+  public bool ValidateOrRelease()=>IsOwned;
+  public void Dispose(){Disposes++;if(IsOwned){Main.LocalPlayer.talkNPC=-1;Main.npcShop=0;IsOwned=false;}}
+ }
+ $body
+ public static class Tests{
+  static int checks;
+  static void Check(bool success,string label){if(!success)throw new Exception(label);checks++;}
+  static Player Reset(){
+   Terraria.Program.IsMainThread=true;Main.dedServ=Main.gameMenu=Main.InReforgeMenu=Main.hairWindow=false;
+   Main.netMode=Main.npcShop=0;Main.keyState=default;Main.ActiveWorldFileData=new object();Main.ActivePlayerFileData=new object();
+   Main.LocalPlayer=new Player();Main.LocalPlayer.inventory[0]=new Item{type=101,stack=1};
+   Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Merchant}};
+   DimensionalCasketRangeProof.CanBegin=DimensionalCasketRangeProof.AcquireAllowed=true;
+   CasketRouteManifest.Available=true; CasketRouteManifest.Calls=0;
+   DimensionalCasketRangeProof.Acquires=DimensionalCasketRangeProof.Disposes=DimensionalCasketShopSession.OpenCalls=DimensionalCasketShopSession.Abandons=0;
+   DimensionalCasketShopSession.DuringOpen=null;UserInterface.Current=null;return Main.LocalPlayer;
+  }
+  static UITextPanel<string> MerchantButton()=>UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().First();
+  static bool Present(CasketItemInteractionPrototype c,Player p)=>c.TryPresentItem(p,p.inventory[0]);
+  static void NoShop(string label)=>Check(DimensionalCasketShopSession.OpenCalls==0&&DimensionalCasketRangeProof.Acquires==0,label);
+  public static int Run(){
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();
+    Check(Present(c,p)&&c.SelectorVisible&&c.DisplayedNpcIndex==0,"explicit item enters selector");NoShop("selector does not hook or open shop");
+    Check(!Present(c,p)&&!c.TrySelect("1")&&!c.TrySelect("7R"),"overlap and unresolved routes refused");NoShop("unresolved route no fallback");
+    Check(MerchantButton().Text=="Merchant"&&MerchantButton().ClickHandlers==1,"native label and one real handler");
+    MerchantButton().Click();
+    Check(!c.SelectorVisible&&c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==0&&DimensionalCasketRangeProof.Acquires==1,"real button selects exact native slot and owns lease");
+    c.Cancel();Check(!c.HasOwnedShop&&p.talkNPC<0&&Main.npcShop==0,"owned cancel");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();
+    Check(!c.TryPresentItem(p,new Item{type=101,stack=1}),"unowned lookalike item denied");
+    p.chest=1;Check(!Present(c,p),"native chest busy denied");p.chest=-1;
+    Terraria.Program.IsMainThread=false;Check(!Present(c,p),"worker denied");Terraria.Program.IsMainThread=true;NoShop("invalid item/context no shop");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for stale item");
+    p.inventory[0]=new Item{type=101,stack=1};MerchantButton().Click();NoShop("same-type replacement item denied");c.Update(new GameTime());Check(!c.SelectorVisible,"stale selector dismissed");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for stale merchant");
+    Main.npc[0]=new NPC{whoAmI=0,type=NPCID.Merchant};MerchantButton().Click();NoShop("same-slot replacement denied, no second merchant fallback");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();CasketRouteManifest.Available=false;
+    Check(Present(c,p)&&MerchantButton().ClickHandlers==0,"unavailable Merchant disabled without handler");
+    CasketRouteManifest.Available=true;Check(!c.TrySelect("2"),"stale disabled selection cannot silently enable");NoShop("disabled route no shop");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present route changes");
+    CasketRouteManifest.Available=false;MerchantButton().Click();NoShop("registry re-resolution failure no native open");c.Cancel();
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for escape");
+    Main.keyState.Escape=true;c.Update(new GameTime());Check(!c.SelectorVisible,"Escape closes selector");NoShop("Escape before selection no hook");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for world identity");
+    Main.ActiveWorldFileData=new object();MerchantButton().Click();NoShop("changed world denied");c.Update(new GameTime());Check(!c.SelectorVisible,"changed world dismissed");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for lease failure");
+    DimensionalCasketRangeProof.AcquireAllowed=false;Check(!c.TrySelect("2")&&!c.SelectorVisible&&!c.HasOwnedShop,"failed lease never reported as Casket success");
+    Check(DimensionalCasketShopSession.Abandons==1&&DimensionalCasketRangeProof.Disposes==0&&Main.npcShop==1,"unverified native context abandoned without forced close");
+   }
+   {
+    var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"present for reentrant cancel");
+    DimensionalCasketShopSession.DuringOpen=c.Cancel;
+    Check(!c.TrySelect("2")&&!c.SelectorVisible&&DimensionalCasketRangeProof.Acquires==0,"reentrant selector cancellation denies hook");
+   }
+   return checks;
+  }
+ }
+}
+"@
+Add-Type -TypeDefinition $fixture -Language CSharp
+$n=[Fixture.Tests]::Run()
+Write-Output "CASKET_ITEM_INTERACTION_PASS checks=$n dormant actual controller, mocked UI/native calls; no production callsites"

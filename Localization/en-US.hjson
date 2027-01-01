@@ -1,5 +1,10 @@
 Mods: {
 	AlchemistNPCRebornAgain: {
+		CasketPrototype: {
+			OtherRoutesDisabled: Other routes unavailable in this prototype.
+			MerchantUnavailable: Merchant unavailable. Other routes disabled.
+			Close: Close
+		}
 		MultiplayerSafety: {
 			TeleportUnavailable: Teleportation is temporarily unavailable in multiplayer.
 			SnatcherProgressUnavailable: Soul collection is temporarily unavailable in multiplayer.

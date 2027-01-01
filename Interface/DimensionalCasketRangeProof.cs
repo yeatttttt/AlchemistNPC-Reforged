@@ -30,6 +30,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private long generation;
 
         internal static bool IsAttached => leaseSlot.Active != null;
+        internal static bool CanBegin => Terraria.Program.IsMainThread && !leaseSlot.Faulted && leaseSlot.Active == null;
         private bool Admitted => armed && !revoked && !disposed && patternApplied && !leaseSlot.Faulted && ReferenceEquals(leaseSlot.Active, this);
         internal bool IsOwned => CasketThreadAdmission.Check(() => Terraria.Program.IsMainThread,
             () => Admitted, () =>

@@ -1838,7 +1838,14 @@ namespace AlchemistNPCRebornAgain.Interface
             return TryOpen(player, npcType, shopName);
         }
 
-        private bool TryOpen(Player player, int npcType, string fullShopName)
+        // Explicit route selection must preserve the displayed NPC slot, not search for a fallback.
+        internal bool TryOpenResolved(Player player, int npcType, string fullShopName, int npcIndex)
+        {
+            if (!Terraria.Program.IsMainThread || npcIndex < 0) return false;
+            return TryOpen(player, npcType, fullShopName, npcIndex);
+        }
+
+        private bool TryOpen(Player player, int npcType, string fullShopName, int exactIndex = -1)
         {
             if (owner != null || !CanUse(player) || !IsIdle(player) || npcType <= 0 ||
                 string.IsNullOrEmpty(fullShopName) || Main.npc == null ||
@@ -1848,13 +1855,20 @@ namespace AlchemistNPCRebornAgain.Interface
                 shop == null || shop.NpcType != npcType || shop.FullName != fullShopName)
                 return false;
 
-            int index = -1;
-            for (int i = 0; i < Main.npc.Length; i++)
+            int index = exactIndex;
+            if (index >= 0)
             {
-                if (Eligible(Main.npc[i], i, npcType))
+                if (index >= Main.npc.Length || !Eligible(Main.npc[index], index, npcType)) return false;
+            }
+            else
+            {
+                for (int i = 0; i < Main.npc.Length; i++)
                 {
-                    index = i;
-                    break;
+                    if (Eligible(Main.npc[i], i, npcType))
+                    {
+                        index = i;
+                        break;
+                    }
                 }
             }
             if (index < 0)

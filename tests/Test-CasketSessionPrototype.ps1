@@ -87,6 +87,14 @@ namespace CasketSessionFixture {
     Check(!s.TryOpenVanilla(p,7,999),"invalid legacy index");NoMutation(p,"invalid index no mutation");
     Check(!s.TryOpenNamed(p,7,"Missing"),"unknown shop");NoMutation(p,"unknown shop no mutation");
    }
+   {
+    var p=Setup();var s=new DimensionalCasketShopSession();
+    Check(!s.TryOpenResolved(p,7,"7/Shop",-1),"invalid explicit slot denied");
+    Check(!s.TryOpenResolved(p,7,"7/Shop",1),"wrong type explicit slot denied");
+    Check(!s.TryOpenResolved(p,7,"7/Shop",99),"out-of-bounds explicit slot denied");NoMutation(p,"explicit invalid slot no mutation");
+    Check(s.TryOpenResolved(p,7,"7/Shop",3)&&p.talkNPC==3&&ReferenceEquals(Main.instance.shop[1].LastNpc,Main.npc[3]),"selected exact slot, no first-NPC fallback");
+    s.Cancel();
+   }
    foreach(int gate in Enumerable.Range(0,12)){
     var p=Setup();var s=new DimensionalCasketShopSession();
     switch(gate){

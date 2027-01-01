@@ -6,9 +6,9 @@ $p='Interface/DimensionalCasketRangeProof.cs'
 $s=Get-Content -Raw -LiteralPath (Join-Path $root $p)
 function Require([bool]$ok,[string]$message){if(-not $ok){throw $message}}
 $actual=Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.cs' | Where-Object {
-    $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -ne (Resolve-Path -LiteralPath (Join-Path $root $p)).Path
+    $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -ne (Resolve-Path -LiteralPath (Join-Path $root $p)).Path -and $_.FullName -ne (Resolve-Path -LiteralPath (Join-Path $root 'Interface/CasketItemInteractionPrototype.cs')).Path
 } | Select-String -Pattern '\bDimensionalCasketRangeProof\b'
-Require ($null -eq $actual) 'Range proof unexpectedly referenced by production code'
+Require ($null -eq $actual) 'Range proof unexpectedly referenced outside dormant interaction prototype'
 Require ($s -match 'SHA256\.HashData\(original\)\) != PinnedUpdateIL' -and
     $s -match '857BA43773B53D977131EE105B7B08AA6764A775D048BD9DBF0E7E97E969864E') 'Exact native IL pin removed'
 Require ($s -match 'return intersects \|\| \(ReferenceEquals\(current, player\) && IsOwned\);') 'Original true must remain true; false may change only for owned player'
