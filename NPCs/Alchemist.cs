@@ -390,6 +390,24 @@ namespace AlchemistNPCReforged.NPCs
             }
         }
 
+        // Legacy purchase: one stock entry when the local player carries either catalyst.
+        private static bool CanBuyEmagledFragmentation()
+        {
+            if (Main.netMode != NetmodeID.SinglePlayer || Main.gameMenu || Main.player == null ||
+                Main.myPlayer < 0 || Main.myPlayer >= Main.player.Length)
+                return false;
+
+            Player player = Main.player[Main.myPlayer];
+            if (player == null || !player.active || player.inventory == null)
+                return false;
+
+            int amulet = ModContent.ItemType<Items.Equippable.OtherworldlyAmulet>();
+            int injector = ModContent.ItemType<Items.Equippable.Autoinjector>();
+            foreach (Item item in player.inventory)
+                if (item != null && item.stack > 0 && (item.type == amulet || item.type == injector))
+                    return true;
+            return false;
+        }
         public override void AddShops()
         {
             ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
@@ -467,7 +485,8 @@ namespace AlchemistNPCReforged.NPCs
                     Condition.Hardmode)
                 .Add(new Item(ItemID.Ichor) { shopCustomPrice = 7500 },
                     Condition.Hardmode)
-                .Add(new Item(678) { shopCustomPrice = 150000 }, Condition.ForTheWorthyWorld);
+                .Add(new Item(678) { shopCustomPrice = 150000 }, Condition.ForTheWorthyWorld)
+                .AddModItemToShop<Items.Materials.EmagledFragmentation>(100000, CanBuyEmagledFragmentation);
             shop.Register();
 
             shop = new NPCShop(Type, PlantShop)
