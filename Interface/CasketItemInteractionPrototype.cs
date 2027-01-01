@@ -10,12 +10,13 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 using AlchemistNPCRebornAgain.Items.Misc;
+using AlchemistNPCRebornAgain.NPCs;
 
 namespace AlchemistNPCRebornAgain.Interface
 {
     // Dormant fixture-only controller. No item override, global UI host or ModSystem
     // calls this class. Only an explicit validated Casket interaction may create UI;
-    // Only the seventeen explicit ordinary legacy vanilla fixture routes may request a range lease.
+    // Only seventeen explicit ordinary vanilla fixture routes and Architect Torch may request a range lease.
     internal sealed class CasketItemInteractionPrototype : IDisposable
     {
         private const string MerchantCallback = "2", DemolitionistCallback = "3";
@@ -56,21 +57,74 @@ namespace AlchemistNPCRebornAgain.Interface
             internal readonly int Type, Index;
             internal readonly NPC Npc;
             internal readonly bool Available;
+            private readonly ModNPC ownInstance;
+            private readonly Mod ownMod;
+            private readonly AbstractNPCShop ownShop;
+            internal Func<bool> TargetAdmission => architectTorch ? Exact : null;
+            private readonly bool architectTorch;
+            private const string ArchitectFullShop = "AlchemistNPCRebornAgain/Architect/Torch";
 
-            internal RouteTarget(string callback, int type)
+            internal string Label => architectTorch
+                ? Language.GetTextValue(TextPrefix + "ArchitectTorch")
+                : Lang.GetNPCNameValue(Type);
+
+            internal static int ArchitectType()
             {
-                Callback = callback; Type = type;
-                Index = Array.FindIndex(Main.npc, npc => npc != null && npc.active &&
+                try { return ModContent.NPCType<Architect>(); }
+                catch (Exception) { return -1; }
+            }
+
+            private bool OwnArchitect()
+            {
+                if (!architectTorch) return true;
+                try
+                {
+                    Architect registered = ModContent.GetInstance<Architect>();
+                    return Type > 0 && registered != null && registered.Type == Type &&
+                        ownMod != null && ReferenceEquals(registered.Mod, ownMod) && registered.Mod.Name == "AlchemistNPCRebornAgain" &&
+                        ownInstance != null && ownInstance.GetType() == typeof(Architect) &&
+                        ReferenceEquals(Npc.ModNPC, ownInstance) && ReferenceEquals(ownInstance.NPC, Npc) &&
+                        ownInstance.Type == Type && ReferenceEquals(ownInstance.Mod, ownMod) &&
+                        ownShop != null && NPCShopDatabase.TryGetNPCShop(ArchitectFullShop, out AbstractNPCShop currentShop) &&
+                        ReferenceEquals(ownShop, currentShop) && currentShop.NpcType == Type &&
+                        currentShop.Name == "Torch" && currentShop.FullName == ArchitectFullShop &&
+                        currentShop.ActiveEntries?.Any() == true;
+                }
+                catch (Exception) { return false; }
+            }
+
+            internal bool Resolve(out string name)
+            {
+                name = null;
+                if (!Exact() || !CasketRouteManifest.TryResolve(Callback, Index, out string actual, out _))
+                    return false;
+                if (architectTorch && !string.Equals(actual, ArchitectFullShop, StringComparison.Ordinal))
+                    return false;
+                name = actual;
+                return true;
+            }
+
+            internal RouteTarget(string callback, int type, bool architectTorch = false)
+            {
+                Callback = callback; Type = type; this.architectTorch = architectTorch;
+                Index = type <= 0 ? -1 : Array.FindIndex(Main.npc, npc => npc != null && npc.active &&
                     npc.friendly && npc.townNPC && npc.type == type &&
                     npc.whoAmI >= 0 && npc.whoAmI < Main.npc.Length &&
                     ReferenceEquals(Main.npc[npc.whoAmI], npc));
                 Npc = Index >= 0 ? Main.npc[Index] : null;
-                Available = Exact() && CasketRouteManifest.TryResolve(Callback, Index, out _, out _);
+                ownInstance = architectTorch ? Npc?.ModNPC : null;
+                ownMod = ownInstance?.Mod;
+                if (architectTorch)
+                {
+                    try { NPCShopDatabase.TryGetNPCShop(ArchitectFullShop, out ownShop); }
+                    catch (Exception) { ownShop = null; }
+                }
+                Available = Resolve(out _);
             }
 
             internal bool Exact() => Index >= 0 && Main.npc != null && Index < Main.npc.Length &&
                 ReferenceEquals(Main.npc[Index], Npc) && Npc != null && Npc.active &&
-                Npc.friendly && Npc.townNPC && Npc.whoAmI == Index && Npc.type == Type;
+                Npc.friendly && Npc.townNPC && Npc.whoAmI == Index && Npc.type == Type && OwnArchitect();
         }
 
         internal bool TryPresentItem(Player player, Item usedItem)
@@ -88,7 +142,7 @@ namespace AlchemistNPCRebornAgain.Interface
             world = Main.ActiveWorldFileData;
             playerFile = Main.ActivePlayerFileData;
             previousEscape = Main.keyState.IsKeyDown(Keys.Escape);
-            // Fixed independently verified legacy vanilla callbacks only. Never enumerate
+            // Fixed independently verified legacy callbacks only. Never enumerate
             // eligible manifest routes or silently enable special/modded shops.
             routes = new[]
             {
@@ -108,7 +162,8 @@ namespace AlchemistNPCRebornAgain.Interface
                 new RouteTarget("14", NPCID.Clothier),
                 new RouteTarget("15", NPCID.Truffle),
                 new RouteTarget("16", NPCID.Stylist),
-                new RouteTarget("17", NPCID.PartyGirl)
+                new RouteTarget("17", NPCID.PartyGirl),
+                new RouteTarget("205", RouteTarget.ArchitectType(), architectTorch: true)
             };
             ui = new UserInterface();
             selector = new CasketSelector(this, usedItem.Name, routes);
@@ -126,7 +181,7 @@ namespace AlchemistNPCRebornAgain.Interface
             RouteTarget chosen = routes?.FirstOrDefault(r => r.Callback == callbackId);
             if (chosen == null || !chosen.Available || !SameContext() || !Idle(owner) || !chosen.Exact() ||
                 !DimensionalCasketRangeProof.CanBegin ||
-                !CasketRouteManifest.TryResolve(chosen.Callback, chosen.Index, out string name, out _))
+                !chosen.Resolve(out string name))
                 return false;
             selecting = true;
             var session = new DimensionalCasketShopSession();
@@ -136,7 +191,7 @@ namespace AlchemistNPCRebornAgain.Interface
                 // observe all native writes before arming. No unowned cancel.
                 if (!SameContext() || !chosen.Exact() ||
                     !DimensionalCasketRangeProof.TryOpenOwned(session, owner, casket, casketSlot, chosen.Index,
-                        chosen.Npc, chosen.Type, name, () => SameContext() && chosen.Exact(), out proof, out _))
+                        chosen.Npc, chosen.Type, name, () => SameContext() && chosen.Exact(), out proof, out _, chosen.TargetAdmission))
                 {
                     HideSelector(); ClearContext();
                     return false;
@@ -284,7 +339,7 @@ namespace AlchemistNPCRebornAgain.Interface
 
             private void AddRoute(RouteTarget route, float top, float align)
             {
-                var button = new UITextPanel<string>(Lang.GetNPCNameValue(route.Type));
+                var button = new UITextPanel<string>(route.Label);
                 button.Width.Set(250f, 0f);
                 button.Height.Set(40f, 0f);
                 button.HAlign = align;

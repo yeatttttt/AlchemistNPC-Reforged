@@ -3,6 +3,7 @@ Mods: {
 		CasketPrototype: {
 			OtherRoutesDisabled: Other routes unavailable in this prototype.
 			RouteUnavailable: Selected route unavailable.
+			ArchitectTorch: "Architect: Torches"
 			Close: Close
 		}
 		MultiplayerSafety: {

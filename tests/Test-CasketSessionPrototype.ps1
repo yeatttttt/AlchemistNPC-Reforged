@@ -65,6 +65,14 @@ namespace CasketSessionFixture {
   static void NoMutation(Player p,string label){Check(p.talkCalls==0&&Main.shopWrites==0&&Main.instance.shop[1].SetupCalls==0,label);}
   public static int Run(){
    {
+    var p=Setup();var s=new DimensionalCasketShopSession();bool targetValid=true;
+    Check(s.BindForOpening(p,p.inventory[0],0,2,Main.npc[2],7,"7/Shop",()=>targetValid),"bind exact additional identity");
+    p.SetTalkNPC(2,false);Main.SetNPCShopIndex(1);
+    Check(s.IsValid()&&s.BoundIdentity&&s.OpeningContext(true,true),"bound target predicate valid");
+    targetValid=false;Check(!s.IsValid()&&!s.BoundIdentity&&!s.OpeningContext(true,true),"lost additional native target invalidates owned and close contexts");
+    s.Abandon();
+   }
+   {
     var p=Setup();var session=new DimensionalCasketShopSession();
     Check(Open(session,p),"open named");
     int beforeTalk=p.talkCalls,beforeShop=Main.shopWrites;bool workerValid=true,workerOpen=true;

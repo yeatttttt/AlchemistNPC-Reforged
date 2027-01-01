@@ -3,6 +3,7 @@ Mods: {
         CasketPrototype: {
             OtherRoutesDisabled: Другие маршруты пока недоступны.
             RouteUnavailable: Выбранный маршрут недоступен.
+            ArchitectTorch: "Архитектор: Факелы"
             Close: Закрыть
         }
         MultiplayerSafety: {

@@ -1799,6 +1799,7 @@ namespace AlchemistNPCRebornAgain.Interface
         private Item openingItem;
         private int openingSlot = -1;
         private object openingWorld, openingPlayerFile;
+        private Func<bool> exactTarget;
 
         private static bool IsLocalClient(Player player) =>
             Terraria.Program.IsMainThread && !Main.dedServ && !Main.gameMenu && Main.netMode == NetmodeID.SinglePlayer &&
@@ -1823,7 +1824,7 @@ namespace AlchemistNPCRebornAgain.Interface
             ReferenceEquals(Main.ActivePlayerFileData, openingPlayerFile);
 
         // Only bind identity before mutation; the scoped opening registers observers first.
-        internal bool BindForOpening(Player player, Item item, int itemSlot, int npcIndex, NPC npc, int npcType, string fullShopName)
+        internal bool BindForOpening(Player player, Item item, int itemSlot, int npcIndex, NPC npc, int npcType, string fullShopName, Func<bool> exactTarget = null)
         {
             if (owner != null || !CanUse(player) || !IsIdle(player) ||
                 itemSlot < 0 || itemSlot >= 50 || itemSlot >= player.inventory.Length ||
@@ -1847,6 +1848,7 @@ namespace AlchemistNPCRebornAgain.Interface
             owner = player; target = npc; targetIndex = npcIndex; targetType = npcType;
             openingItem = item; openingSlot = itemSlot;
             openingWorld = world; openingPlayerFile = playerFile;
+            this.exactTarget = exactTarget;
             if (OpeningContext(false, false)) return true;
             Abandon(); return false;
         }
@@ -1857,12 +1859,12 @@ namespace AlchemistNPCRebornAgain.Interface
             (talkSet ? owner.talkNPC == targetIndex : owner.talkNPC < 0) &&
             Main.npcShop == (shopSet ? ShopSlot : 0) && !Main.InReforgeMenu && !Main.hairWindow;
 
-        internal bool BoundIdentity => Terraria.Program.IsMainThread && BoundContext();
+        internal bool BoundIdentity => Terraria.Program.IsMainThread && BoundContext() && TargetMatches();
 
         private bool TargetMatches() =>
             targetIndex >= 0 && Main.npc != null && targetIndex < Main.npc.Length &&
             ReferenceEquals(Main.npc[targetIndex], target) && target != null &&
-            target.whoAmI == targetIndex && target.type == targetType;
+            target.whoAmI == targetIndex && target.type == targetType && (exactTarget == null || exactTarget());
 
         private static bool Eligible(NPC npc, int index, int type) =>
             npc != null && npc.whoAmI == index && npc.active && npc.friendly &&
@@ -1975,7 +1977,7 @@ namespace AlchemistNPCRebornAgain.Interface
             targetIndex = -1;
             targetType = 0;
             openingItem = null; openingSlot = -1;
-            openingWorld = null; openingPlayerFile = null;
+            openingWorld = null; openingPlayerFile = null; exactTarget = null;
         }
 
         internal void Cancel()

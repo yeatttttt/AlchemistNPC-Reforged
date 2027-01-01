@@ -18,14 +18,20 @@ namespace Fixture {
  public enum Keys{Escape} public struct KeyboardState{public bool Escape;public bool IsKeyDown(Keys k)=>Escape;}
  public class Item{public int type,stack;public string Name="Casket";public bool IsAir=>type<=0||stack<=0;}
  public class DimensionalCasket{}
- public static class ModContent{public static int ItemType<T>()=>101;}
+ public class Mod { public string Name="AlchemistNPCRebornAgain"; }
+ public class ModNPC { public NPC NPC; public int Type; public Mod Mod; }
+ public class Architect:ModNPC {}
+ public class Impostor:ModNPC {}
+ public class AbstractNPCShop { public int NpcType=501; public string Name="Torch", FullName="AlchemistNPCRebornAgain/Architect/Torch"; public int[] ActiveEntries={1}; }
+ public static class NPCShopDatabase {public static AbstractNPCShop Shop;public static bool TryGetNPCShop(string name,out AbstractNPCShop shop){shop=Shop;return Shop!=null&&Shop.FullName==name;}}
+ public static class ModContent{public static Architect Registered;public static int ItemType<T>()=>101;public static int NPCType<T>()=>501;public static T GetInstance<T>() where T:class=>Registered as T;}
  public static class NPCID{public const int Merchant=17,Demolitionist=38,ArmsDealer=19,Dryad=20,Mechanic=124,Wizard=108,Painter=207,DyeTrader=227,Steampunker=178,WitchDoctor=228,Cyborg=209,GoblinTinkerer=107,Pirate=229,Clothier=54,Truffle=160,Stylist=353,PartyGirl=208;}
  public static class NetmodeID{public const int SinglePlayer=0;}
  public class Player{
   public Item[] inventory=Enumerable.Range(0,59).Select(_=>new Item()).ToArray();
   public bool active=true,dead,mouseInterface;public int chest=-1,talkNPC=-1,sign=-1;
  }
- public class NPC{public bool active=true,friendly=true,townNPC=true;public int whoAmI,type;}
+ public class NPC{public bool active=true,friendly=true,townNPC=true;public int whoAmI,type;public ModNPC ModNPC;}
  public static class Main{
   public static bool dedServ,gameMenu,InReforgeMenu,hairWindow;
   public static int netMode,npcShop;public static Player LocalPlayer;public static NPC[] npc;
@@ -44,8 +50,8 @@ namespace Fixture {
   public void Update(GameTime t)=>Current?.Update(t);public void Draw(SpriteBatch b,GameTime t){}
  }
  public static class CasketRouteManifest{
-  public static bool Available=true;public static int Calls;public static bool TryResolve(string id,int slot,out string name,out int reason){
-   Calls++;int type=id switch{"2"=>NPCID.Merchant,"3"=>NPCID.Demolitionist,"1"=>NPCID.ArmsDealer,"4"=>NPCID.Dryad,"8"=>NPCID.Mechanic,"10"=>NPCID.Wizard,"5"=>NPCID.Painter,"6"=>NPCID.DyeTrader,"9"=>NPCID.Steampunker,"11"=>NPCID.WitchDoctor,"12"=>NPCID.Cyborg,"7"=>NPCID.GoblinTinkerer,"13"=>NPCID.Pirate,"14"=>NPCID.Clothier,"15"=>NPCID.Truffle,"16"=>NPCID.Stylist,"17"=>NPCID.PartyGirl,_=>-1};name="Terraria/"+Lang.GetNPCNameValue(type)+"/Shop";reason=0;return Available&&type>=0&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==type;}
+  public static bool Available=true;public static int Calls;public static string ArchitectName="AlchemistNPCRebornAgain/Architect/Torch";public static bool TryResolve(string id,int slot,out string name,out int reason){
+   Calls++;int type=id switch{"2"=>NPCID.Merchant,"3"=>NPCID.Demolitionist,"1"=>NPCID.ArmsDealer,"4"=>NPCID.Dryad,"8"=>NPCID.Mechanic,"10"=>NPCID.Wizard,"5"=>NPCID.Painter,"6"=>NPCID.DyeTrader,"9"=>NPCID.Steampunker,"11"=>NPCID.WitchDoctor,"12"=>NPCID.Cyborg,"7"=>NPCID.GoblinTinkerer,"13"=>NPCID.Pirate,"14"=>NPCID.Clothier,"15"=>NPCID.Truffle,"16"=>NPCID.Stylist,"17"=>NPCID.PartyGirl,"205"=>501,_=>-1};name=id=="205"?ArchitectName:"Terraria/"+Lang.GetNPCNameValue(type)+"/Shop";reason=0;return Available&&type>=0&&slot>=0&&slot<Main.npc.Length&&Main.npc[slot].type==type;}
  }
  public class DimensionalCasketShopSession{
   public static int OpenCalls,LastSlot,LastType,Abandons;public static string LastName;public static Action DuringOpen;
@@ -56,15 +62,15 @@ namespace Fixture {
  }
  public class DimensionalCasketRangeProof:IDisposable{
   public static bool CanBegin=true,AcquireAllowed=true;public static int Acquires,Disposes;
-  public bool IsOwned=true;
-  public static bool TryOpenOwned(DimensionalCasketShopSession s,Player p,Item item,int itemSlot,int slot,NPC npc,int type,string name,Func<bool> admission,out DimensionalCasketRangeProof proof,out string reason){
+  public bool Owned=true; public Func<bool> TargetAdmission;public bool IsOwned=>Owned&&(TargetAdmission==null||TargetAdmission());
+  public static bool TryOpenOwned(DimensionalCasketShopSession s,Player p,Item item,int itemSlot,int slot,NPC npc,int type,string name,Func<bool> admission,out DimensionalCasketRangeProof proof,out string reason,Func<bool> exactTarget=null){
    proof=null;reason="mock"; if(!AcquireAllowed||!admission())return false;
    s.TryOpenResolved(p,type,name,slot);
    if(!admission()){s.Abandon();return false;}
-   Acquires++;proof=new DimensionalCasketRangeProof();return true;
+   Acquires++;proof=new DimensionalCasketRangeProof{TargetAdmission=exactTarget};return true;
   }
   public bool ValidateOrRelease()=>IsOwned;
-  public void Dispose(){Disposes++;if(IsOwned){Main.LocalPlayer.talkNPC=-1;Main.npcShop=0;IsOwned=false;}}
+  public void Dispose(){Disposes++;if(IsOwned){Main.LocalPlayer.talkNPC=-1;Main.npcShop=0;Owned=false;}}
  }
  $body
  public static class Tests{
@@ -76,14 +82,56 @@ namespace Fixture {
    Main.LocalPlayer=new Player();Main.LocalPlayer.inventory[0]=new Item{type=101,stack=1};
    Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Merchant}};
    DimensionalCasketRangeProof.CanBegin=DimensionalCasketRangeProof.AcquireAllowed=true;
-   CasketRouteManifest.Available=true; CasketRouteManifest.Calls=0;
+   CasketRouteManifest.Available=true; CasketRouteManifest.Calls=0; CasketRouteManifest.ArchitectName="AlchemistNPCRebornAgain/Architect/Torch";ModContent.Registered=new Architect{Type=501,Mod=new Mod()};NPCShopDatabase.Shop=new AbstractNPCShop();
    DimensionalCasketRangeProof.Acquires=DimensionalCasketRangeProof.Disposes=DimensionalCasketShopSession.OpenCalls=DimensionalCasketShopSession.Abandons=0;
    DimensionalCasketShopSession.DuringOpen=null;UserInterface.Current=null;return Main.LocalPlayer;
   }
   static UITextPanel<string> MerchantButton()=>UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().First();
   static bool Present(CasketItemInteractionPrototype c,Player p)=>c.TryPresentItem(p,p.inventory[0]);
   static void NoShop(string label)=>Check(DimensionalCasketShopSession.OpenCalls==0&&DimensionalCasketRangeProof.Acquires==0,label);
+  static NPC ArchitectNpc(int index) {
+   var n=new NPC{whoAmI=index,type=501};
+   n.ModNPC=new Architect{NPC=n,Type=501,Mod=ModContent.Registered.Mod};
+   return n;
+  }
+  static UITextPanel<string> ArchitectButton()=>UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ElementAt(17);
+  static Player ArchitectSetup(){var p=Reset();Main.npc=new[]{ArchitectNpc(0),ArchitectNpc(1)};return p;}
   public static int Run(){
+   {
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();
+    Check(Present(c,p)&&ArchitectButton().ClickHandlers==1,"exact own Torch route enabled");
+    Check(!c.TrySelect(UserInterface.Current,"206")&&!c.TrySelect(UserInterface.Current,"201")&&!c.TrySelect(UserInterface.Current,"7R"),"only Torch supported; no adjacent or special routes");
+    ArchitectButton().Click();Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==0&&DimensionalCasketShopSession.LastType==501&&DimensionalCasketShopSession.LastName=="AlchemistNPCRebornAgain/Architect/Torch","exact native Torch name and NPC");
+    Main.npc[0].ModNPC=new Architect{NPC=Main.npc[0],Type=501,Mod=ModContent.Registered.Mod};Check(!c.HasOwnedShop,"live exact ModNPC replacement revokes proof");c.Cancel();
+   }
+   foreach(int fault in Enumerable.Range(0,11)){
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();var n=Main.npc[0];
+    Action change=()=>{switch(fault){
+     case 0:n.ModNPC=new Impostor{NPC=n,Type=501,Mod=ModContent.Registered.Mod};break;
+     case 1:n.ModNPC.Mod=new Mod();break;
+     case 2:ModContent.Registered.Mod.Name="ForeignMod";break;
+     case 3:n.ModNPC.NPC=Main.npc[1];break;
+     case 4:n.ModNPC.Type=502;break;
+     case 5:NPCShopDatabase.Shop=null;break;
+     case 6:NPCShopDatabase.Shop=new AbstractNPCShop();break;
+     case 7:NPCShopDatabase.Shop.Name="Candle";break;
+     case 8:NPCShopDatabase.Shop.NpcType=502;break;
+     case 9:NPCShopDatabase.Shop.ActiveEntries=Array.Empty<int>();break;case 10:n.ModNPC.Mod=ModContent.Registered.Mod=new Mod();break;}};
+    Check(Present(c,p)&&ArchitectButton().ClickHandlers==1,"valid before alteration "+fault);change();
+    ArchitectButton().Click();NoShop("changed owner/registration cannot open "+fault);c.Cancel();
+   }
+   {
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();CasketRouteManifest.ArchitectName="AlchemistNPCRebornAgain/Architect/Candle";
+    Check(Present(c,p)&&ArchitectButton().ClickHandlers==0,"wrong resolved named shop disabled");NoShop("no fallback");c.Cancel();
+   }
+   {
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();Main.npc[0].ModNPC=new Impostor{NPC=Main.npc[0],Type=501,Mod=ModContent.Registered.Mod};
+    Check(Present(c,p)&&ArchitectButton().ClickHandlers==0,"impostor exact numeric type disabled");NoShop("no second same-type fallback");c.Cancel();
+   }
+   {
+    var p=ArchitectSetup();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"Torch stale item setup");p.inventory[0]=new Item{type=101,stack=1};ArchitectButton().Click();NoShop("Torch stale exact item");c.Cancel();
+    p=ArchitectSetup();c=new CasketItemInteractionPrototype();Check(Present(c,p),"Torch stale world setup");Main.ActiveWorldFileData=new object();ArchitectButton().Click();NoShop("Torch stale world");c.Cancel();
+   }
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();
     Check(Present(c,p)&&c.SelectorVisible&&c.DisplayedNpcIndex==0,"explicit item enters selector");NoShop("selector does not hook or open shop");
@@ -152,7 +200,7 @@ namespace Fixture {
     Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=NPCID.Demolitionist},new NPC{whoAmI=2,type=NPCID.Demolitionist}};
     Check(Present(c,p),"present both eligible routes");
     var buttons=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==18&&buttons[1].Text=="Demolitionist"&&buttons[1].ClickHandlers==1,"exact second named route enabled");
+    Check(buttons.Length==19&&buttons[1].Text=="Demolitionist"&&buttons[1].ClickHandlers==1,"exact second named route enabled");
     buttons[1].Click();
     Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==1&&DimensionalCasketShopSession.LastType==NPCID.Demolitionist&&DimensionalCasketShopSession.LastName=="Terraria/Demolitionist/Shop","selected route resolves exact named shop and target");
     c.Cancel();Check(!c.HasOwnedShop&&p.talkNPC<0,"second route closes through owned path");
@@ -177,7 +225,7 @@ namespace Fixture {
     Main.npc=new[]{new NPC{whoAmI=0,type=NPCID.Merchant},new NPC{whoAmI=1,type=route.Type},new NPC{whoAmI=2,type=route.Type}};
     Check(Present(c,p),"present explicit route "+route.Id);
     var buttons=UserInterface.Current.Children[0].Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==18&&buttons[route.Button].Text==Lang.GetNPCNameValue(route.Type)&&buttons[route.Button].ClickHandlers==1,"exact label and enabled handler "+route.Id);
+    Check(buttons.Length==19&&buttons[route.Button].Text==Lang.GetNPCNameValue(route.Type)&&buttons[route.Button].ClickHandlers==1,"exact label and enabled handler "+route.Id);
     Check(!c.TrySelect(UserInterface.Current,"16R")&&!c.TrySelect(UserInterface.Current,"7R")&&!c.TrySelect(UserInterface.Current,"18"),"unlisted callbacks refused even with eligible route");
     buttons[route.Button].Click();Check(c.HasOwnedShop&&DimensionalCasketShopSession.LastSlot==1&&DimensionalCasketShopSession.LastType==route.Type&&DimensionalCasketShopSession.LastName=="Terraria/"+Lang.GetNPCNameValue(route.Type)+"/Shop","exact selected name,type,slot "+route.Id);c.Cancel();
     p=Reset();c=new CasketItemInteractionPrototype();Check(Present(c,p),"present absent route");
@@ -190,16 +238,16 @@ namespace Fixture {
    {
     var p=Reset();var c=new CasketItemInteractionPrototype();Check(Present(c,p),"layout fixture actual controller");
     var panel=(UIPanel)UserInterface.Current.Children[0];var buttons=panel.Children.OfType<UITextPanel<string>>().ToArray();
-    Check(buttons.Length==18&&panel.Width.Pixels==570&&panel.Height.Pixels==553,"seventeen routes plus close, nine bounded rows");
+    Check(buttons.Length==19&&panel.Width.Pixels==570&&panel.Height.Pixels==553,"eighteen routes plus close, nine bounded rows");
     const float minimumWidth=800,minimumHeight=720,panelPadding=12;
     float innerWidth=panel.Width.Pixels-2*panelPadding,innerHeight=panel.Height.Pixels-2*panelPadding;
     Check(panel.Width.Pixels<=minimumWidth&&panel.Height.Pixels<=minimumHeight,"panel fits conservative minimum logical viewport");
     var rects=buttons.Select(b=>new{X=(innerWidth-b.Width.Pixels)*b.HAlign,Y=b.Top.Pixels,W=b.Width.Pixels,H=b.Height.Pixels}).ToArray();
     Check(rects.All(r=>r.X>=0&&r.Y>=0&&r.X+r.W<=innerWidth&&r.Y+r.H<=innerHeight),"all button logical rectangles inside inner panel");
     Check(rects.SelectMany((r,i)=>rects.Skip(i+1).Select(other=>r.X+r.W<=other.X||other.X+other.W<=r.X||r.Y+r.H<=other.Y||other.Y+other.H<=r.Y)).All(noOverlap=>noOverlap),"no route/close button overlap");
-    Check(buttons[16].HAlign==0.5f&&buttons[16].Text=="PartyGirl","odd final vendor centered");
+    Check(buttons[16].HAlign==0f&&buttons[16].Text=="PartyGirl"&&buttons[17].HAlign==1f,"final paired vendors");
     float status=panel.Children.OfType<UIText>().Last().Top.Pixels;
-    Check(status>=rects.Take(17).Max(r=>r.Y+r.H)+6&&status+20<=rects.Last().Y,"status has separate row and conservative text height");c.Cancel();
+    Check(status>=rects.Take(18).Max(r=>r.Y+r.H)+6&&status+20<=rects.Last().Y,"status has separate row and conservative text height");c.Cancel();
    }
    return checks;
   }

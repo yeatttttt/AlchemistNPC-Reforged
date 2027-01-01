@@ -91,10 +91,10 @@ namespace AlchemistNPCRebornAgain.Interface
         // Register all observers before the first native write. Range stays disarmed.
         internal static bool TryOpenOwned(DimensionalCasketShopSession session, Player player, Item item,
             int itemSlot, int npcIndex, NPC npc, int npcType, string fullShopName, Func<bool> admission,
-            out DimensionalCasketRangeProof proof, out string reason)
+            out DimensionalCasketRangeProof proof, out string reason, Func<bool> exactTarget = null)
         {
             proof = null; reason = "invalid or overlapping opening";
-            if (!CanBegin || session == null || admission == null || !admission() || !session.BindForOpening(player, item, itemSlot, npcIndex, npc, npcType, fullShopName))
+            if (!CanBegin || session == null || admission == null || !admission() || !session.BindForOpening(player, item, itemSlot, npcIndex, npc, npcType, fullShopName, exactTarget))
                 return false;
             bool success = TryStart(session, player, npcIndex, fullShopName, admission, out proof, out reason);
             if (!success) session.Abandon();
