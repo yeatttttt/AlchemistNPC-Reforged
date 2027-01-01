@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
@@ -16,22 +17,25 @@ namespace AlchemistNPCRebornAgain.Interface
     {
         private const int ShopSlot = 1;
         private const string PinnedUpdateIL = "857BA43773B53D977131EE105B7B08AA6764A775D048BD9DBF0E7E97E969864E";
-        private static DimensionalCasketRangeProof active;
-        private static bool detachFaulted;
+        private static readonly CasketLeaseSlot<DimensionalCasketRangeProof> leaseSlot = new();
         private readonly DimensionalCasketShopSession session;
         private readonly Player player;
         private readonly int npcIndex;
         private readonly NPC npc;
         private readonly Chest chest;
-        private bool patternApplied, armed, revoked, disposed;
-        private bool ilAttached, talkAttached, shopIndexAttached, namedShopAttached, numericShopAttached;
+        private readonly int npcType;
+        private readonly CasketHookSet hooks;
+        private volatile bool patternApplied, armed, revoked, disposed;
+        private int disposeStarted, cancelling;
+        private long generation;
 
-        internal static bool IsAttached => active != null;
+        internal static bool IsAttached => leaseSlot.Active != null;
         internal bool IsOwned => armed && !revoked && !disposed && patternApplied &&
-            ReferenceEquals(active, this) && session.IsValid() && player == Main.LocalPlayer &&
+            ReferenceEquals(leaseSlot.Active, this) && session.IsValid() && player == Main.LocalPlayer &&
             player.chest == -1 && player.talkNPC == npcIndex && Main.npc != null &&
             npcIndex >= 0 && npcIndex < Main.npc.Length && ReferenceEquals(Main.npc[npcIndex], npc) &&
-            npc.active && npc.friendly && npc.townNPC && CurrentChest() == chest;
+            npc.active && npc.friendly && npc.townNPC && npc.whoAmI == npcIndex &&
+            npc.type == npcType && CurrentChest() == chest;
 
         private static Chest CurrentChest() =>
             Main.instance != null && Main.instance.shop != null && Main.instance.shop.Length > ShopSlot
@@ -43,7 +47,18 @@ namespace AlchemistNPCRebornAgain.Interface
             this.player = player;
             npcIndex = player.talkNPC;
             npc = Main.npc[npcIndex];
+            npcType = npc.type;
             chest = CurrentChest();
+            hooks = new CasketHookSet(
+                (() => {
+                    IL_Player.Update += Inject;
+                    if (!patternApplied)
+                        throw new InvalidOperationException("Native range predicate absent or ambiguous");
+                }, () => IL_Player.Update -= Inject),
+                (() => On_Player.SetTalkNPC += ObserveTalk, () => On_Player.SetTalkNPC -= ObserveTalk),
+                (() => On_Main.SetNPCShopIndex += ObserveShopIndex, () => On_Main.SetNPCShopIndex -= ObserveShopIndex),
+                (() => On_Chest.SetupShop_string_NPC += ObserveNamedShop, () => On_Chest.SetupShop_string_NPC -= ObserveNamedShop),
+                (() => On_Chest.SetupShop_int += ObserveNumericShop, () => On_Chest.SetupShop_int -= ObserveNumericShop));
         }
 
         internal static bool TryAcquire(DimensionalCasketShopSession session, Player player,
@@ -51,7 +66,8 @@ namespace AlchemistNPCRebornAgain.Interface
         {
             proof = null;
             reason = "invalid or overlapping session";
-            if (active != null || detachFaulted || session == null || player == null ||
+            if (!Terraria.Program.IsMainThread || leaseSlot.Active != null || leaseSlot.Faulted ||
+                session == null || player == null ||
                 Main.dedServ || Main.gameMenu || Main.netMode != NetmodeID.SinglePlayer ||
                 player != Main.LocalPlayer || !session.IsValid() || player.chest != -1 ||
                 CurrentChest() == null)
@@ -74,41 +90,60 @@ namespace AlchemistNPCRebornAgain.Interface
             }
 
             var candidate = new DimensionalCasketRangeProof(session, player);
+            // Reserve before the very first external subscription. A reentrant acquire
+            // during IL manipulation or a concurrent unload cannot overlap this lease.
+            if (!leaseSlot.TryReserve(candidate))
+                return false;
+
+            bool success = false;
             try
             {
-                candidate.ilAttached = true;
-                IL_Player.Update += candidate.Inject;
-                if (!candidate.patternApplied)
+                if (candidate.hooks.TryAttach(candidate.CanContinueRegistration) &&
+                    candidate.patternApplied && candidate.CanContinueRegistration())
                 {
-                    candidate.DetachOnly();
-                    reason = "native range predicate absent or ambiguous";
-                    return false;
+                    candidate.armed = true;
+                    success = candidate.IsOwned;
                 }
-                candidate.talkAttached = true;
-                On_Player.SetTalkNPC += candidate.ObserveTalk;
-                candidate.shopIndexAttached = true;
-                On_Main.SetNPCShopIndex += candidate.ObserveShopIndex;
-                candidate.namedShopAttached = true;
-                On_Chest.SetupShop_string_NPC += candidate.ObserveNamedShop;
-                candidate.numericShopAttached = true;
-                On_Chest.SetupShop_int += candidate.ObserveNumericShop;
-                active = candidate;
-                candidate.armed = true;
-                if (!candidate.IsOwned)
-                {
-                    candidate.DetachOnly();
-                    reason = "ownership changed before arming";
-                    return false;
-                }
-                proof = candidate;
-                reason = "attached to exact native range predicate";
-                return true;
+                reason = success ? "attached to exact native range predicate" :
+                    "ownership changed during hook registration";
             }
             catch (Exception)
             {
+                reason = candidate.patternApplied ? "native hook registration failed" :
+                    "native range predicate absent or ambiguous";
+            }
+            finally
+            {
+                if (!success || candidate.disposed)
+                {
+                    candidate.disposed = true;
+                    candidate.DetachOnly();
+                }
+            }
+
+            // Unload can have requested disposal while an event add was in flight.
+            if (!success || candidate.disposed || !candidate.IsOwned)
+            {
+                if (success) reason = "ownership lost before returning lease";
+                candidate.disposed = true;
                 candidate.DetachOnly();
-                reason = "native hook registration failed";
                 return false;
+            }
+            proof = candidate;
+            return true;
+        }
+
+        private bool CanContinueRegistration() => Terraria.Program.IsMainThread &&
+            !disposed && !revoked && !leaseSlot.Faulted && ReferenceEquals(leaseSlot.Active, this);
+
+        private void ObserveMutation()
+        {
+            // Observe throughout registration, live ownership, cancellation and detach.
+            // Any native context mutation invalidates this generation, even while disarmed.
+            if (ReferenceEquals(leaseSlot.Active, this))
+            {
+                revoked = true;
+                Interlocked.Increment(ref generation);
             }
         }
 
@@ -122,26 +157,26 @@ namespace AlchemistNPCRebornAgain.Interface
 
         private void ObserveTalk(On_Player.orig_SetTalkNPC orig, Player self, int index, bool fromNet)
         {
-            if (armed && ReferenceEquals(self, player))
-                revoked = true; // includes explicit close and reopen of the same NPC
+            if (ReferenceEquals(self, player))
+                ObserveMutation(); // includes explicit close and reopen of the same NPC
             orig(self, index, fromNet);
         }
 
         private void ObserveShopIndex(On_Main.orig_SetNPCShopIndex orig, int index)
         {
-            if (armed) revoked = true;
+            ObserveMutation();
             orig(index);
         }
 
         private void ObserveNamedShop(On_Chest.orig_SetupShop_string_NPC orig, Chest self, string shopName, NPC vendor)
         {
-            if (armed && ReferenceEquals(self, chest)) revoked = true;
+            if (ReferenceEquals(self, chest)) ObserveMutation();
             orig(self, shopName, vendor);
         }
 
         private void ObserveNumericShop(On_Chest.orig_SetupShop_int orig, Chest self, int index)
         {
-            if (armed && ReferenceEquals(self, chest)) revoked = true;
+            if (ReferenceEquals(self, chest)) ObserveMutation();
             orig(self, index);
         }
 
@@ -224,42 +259,188 @@ namespace AlchemistNPCRebornAgain.Interface
             return false;
         }
 
-        private void DetachOnly()
+        private bool DetachOnly()
         {
             armed = false;
             revoked = true;
-            if (ReferenceEquals(active, this)) active = null;
-            // Each subscription is tracked separately so a partial registration cannot
-            // leave an armed detour. Even if removal fails, PermitRange always returns
-            // the native bool; future acquisitions are prohibited.
-            if (numericShopAttached) { try { On_Chest.SetupShop_int -= ObserveNumericShop; } catch { detachFaulted = true; } numericShopAttached = false; }
-            if (namedShopAttached) { try { On_Chest.SetupShop_string_NPC -= ObserveNamedShop; } catch { detachFaulted = true; } namedShopAttached = false; }
-            if (shopIndexAttached) { try { On_Main.SetNPCShopIndex -= ObserveShopIndex; } catch { detachFaulted = true; } shopIndexAttached = false; }
-            if (talkAttached) { try { On_Player.SetTalkNPC -= ObserveTalk; } catch { detachFaulted = true; } talkAttached = false; }
-            if (ilAttached) { try { IL_Player.Update -= Inject; } catch { detachFaulted = true; } ilAttached = false; }
-            patternApplied = false;
+            if (Volatile.Read(ref cancelling) != 0)
+                return false;
+            // Do not release the reserved slot until every possibly-attached hook has
+            // actually been removed. Failed flags remain retryable and the slot faults.
+            bool detached = hooks.TryDetach(leaseSlot.MarkFault);
+            if (detached)
+            {
+                patternApplied = false;
+                leaseSlot.Release(this);
+            }
+            return detached;
         }
+
+        private bool CanCloseShopAfterTalk() =>
+            Terraria.Program.IsMainThread && !disposed && !Main.dedServ && !Main.gameMenu &&
+            Main.netMode == NetmodeID.SinglePlayer && player == Main.LocalPlayer &&
+            player.talkNPC < 0 && player.sign < 0 && Main.npcShop == ShopSlot &&
+            !Main.InReforgeMenu && !Main.hairWindow &&
+            ReferenceEquals(leaseSlot.Active, this) && CurrentChest() == chest &&
+            Main.npc != null && npcIndex >= 0 && npcIndex < Main.npc.Length &&
+            ReferenceEquals(Main.npc[npcIndex], npc) && npc.active &&
+            npc.whoAmI == npcIndex && npc.type == npcType;
 
         public void Dispose()
         {
-            if (disposed) return;
-            bool owns = IsOwned;
-            disposed = true;
-            DetachOnly();
-            if (owns && !detachFaulted && session.IsValid() && CurrentChest() == chest)
-                session.Cancel();
-            else
+            if (Interlocked.CompareExchange(ref disposeStarted, 1, 0) != 0)
+            {
+                // In-flight cancellation retains observers; a reentrant dispose revokes
+                // its generation and defers removal until the first call finishes.
+                if (Volatile.Read(ref cancelling) != 0)
+                {
+                    ObserveMutation();
+                    return;
+                }
+                DetachOnly(); // retry any disarmed residue
+                return;
+            }
+
+            Volatile.Write(ref cancelling, 1);
+            try
+            {
+                if (Terraria.Program.IsMainThread)
+                {
+                    CasketOwnedClose.TryClose(
+                        () => IsOwned, () => Interlocked.Read(ref generation),
+                        () => armed = false,
+                        () => player.SetTalkNPC(-1, false),
+                        CanCloseShopAfterTalk,
+                        () => Main.SetNPCShopIndex(0));
+                }
+            }
+            catch (Exception)
+            {
+                // No subsequent native write after a failed close operation.
+                ObserveMutation();
+            }
+            finally
+            {
+                disposed = true;
                 session.Abandon();
+                Volatile.Write(ref cancelling, 0);
+                DetachOnly();
+            }
         }
 
-        // Unload can occur outside active gameplay; detach only, never touch native UI.
+        // Unload can occur outside active gameplay or during a subscription callback.
+        // Disarm and abandon only; registration/cancellation completes its own detach.
         internal static void UnloadPrototype()
         {
-            var lease = active;
+            var lease = leaseSlot.Active;
             if (lease == null) return;
+            Interlocked.Exchange(ref lease.disposeStarted, 1);
             lease.disposed = true;
-            lease.DetachOnly();
+            lease.ObserveMutation();
             lease.session.Abandon();
+            lease.DetachOnly();
+        }
+    }
+
+    // Pure lifecycle components: exercised by production-extracted reentrancy/failure tests.
+    internal sealed class CasketLeaseSlot<T> where T : class
+    {
+        private T active;
+        private int faulted;
+        internal T Active => Volatile.Read(ref active);
+        internal bool Faulted => Volatile.Read(ref faulted) != 0;
+        internal void MarkFault() => Interlocked.Exchange(ref faulted, 1);
+
+        internal bool TryReserve(T candidate)
+        {
+            if (candidate == null || Faulted || Interlocked.CompareExchange(ref active, candidate, null) != null)
+                return false;
+            if (!Faulted) return true;
+            Release(candidate);
+            return false;
+        }
+
+        internal void Release(T owner)
+        {
+            if (owner != null) Interlocked.CompareExchange(ref active, null, owner);
+        }
+    }
+
+    internal sealed class CasketHookSet
+    {
+        private readonly (Action Add, Action Remove)[] entries;
+        private readonly bool[] possiblyAttached;
+        private int registering, detaching;
+
+        internal CasketHookSet(params (Action Add, Action Remove)[] entries)
+        {
+            this.entries = entries;
+            possiblyAttached = new bool[entries.Length];
+        }
+
+        internal bool TryAttach(Func<bool> mayContinue)
+        {
+            if (Interlocked.CompareExchange(ref registering, 1, 0) != 0)
+                return false;
+            try
+            {
+                if (Volatile.Read(ref detaching) != 0) return false;
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    if (!mayContinue() || possiblyAttached[i]) return false;
+                    // An event add can throw after partially attaching. Treat it as owned
+                    // before calling it, and only clear this flag on successful removal.
+                    possiblyAttached[i] = true;
+                    entries[i].Add();
+                    if (!mayContinue()) return false;
+                }
+                return true;
+            }
+            finally { Volatile.Write(ref registering, 0); }
+        }
+
+        internal bool TryDetach(Action onFailure)
+        {
+            if (Volatile.Read(ref registering) != 0 ||
+                Interlocked.CompareExchange(ref detaching, 1, 0) != 0)
+                return false;
+            try
+            {
+                if (Volatile.Read(ref registering) != 0) return false;
+                for (int i = entries.Length - 1; i >= 0; i--)
+                {
+                    if (!possiblyAttached[i]) continue;
+                    try
+                    {
+                        entries[i].Remove();
+                        possiblyAttached[i] = false;
+                    }
+                    catch (Exception)
+                    {
+                        onFailure();
+                    }
+                }
+                return !possiblyAttached.Any(attached => attached);
+            }
+            finally { Volatile.Write(ref detaching, 0); }
+        }
+    }
+
+    internal static class CasketOwnedClose
+    {
+        internal static bool TryClose(Func<bool> isOwned, Func<long> generation,
+            Action disarm, Action closeTalk, Func<bool> canCloseShop, Action closeShop)
+        {
+            long before = generation();
+            if (!isOwned() || generation() != before) return false;
+            disarm();
+            // The one expected native SetTalkNPC call revokes the observed generation.
+            // Reentrant close/reopen, shop replacement or unload changes it again.
+            closeTalk();
+            if (generation() != before + 1 || !canCloseShop() || generation() != before + 1)
+                return false;
+            closeShop();
+            return true;
         }
     }
 
