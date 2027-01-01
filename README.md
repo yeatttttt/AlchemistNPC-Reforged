@@ -15,16 +15,19 @@ Reforged is a work-in-progress restoration of the full AlchemistNPC mod. The goa
 
 ## Development progress
 
-The [restoration draft](https://github.com/yeatttttt/AlchemistNPC-Reforged/pull/1) contains 53 development commits at this progress snapshot, with source fixes still under review. Examples include:
+The [first restoration pull request](https://github.com/yeatttttt/AlchemistNPC-Reforged/pull/1) has merged 62 development commits into the main branch. This is a source milestone, not a released build. Examples include:
 
-| Area | Work completed in the development branch |
+| Area | Work merged into the main branch |
 | --- | --- |
 | Loot and progression | Restored original vanilla Paper Tube and Reversivity Coin reward rules; restored the National Ugandan Treasure drop from Moon Lord under its original equipment condition. |
 | Operator | Restored original currency choices, prices, and progression conditions for 51 candidate boss bag offers (15 vanilla, 25 Calamity, and 11 Thorium). Optional item identities have been checked against metadata; actual optional-mod gameplay remains unverified. |
 | Recipes | Corrected the tier-three Charm recipe and restored the Life Elixir's reusable stone catalyst behavior. |
-| Brewer and Moon Lord booster | Restored the original five-fishing-quest potion shop unlock and incoming-hit mitigation rules. |
+| Brewer and Moon Lord booster | Restored the original five-fishing-quest potion shop unlock, combat potion conditions, and incoming-hit mitigation rules. |
+| Further original behavior | Corrected the Stopwatch recipe, Jeweler life-upgrade progression, and selected buff and accessory effects. |
 
-Source-level checks and isolated single-player tests have been performed for selected mechanics. That does not establish full gameplay, multiplayer, or optional-mod compatibility. Experimental and unverified routes are not advertised as working.
+At this source milestone, local checks passed all 35 test scripts and compilation of 729 C# source files. Selected mechanics have also been tested in isolated single-player environments. These checks do not establish full gameplay, multiplayer, or optional-mod compatibility.
+
+**Not yet released:** Reforged has not been published on Steam Workshop. Dimensional Casket access remains inactive in the merged source while its interaction and shop routes are reviewed separately. Before distribution, we still need release-package verification, additional native gameplay checks, and confirmation of rights to inherited assets. The existing internal mod identity is retained; the public name does not imply a compatible separate installation alongside the original port.
 
 ## Community, reports and restoration requests
 
