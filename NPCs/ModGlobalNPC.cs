@@ -662,6 +662,23 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
             }
         }
+        // National Ugandan Treasure is earned by each active player wearing the Pink Guy set.
+        private static void DropUgandaDollsForPinkGuyPlayers(NPC npc, IEntitySource source)
+        {
+            if (npc.type != NPCID.MoonLordCore || Main.netMode == NetmodeID.MultiplayerClient)
+                return;
+
+            for (int index = 0; index < Main.maxPlayers; index++)
+            {
+                Player wearer = Main.player[index];
+                if (wearer?.active != true || !wearer.GetModPlayer<AlchemistNPCRebornPlayer>().PGSWear)
+                    continue;
+
+                Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height,
+                    ItemType<Items.Summoning.KnucklesUgandaDoll>(), 1);
+            }
+        }
+
         public override void OnKill(NPC npc)
         {
 			var source = npc.GetSource_FromAI();
@@ -1014,6 +1031,8 @@ namespace AlchemistNPCRebornAgain.NPCs
                     }
                 }
             }
+
+            DropUgandaDollsForPinkGuyPlayers(npc, source);
 
 			if (npc.type == NPCID.MoonLordCore)
 			{
