@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.Creative;
@@ -35,7 +36,8 @@ namespace AlchemistNPCReforged.Items.Summoning
 		
 		public override bool CanUseItem(Player player)
 		{
-			return !NPC.AnyNPCs(ModContent.NPCType<NPCs.Explorer>());
+			Vector2 cursor = Main.screenPosition + new Vector2(Main.mouseX, Main.mouseY);
+			return !NPC.AnyNPCs(ModContent.NPCType<NPCs.Explorer>()) && !Collision.SolidCollision(cursor, player.width, player.height);
 		}
 	}
 }
