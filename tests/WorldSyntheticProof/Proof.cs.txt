@@ -1,0 +1,142 @@
+// Synthetic-only proof of current tML tile/wall saved-ID grammar, not a world converter.
+// References: v2026.10.3.1 TileIO_Basic 7a2bed8b; ModBlockEntry 3a150ffb;
+// TileEntry 0fd27b5b; WallEntry 51622433; TagSerializer bdba9b52; TagSerializable 7e6d9ec.
+// Reuses the exact reviewed-in-progress shared PlayerSidecar TagIO codec. No filesystem APIs.
+namespace ReforgedMigration.WorldSyntheticProof {
+ using N=ReforgedMigration.PlayerSidecar.Node;
+ using Codec=ReforgedMigration.PlayerSidecar;
+ public static class Proof {
+  const string Old=Codec.OldId, New=Codec.NewId;
+  static readonly string[] ExpectedMap={"Tile\tSyntheticFramedTile","Tile\tSyntheticUnframedTile","Wall\tSyntheticWall","NPC\tSyntheticTownNpc"};
+  static readonly string[] RootKeys={"0header","chests","tiles","containers","npcs","tileEntities","killCounts","bestiaryKills","bestiarySights","bestiaryChats","anglerQuest","townManager","modData","alteredVanillaFields"};
+  static void Require(bool good,string why){if(!good)throw new System.IO.InvalidDataException(why);}
+  static void Keys(N n,params string[] exact){Require(n.Id==10&&n.Compound.Count==exact.Length&&exact.All(n.Compound.ContainsKey),"Exact fields required");}
+  static N Get(N n,string key){Require(n.Id==10&&n.Compound.ContainsKey(key),"Missing field "+key);return n.Compound[key];}
+  static string Str(N n){Require(n.Id==8,"Expected string");return n.Str;}
+  static byte[] Raw(N n,byte id){Require(n.Id==id&&n.Value is byte[],"Expected typed numeric/byte array");return (byte[])n.Value;}
+  // TagSerializer<ushort,short> stores unsigned bits in signed big-endian NBT short.
+  static ushort SavedId(N n)=>System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(Raw(n,2));
+  static int I32(N n)=>System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(Raw(n,3));
+  static bool Flag(N n){var b=Raw(n,1);Require(b.Length==1&&b[0]<=1,"Invalid bool tag");return b[0]==1;}
+  static void EmptyCompound(N n){Require(n.Id==10&&n.Compound.Count==0,"Unsupported nonempty compound");}
+  static List<N> ListOf(N n,byte element){Require(n.Id==9&&n.Element==element&&n.List.All(x=>x.Id==element),"Unexpected list element type");return n.List;}
+  static void EmptyList(N n){Require(ListOf(n,10).Count==0,"Unsupported nonempty list");}
+  static void Maps(string[] a,string[] b){
+   Require(a!=null&&b!=null&&a.Length==ExpectedMap.Length&&b.Length==ExpectedMap.Length,"Missing exact synthetic identity maps");
+   Require(new HashSet<string>(a,StringComparer.Ordinal).SetEquals(ExpectedMap)&&new HashSet<string>(b,StringComparer.Ordinal).SetEquals(ExpectedMap),"Unknown/colliding old/new synthetic content map");
+  }
+  static Dictionary<ushort,bool> Entries(N node,bool tile,string owner){
+   var d=new Dictionary<ushort,bool>();var names=new HashSet<string>(StringComparer.Ordinal);
+   foreach(N e in ListOf(node,10)){
+    Keys(e,tile?new[]{"value","mod","name","fallbackID","uType","framed","<type>"}:new[]{"value","mod","name","fallbackID","uType","<type>"});
+    ushort value=SavedId(Get(e,"value")),fallback=SavedId(Get(e,"fallbackID"));string name=Str(Get(e,"name"));
+    Require(value!=0&&names.Add(name)&&!d.ContainsKey(value),"Duplicate or zero map ID/name");
+    Require(Str(Get(e,"mod"))==owner,"Foreign or mixed map owner");
+    Require(fallback==0,"Synthetic-only vanilla fallback zero");
+    Require(Str(Get(e,"<type>"))=="Terraria.ModLoader.IO."+(tile?"TileEntry":"WallEntry"),"Unexpected serialized entry type");
+    Require(Str(Get(e,"uType"))==(tile?"ModLoader/UnloadedSolidTile":"ModLoader/UnloadedWall"),"Unexpected placeholder");
+    bool framed=tile&&Flag(Get(e,"framed"));
+    Require(tile?(name=="SyntheticFramedTile"&&framed)||(name=="SyntheticUnframedTile"&&!framed):name=="SyntheticWall","Unverified content identity/frame metadata");
+    d.Add(value,framed);
+   }
+   return d;
+  }
+  static void Data(N node,Dictionary<ushort,bool> map,int width,int height,bool tile){
+   byte[] bytes=Raw(node,7);long cells=checked((long)width*height);
+   Require(cells>0&&cells<=4096&&bytes.LongLength>=2*cells&&bytes.LongLength<=(tile?7L:3L)*cells,"Impossible synthetic stream size/dimensions");
+   int pos=0;var seen=new HashSet<ushort>();
+   // Native reader uses x-major/y-minor little-endian BinaryReader. No RLE.
+   for(int x=0;x<width;x++)for(int y=0;y<height;y++){
+    Require(pos+2<=bytes.Length,"Truncated saved type");
+    ushort id=System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(pos,2));pos+=2;
+    if(id==0)continue;
+    Require(map.TryGetValue(id,out bool framed),"Saved type has no map reference");seen.Add(id);
+    Require(pos<bytes.Length,"Truncated color");Require(bytes[pos++]<=31,"Impossible synthetic paint value");
+    if(tile&&framed){
+     Require(pos+4<=bytes.Length,"Truncated tile frames");
+     // Signed frames are not interpreted or changed, only consume their precise representation.
+     _=System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(pos,2));
+     _=System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(pos+2,2));pos+=4;
+    }
+   }
+   Require(pos==bytes.Length,"Trailing tile/wall stream bytes");
+   Require(seen.SetEquals(map.Keys),"Unreferenced saved map entry");
+  }
+  static void Validate(N root,string owner,int width,int height){
+   Keys(root,RootKeys);
+   Require(width>0&&height>0&&width<=64&&height<=64,"Synthetic dimensions out of range; no WLD parser");
+   N tiles=Get(root,"tiles");Keys(tiles,"tileMap","tileData","wallMap","wallData");
+   var tm=Entries(Get(tiles,"tileMap"),true,owner);var wm=Entries(Get(tiles,"wallMap"),false,owner);
+   Data(Get(tiles,"tileData"),tm,width,height,true);Data(Get(tiles,"wallData"),wm,width,height,false);
+   var rooms=new HashSet<string>(StringComparer.Ordinal);
+   foreach(var r in ListOf(Get(root,"townManager"),10)){
+    Keys(r,"mod","name","x","y");Require(Str(Get(r,"mod"))==owner&&Str(Get(r,"name"))=="SyntheticTownNpc"&&rooms.Add(Str(Get(r,"name"))),"Unknown/mixed/duplicate room owner");
+    int x=I32(Get(r,"x")),y=I32(Get(r,"y"));Require(x>=0&&y>=0&&x<width&&y<height,"Invalid/out-of-range tile coordinate");
+   }
+   // Deliberately refuse real world headers, arbitrary mod data, chest/entity/container payloads.
+   foreach(string k in new[]{"0header","containers","anglerQuest","alteredVanillaFields"})EmptyCompound(Get(root,k));
+   foreach(string k in new[]{"chests","npcs","tileEntities","killCounts","bestiaryKills","bestiarySights","bestiaryChats","modData"})EmptyList(Get(root,k));
+  }
+  static void Pair(N a,N b,string path){
+   Require(a.Id==b.Id&&a.Element==b.Element,"Tag type changed");
+   if(a.Id==10){
+    Require(a.Compound.Keys.SequenceEqual(b.Compound.Keys),"Map/compound order or keys changed");
+    foreach(var k in a.Compound.Keys)Pair(a.Compound[k],b.Compound[k],path+"/"+k);
+   }else if(a.Id==9){
+    Require(a.List.Count==b.List.Count,"List length changed");for(int i=0;i<a.List.Count;i++)Pair(a.List[i],b.List[i],path+"["+i+"]");
+   }else if(a.Id==8){
+    bool owner=System.Text.RegularExpressions.Regex.IsMatch(path,@"^/(tiles/(tileMap|wallMap)|townManager)\[\d+\]/mod$");
+    Require(owner?(a.Str==Old&&b.Str==New):a.Str==b.Str,"Non-owner string changed");
+   }else Require(((byte[])a.Value).SequenceEqual((byte[])b.Value),"Binary/typed scalar changed");
+  }
+  static void ValidateGeneratedPair(byte[] oldBytes,byte[] newBytes,int width,int height,string[] oldMap,string[] newMap){
+   Maps(oldMap,newMap);var a=Codec.Decode(oldBytes);var b=Codec.Decode(newBytes);
+   Validate(a,Old,width,height);Validate(b,New,width,height);Pair(a,b,"");
+  }
+  static N Entry(string owner,string name,int id,bool tile,bool framed=false){
+   var list=new List<(string,N)>{("value",Codec.N(id,2)),("mod",Codec.S(owner)),("name",Codec.S(name)),("fallbackID",Codec.N(0,2)),("uType",Codec.S(tile?"ModLoader/UnloadedSolidTile":"ModLoader/UnloadedWall")),("<type>",Codec.S("Terraria.ModLoader.IO."+(tile?"TileEntry":"WallEntry")))};
+   if(tile)list.Add(("framed",Codec.N(framed?1:0,1)));return Codec.C(list.ToArray());
+  }
+  static N Generate(string owner){
+   // Explicit 2x2 x-major stream: framed high unsigned saved ID 40000 at (0,0),
+   // empty (0,1), unframed ID 700 at (1,0), empty (1,1).
+   var tiles=Codec.C(("tileMap",Codec.L(10,Entry(owner,"SyntheticFramedTile",40000,true,true),Entry(owner,"SyntheticUnframedTile",700,true))),
+    ("tileData",new N(7,new byte[]{0x40,0x9c,3,0xfe,0xff,0x34,0x12,0,0,0xbc,0x02,7,0,0})),
+    ("wallMap",Codec.L(10,Entry(owner,"SyntheticWall",321,false))),("wallData",new N(7,new byte[]{0,0,0x41,0x01,8,0,0,0,0})));
+   return Codec.C(("0header",Codec.C()),("chests",Codec.L(10)),("tiles",tiles),("containers",Codec.C()),("npcs",Codec.L(10)),("tileEntities",Codec.L(10)),("killCounts",Codec.L(10)),("bestiaryKills",Codec.L(10)),("bestiarySights",Codec.L(10)),("bestiaryChats",Codec.L(10)),("anglerQuest",Codec.C()),("townManager",Codec.L(10,Codec.C(("mod",Codec.S(owner)),("name",Codec.S("SyntheticTownNpc")),("x",Codec.N(1)),("y",Codec.N(0))))),("modData",Codec.L(10)),("alteredVanillaFields",Codec.C()));
+  }
+  public static int Run(){
+   int n=0;byte[] a=Codec.Encode(Generate(Old)), b=Codec.Encode(Generate(New));var a0=a.ToArray();var b0=b.ToArray();
+   ValidateGeneratedPair(a,b,2,2,ExpectedMap,ExpectedMap);Require(a.SequenceEqual(a0)&&b.SequenceEqual(b0),"Input bytes mutated");n++;
+   void Negative(Action<N> mutate,string label){N bad=Generate(New);mutate(bad);bool denied=false;try{ValidateGeneratedPair(a,Codec.Encode(bad),2,2,ExpectedMap,ExpectedMap);}catch(InvalidDataException){denied=true;}Require(denied,label+" accepted");n++;}
+   N TM(N x)=>Get(Get(x,"tiles"),"tileMap");N TD(N x)=>Get(Get(x,"tiles"),"tileData");N WD(N x)=>Get(Get(x,"tiles"),"wallData");
+   Negative(x=>Get(TM(x).List[0],"name").Value="UnknownSameOwner","unknown same-owner tile");
+   Negative(x=>Get(TM(x).List[0],"mod").Value=Old,"mixed owner");
+   Negative(x=>Get(TM(x).List[1],"value").Value=Get(TM(x).List[0],"value").Value,"saved ID collision");
+   Negative(x=>Get(TM(x).List[1],"name").Value="SyntheticFramedTile","map name collision");
+   Negative(x=>Get(TM(x).List[0],"<type>").Value="Foreign.Entry","serialized subtype");
+   Negative(x=>Get(TM(x).List[0],"framed").Value=new byte[]{2},"malformed bool");
+   Negative(x=>Get(TM(x).List[0],"fallbackID").Value=new byte[]{0,1},"unverified fallback");
+   Negative(x=>Get(TM(x).List[0],"uType").Value="Foreign/Placeholder","unverified placeholder");
+   Negative(x=>TD(x).Value=((byte[])TD(x).Value).Take(13).ToArray(),"truncated tile");
+   Negative(x=>WD(x).Value=((byte[])WD(x).Value).Concat(new byte[]{0}).ToArray(),"trailing wall");
+   Negative(x=>WD(x).Value=((byte[])WD(x).Value).Take(8).ToArray(),"truncated wall");
+   Negative(x=>TD(x).Value=((byte[])TD(x).Value).Concat(new byte[]{0}).ToArray(),"trailing tile");
+   Negative(x=>TD(x).Value=new byte[]{0x40,0x9c,3,0xfe,0xff,0x34,0x12,0,0,0,0,0,0},"unreferenced saved map ID");
+   Negative(x=>{var d=(byte[])TD(x).Value;d[0]=1;d[1]=0;},"missing map ID");
+   Negative(x=>{var d=(byte[])TD(x).Value;d[3]=0;},"frame bytes changed");
+   Negative(x=>{var d=(byte[])WD(x).Value;d[4]=9;},"color bytes changed");
+   Negative(x=>Get(Get(x,"townManager").List[0],"x").Value=Codec.N(-1).Value,"negative coordinate");
+   Negative(x=>Get(Get(x,"townManager").List[0],"y").Value=Codec.N(int.MaxValue).Value,"overflow coordinate");
+   Negative(x=>Get(x,"townManager").List.Add(Get(x,"townManager").List[0]),"duplicate room identity");
+   Negative(x=>Get(Get(x,"townManager").List[0],"name").Value="UnknownSameOwner","unknown room identity");
+   Negative(x=>Get(x,"tileEntities").List.Add(Codec.C(("mod",Codec.S(New)))),"nonempty tileEntities");
+   Negative(x=>Get(x,"containers").Compound.Add("legacy",new N(7,new byte[]{1})),"nonempty containers");
+   Negative(x=>Get(x,"0header").Compound.Add("unknown",Codec.S("metadata")),"unproven header");
+   Negative(x=>x.Compound.Add("unknown",Codec.C()),"unknown root");
+   bool invalid=false;try{ValidateGeneratedPair(a,b,int.MaxValue,int.MaxValue,ExpectedMap,ExpectedMap);}catch(InvalidDataException){invalid=true;}Require(invalid,"overflow dimensions accepted");n++;
+   invalid=false;try{ValidateGeneratedPair(a,b,2,2,ExpectedMap,ExpectedMap.Select(x=>x=="NPC\tSyntheticTownNpc"?"Tile\tSyntheticFramedTile":x).ToArray());}catch(InvalidDataException){invalid=true;}Require(invalid,"content map collision accepted");n++;
+   return n;
+  }
+ }
+}
