@@ -39,12 +39,10 @@ namespace AlchemistNPCReforged.Items.Placeable
 			recipe.AddIngredient(null, "PreHMPenny");
 			recipe.AddIngredient(null, "HMCraftPound");
 			recipe.AddIngredient(null, "SpecCraftPoint");
+			recipe.AddIngredient<Items.Placeable.WingoftheWorld>();
 			recipe.AddIngredient(ItemID.ManaCrystal);
 			recipe.AddIngredient(ItemID.DD2ElderCrystalStand);
-			recipe.AddIngredient(ItemID.FragmentSolar, 10);
-			recipe.AddIngredient(ItemID.FragmentNebula, 10);
-			recipe.AddIngredient(ItemID.FragmentVortex, 10);
-			recipe.AddIngredient(ItemID.FragmentStardust, 10);
+			recipe.AddIngredient<Items.Materials.EmagledFragmentation>(150);
             // IMPLEMENT WHEN WEAKREFERENCES FIXED
             /*
 			if (ModLoader.GetMod("ThoriumMod") != null)
