@@ -852,39 +852,57 @@ namespace AlchemistNPCRebornAgain.NPCs
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Summoning.APMC>(), 1));
         }
 
-        private static bool TryGetKingSlimeBagPrice(out int price, out int currency)
+        private static bool TryGetLegacyVanillaBagPrice(int tier, int coinPrice, int cashPrice,
+            Func<bool> progression, out int price, out int currency)
         {
             price = 0;
             currency = -1;
             var config = AlchemistNPCRebornAgain.modConfiguration;
-            if (config is null || !NPC.downedBoss3 || !Main.expertMode)
+            if (config is null || tier < 1 || tier > 4 || !progression())
                 return false;
 
             if (!config.CoinsDrop)
             {
-                price = 250000;
+                price = cashPrice;
                 return true;
             }
 
-            int tier1 = AlchemistNPCRebornAgain.ReversivityCoinTier1ID;
-            if (!Terraria.GameContent.UI.CustomCurrencyManager.TryGetCurrencySystem(tier1, out var system) ||
-                system is not ReversivityCoinTier1Data)
+            int currencyId = tier switch
+            {
+                1 => AlchemistNPCRebornAgain.ReversivityCoinTier1ID,
+                2 => AlchemistNPCRebornAgain.ReversivityCoinTier2ID,
+                3 => AlchemistNPCRebornAgain.ReversivityCoinTier3ID,
+                4 => AlchemistNPCRebornAgain.ReversivityCoinTier4ID,
+                _ => -1
+            };
+            System.Type currencyType = tier switch
+            {
+                1 => typeof(ReversivityCoinTier1Data),
+                2 => typeof(ReversivityCoinTier2Data),
+                3 => typeof(ReversivityCoinTier3Data),
+                4 => typeof(ReversivityCoinTier4Data),
+                _ => null
+            };
+            if (currencyType is null ||
+                !Terraria.GameContent.UI.CustomCurrencyManager.TryGetCurrencySystem(currencyId, out var system) ||
+                !currencyType.IsInstanceOfType(system))
                 return false;
 
-            price = 5;
-            currency = tier1;
+            price = coinPrice;
+            currency = currencyId;
             return true;
         }
 
-        // One native offer: choose the currency when tML fills a fresh shop item,
-        // not at registration time. An unavailable configuration/currency offers nothing.
-        private static NPCShop.Entry CreateKingSlimeBagOffer()
+        // One native entry per legacy bag. tML evaluates the condition and invokes
+        // the callback on a fresh cloned item when opening a shop.
+        private static NPCShop.Entry CreateLegacyVanillaBagOffer(int itemType, int tier,
+            int coinPrice, int cashPrice, Func<bool> progression)
         {
-            return new NPCShop.Entry(new Item(ItemID.KingSlimeBossBag) { shopCustomPrice = 250000 },
-                new Condition("", () => TryGetKingSlimeBagPrice(out _, out _)))
+            return new NPCShop.Entry(new Item(itemType) { shopCustomPrice = cashPrice },
+                new Condition("", () => TryGetLegacyVanillaBagPrice(tier, coinPrice, cashPrice, progression, out _, out _)))
                 .AddShopOpenedCallback((item, _) =>
                 {
-                    if (!TryGetKingSlimeBagPrice(out int price, out int currency))
+                    if (!TryGetLegacyVanillaBagPrice(tier, coinPrice, cashPrice, progression, out int price, out int currency))
                     {
                         item.TurnToAir();
                         return;
@@ -992,42 +1010,44 @@ namespace AlchemistNPCRebornAgain.NPCs
             shop = new NPCShop(Type, VanillaBagsShop)
                 .Add(new Item(ModContent.ItemType<Items.Notes.InformatingNote>()) { shopCustomPrice = 30000 },
                     new Condition("", () => !NPC.downedBoss3))
-                .Add(CreateKingSlimeBagOffer())
-                .Add(new Item(ItemID.EyeOfCthulhuBossBag) { shopCustomPrice = 350000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.EaterOfWorldsBossBag) { shopCustomPrice = 500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.BrainOfCthulhuBossBag) { shopCustomPrice = 500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.QueenBeeBossBag) { shopCustomPrice = 750000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.SkeletronBossBag) { shopCustomPrice = 1000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.KingSlimeBossBag, 1, 5, 250000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.EyeOfCthulhuBossBag, 1, 10, 350000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.EaterOfWorldsBossBag, 1, 15, 500000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.BrainOfCthulhuBossBag, 1, 15, 500000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.QueenBeeBossBag, 1, 20, 750000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.SkeletronBossBag, 1, 30, 1000000,
+                    () => NPC.downedBoss3 && Main.expertMode))
                 .Add(new Item(ItemID.DeerclopsBossBag) { shopCustomPrice = 1500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedDeerclops)).AddModItemToShop(ThoriumMod, "DarkMageBag", 1000000, () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT1)
-                .Add(new Item(ItemID.WallOfFleshBossBag) { shopCustomPrice = 1750000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && Main.hardMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.WallOfFleshBossBag, 2, 10, 1500000,
+                    () => Main.hardMode && Main.expertMode))
                 .Add(new Item(ItemID.QueenSlimeBossBag) { shopCustomPrice = 1500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedQueenSlime))
-                .Add(new Item(ItemID.DestroyerBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
-                .Add(new Item(ItemID.TwinsBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
-                .Add(new Item(ItemID.SkeletronPrimeBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.DestroyerBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.TwinsBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.SkeletronPrimeBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
                 .AddModItemToShop(ThoriumMod, "OgreBag", 1000000, () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT2 && NPC.downedMechBossAny)
-                .Add(new Item(ItemID.PlanteraBossBag) { shopCustomPrice = 2500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedPlantBoss))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.PlanteraBossBag, 3, 15, 2500000,
+                    () => NPC.downedPlantBoss && Main.expertMode))
                 .Add(new Item(ItemID.FairyQueenBossBag) { shopCustomPrice = 2500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedEmpressOfLight))
-                .Add(new Item(ItemID.GolemBossBag) { shopCustomPrice = 3000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedGolemBoss))
-                .Add(new Item(ItemID.BossBagBetsy) { shopCustomPrice = 3500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT3 && NPC.downedGolemBoss))
-                .Add(new Item(ItemID.FishronBossBag) { shopCustomPrice = 3500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedFishron))
-                .Add(new Item(ItemID.MoonLordBossBag) { shopCustomPrice = 4000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMoonlord));
+                .Add(CreateLegacyVanillaBagOffer(ItemID.GolemBossBag, 4, 5, 3000000,
+                    () => NPC.downedGolemBoss && Main.expertMode))
+                // The legacy Betsy row is gated by Tier 3 invasion + Golem, with no Expert predicate.
+                .Add(CreateLegacyVanillaBagOffer(ItemID.BossBagBetsy, 4, 10, 3500000,
+                    () => DD2Event.DownedInvasionT3 && NPC.downedGolemBoss))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.FishronBossBag, 4, 10, 3500000,
+                    () => NPC.downedFishron && Main.expertMode))
+                .Add(CreateLegacyVanillaBagOffer(ItemID.MoonLordBossBag, 4, 20, 4000000,
+                    () => NPC.downedMoonlord && Main.expertMode));
             shop.Register();
 
             shop = new NPCShop(Type, Bags1Shop)
