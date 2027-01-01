@@ -9,7 +9,7 @@ $a=$s.IndexOf('shop = new NPCShop(Type, Bags1Shop)')
 $b=$s.IndexOf('shop.Register();',$a)
 if($a -lt 0 -or $b -le $a){throw 'Missing native ModBags1 registration'}
 $shop=$s.Substring($a,$b-$a)
-if([regex]::Matches($shop,'AddLegacyCalamityBag\(shop, Calamity,').Count -ne 21){throw 'Expected exactly 21 definitive shared legacy rows'}
+if([regex]::Matches($shop,'AddLegacyCalamityBag\(shop, Calamity,').Count -ne 25){throw 'Expected exactly 25 definitive shared legacy rows'}
 $fixture=@"
 using System;
 using System.Collections.Generic;
@@ -89,43 +89,47 @@ namespace LegacyCalamityBagFixture {
    var ids=new[]{0,17,23,41,52,65,79};
    var systems=new Terraria.GameContent.UI.CustomCurrencySystem[]{null,new ReversivityCoinTier1Data(),new ReversivityCoinTier2Data(),new ReversivityCoinTier3Data(),new ReversivityCoinTier4Data(),new ReversivityCoinTier5Data(),new ReversivityCoinTier6Data()};
    for(int tier=1;tier<=6;tier++)currencies[ids[tier]]=systems[tier];
-   var expected=new (string name,int tier,int coins,int cash,string boss,string alt)[]{
-    ("DesertScourgeBag",1,5,350000,"desert scourge",null),
-    ("CrabulonBag",1,10,650000,"crabulon",null),
-    ("HiveMindBag",1,15,1000000,"hive mind","perforators"),
-    ("PerforatorBag",1,15,1000000,"hive mind","perforators"),
-    ("SlimeGodBag",2,5,1750000,"slime god",null),
-    ("CryogenBag",2,15,2000000,"cryogen",null),
-    ("AquaticScourgeBag",3,10,2000000,"aquatic scourge",null),
-    ("LeviathanBag",3,25,3500000,"leviathan",null),
-    ("PlaguebringerGoliathBag",4,10,4000000,"plaguebringer goliath",null),
-    ("RavagerBag",4,15,4000000,"ravager",null),
-    ("AstrumDeusBag",4,15,3500000,"astrum deus",null),
-    ("ProvidenceBag",5,20,6000000,"providence",null),
-    ("StormWeaverBag",5,25,6500000,"stormweaver",null),
-    ("CeaselessVoidBag",5,25,7000000,"ceaselessvoid",null),
-    ("SignusBag",5,25,7000000,"signus",null),
-    ("PolterghastBag",6,5,7500000,"polterghast",null),
-    ("OldDukeBag",6,7,8500000,"old duke",null),
-    ("DevourerofGodsBag",6,10,15000000,"dog",null),
-    ("YharonBag",6,20,20000000,"yharon",null),
-    ("DraedonTreasureBag",6,25,45000000,"exomechs",null),
-    ("SCalBag",6,30,60000000,"supremecalamitas",null)
+   var expected=new (string name,int tier,int coins,int cash,string boss,string alt,int? post)[]{
+    ("DesertScourgeBag",1,5,350000,"desert scourge",null,null),
+    ("CrabulonBag",1,10,650000,"crabulon",null,null),
+    ("HiveMindBag",1,15,1000000,"hive mind","perforators",null),
+    ("PerforatorBag",1,15,1000000,"hive mind","perforators",null),
+    ("SlimeGodBag",2,5,1750000,"slime god",null,null),
+    ("CryogenBag",2,15,2000000,"cryogen",null,null),
+    ("AquaticScourgeBag",3,10,2000000,"aquatic scourge",null,null),
+    ("BrimstoneElementalBag",3,10,2000000,"brimstone elemental",null,5000000),
+    ("CalamitasCloneBag",3,25,3000000,"calamitas doppelganger",null,5000000),
+    ("LeviathanBag",3,25,3500000,"leviathan",null,null),
+    ("AstrumAureusBag",3,20,3000000,"astrum aureus",null,5000000),
+    ("PlaguebringerGoliathBag",4,10,4000000,"plaguebringer goliath",null,null),
+    ("RavagerBag",4,15,4000000,"ravager",null,null),
+    ("AstrumDeusBag",4,15,3500000,"astrum deus",null,null),
+    ("DragonfollyBag",5,10,3000000,"dragonfolly",null,null),
+    ("ProvidenceBag",5,20,6000000,"providence",null,null),
+    ("StormWeaverBag",5,25,6500000,"stormweaver",null,null),
+    ("CeaselessVoidBag",5,25,7000000,"ceaselessvoid",null,null),
+    ("SignusBag",5,25,7000000,"signus",null,null),
+    ("PolterghastBag",6,5,7500000,"polterghast",null,null),
+    ("OldDukeBag",6,7,8500000,"old duke",null,null),
+    ("DevourerofGodsBag",6,10,15000000,"dog",null,null),
+    ("YharonBag",6,20,20000000,"yharon",null,null),
+    ("DraedonTreasureBag",6,25,45000000,"exomechs",null,null),
+    ("SCalBag",6,30,60000000,"supremecalamitas",null,null)
    };
    var calamity=new Mod{Name="CalamityMod"};var thorium=new Mod{Name="ThoriumMod"};
    int next=1000;foreach(var row in expected)calamity.Items[row.name]=new ModItem{Mod=calamity,Name=row.name,Type=next++};
    ModLoader.Loaded=calamity;
    var shop=Actual.Register(calamity,thorium);
-   Assert(shop.Entries.Count==21&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==21,"one exact native entry per shared identity");
+   Assert(shop.Entries.Count==25&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==25,"one exact native entry per shared identity");
    Assert(calamity.CallCount==0,"no optional boss API during registration");
    var unchanged=new (string mod,string name,int price)[]{
-    ("CalamityMod","BrimstoneWaifuBag",5000000),("CalamityMod","CalamitasBag",5000000),("CalamityMod","AstrageldonBag",5000000),("CalamityMod","BumblebirbBag",8500000),
     ("ThoriumMod","RagBag",5000000)
    };
-   Assert(shop.Unchanged.SequenceEqual(unchanged),"unresolved 4 Calamity and Ragnarok remain intact");
+   Assert(shop.Unchanged.SequenceEqual(unchanged),"only unresolved Ragnarok remains intact");
    foreach(var row in expected){
     int id=calamity.Items[row.name].Type;
     var entry=shop.Entries.Single(e=>e.Item.type==id);
+    if(row.post.HasValue)calamity.Bosses["providence"]=false;
     foreach(bool? setting in new bool?[]{null,false,true})foreach(bool expert in new[]{false,true})foreach(bool skeletron in new[]{false,true})foreach(bool downed in new[]{false,true}){
      Config(setting);Main.expertMode=expert;NPC.downedBoss3=skeletron;
      calamity.Bosses[row.boss]=downed;if(row.alt!=null)calamity.Bosses[row.alt]=false;
@@ -149,6 +153,18 @@ namespace LegacyCalamityBagFixture {
     calamity.ThrowBoss.Add(row.boss);Assert(entry.Open()==null,"API exception");calamity.ThrowBoss.Remove(row.boss);calamity.Bosses[row.boss]=true;
     var saved=calamity.Items[row.name];calamity.Items.Remove(row.name);Assert(entry.Open()==null,"removed item not offered");calamity.Items[row.name]=saved;
     saved.Type=id+3000;Assert(entry.Open()==null,"changed type not offered");saved.Type=id;
+    if(row.post.HasValue){
+      Config(false);calamity.Bosses["providence"]=true;Price(entry.Open(),id,row.post.Value,-1,"post-Providence cash");
+      calamity.Bosses["providence"]=false;Price(entry.Open(),id,row.cash,-1,"pre-Providence cash restored on reopen");
+      Assert(entry.Condition.Predicate(),"cash before invalid Providence response");
+      calamity.Bosses["providence"]="true";var staleCash=entry.Item.Clone();entry.Callback(staleCash,new NPC());Assert(staleCash.type==0,"invalid Providence after condition suppresses clone");
+      Assert(entry.Open()==null,"non-Boolean Providence cash response");
+      calamity.Bosses["providence"]=null;Assert(entry.Open()==null,"null Providence cash response");
+      calamity.ThrowBoss.Add("providence");Assert(entry.Open()==null,"Providence API exception cash blocked");
+      Config(true);Price(entry.Open(),id,row.coins,ids[row.tier],"coin price ignores Providence failure");
+      calamity.ThrowBoss.Remove("providence");calamity.Bosses["providence"]=true;Price(entry.Open(),id,row.coins,ids[row.tier],"coin price unchanged after Providence");
+      calamity.Bosses["providence"]=false;
+    }
     if(row.alt!=null){
       calamity.Bosses[row.boss]=false;calamity.Bosses[row.alt]=true;Price(entry.Open(),id,row.coins,ids[row.tier],"other evil boss unlocks both");
       calamity.Bosses[row.alt]=null;Assert(entry.Open()==null,"invalid alternative result");
@@ -160,11 +176,11 @@ namespace LegacyCalamityBagFixture {
    ModLoader.Loaded=new Mod{Name="CalamityMod"};Assert(e.Open()==null,"replacement provider blocked");
    ModLoader.Loaded=calamity;ModLoader.ThrowLookup=true;Assert(e.Open()==null,"lookup exception blocked");ModLoader.ThrowLookup=false;
    calamity.ThrowFind=true;Assert(e.Open()==null&&Actual.Register(calamity,thorium).Entries.Count==0,"find exception blocked");calamity.ThrowFind=false;
-   var representative=calamity.Items[expected[0].name];representative.Mod=thorium;Assert(e.Open()==null&&Actual.Register(calamity,thorium).Entries.Count==20,"wrong item owner blocked");representative.Mod=calamity;
+   var representative=calamity.Items[expected[0].name];representative.Mod=thorium;Assert(e.Open()==null&&Actual.Register(calamity,thorium).Entries.Count==24,"wrong item owner blocked");representative.Mod=calamity;
    representative.Name="other";Assert(e.Open()==null,"wrong item name blocked");representative.Name=expected[0].name;
    representative.Type=0;Assert(e.Open()==null,"invalid item ID blocked");
    Assert(Actual.Register(null,thorium).Entries.Count==0,"absent optional mod");
-   return "OPERATOR_LEGACY_CALAMITY_STATIC_BAGS_PASS rows=21 checks="+checks+" exact dual currencies/gates and optional identity, no actual mod API";
+   return "OPERATOR_LEGACY_CALAMITY_STATIC_BAGS_PASS rows=25 checks="+checks+" exact dual currencies/gates and optional identity, no actual mod API";
   }
  }
 }
