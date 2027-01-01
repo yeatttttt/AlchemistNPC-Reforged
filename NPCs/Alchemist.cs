@@ -305,6 +305,64 @@ namespace AlchemistNPCRebornAgain.NPCs
             {
                 button2 = GetCharm;
             }
+            else if (CanBrewElixir(player))
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Alchemist.BrewElixir"));
+        }
+
+        private static int FindBrewSlot(Item[] inventory, int type)
+        {
+            for (int i = 0; i < System.Math.Min(50, inventory.Length); i++)
+                if (inventory[i].type == type && inventory[i].stack > 0)
+                    return i;
+            return -1;
+        }
+
+        private static bool CanBrewElixir(Player player) =>
+            Main.netMode == NetmodeID.SinglePlayer && player == Main.LocalPlayer && player.active && !player.dead &&
+            FindBrewSlot(player.inventory, ItemID.PhilosophersStone) >= 0 &&
+            FindBrewSlot(player.inventory, ModContent.ItemType<Items.Materials.AlchemicalBundle>()) >= 0;
+
+        // The stone is a reusable catalyst. One bundle buys one elixir; its own CanUseItem
+        // continues to enforce 500 base life and at most two permanent upgrades.
+        private static string BrewElixir(Player player)
+        {
+            if (!CanBrewElixir(player))
+                return "BrewUnavailable";
+            Item[] inventory = player.inventory;
+            int bundle = ModContent.ItemType<Items.Materials.AlchemicalBundle>();
+            int elixir = ModContent.ItemType<Items.Misc.LifeElixir>();
+            int slot = FindBrewSlot(inventory, bundle);
+            Item input = inventory[slot];
+            int inputStack = input.stack;
+            int destination = -1;
+            for (int i = 0; i < System.Math.Min(50, inventory.Length); i++)
+                if (inventory[i].type == elixir && inventory[i].stack > 0 && inventory[i].stack < inventory[i].maxStack)
+                { destination = i; break; }
+            if (destination < 0)
+                destination = System.Array.FindIndex(inventory, 0, System.Math.Min(50, inventory.Length), item => item.IsAir);
+            if (destination < 0 && inputStack == 1)
+                destination = slot;
+            if (destination < 0)
+                return "BrewNoSpace";
+
+            Item destinationBefore = inventory[destination];
+            int destinationStack = destinationBefore.stack;
+            Item result = destinationBefore.type == elixir && destinationStack > 0 ? destinationBefore.Clone() : new Item(elixir);
+            if (destinationBefore.type == elixir && destinationStack > 0)
+                result.stack = destinationStack + 1;
+            if (result.IsAir || result.type != elixir || result.stack > result.maxStack)
+                return "BrewUnavailable";
+            Item remaining = inputStack == 1 ? new Item() : input.Clone();
+            if (inputStack > 1)
+                remaining.stack = inputStack - 1;
+            if (!object.ReferenceEquals(inventory[slot], input) || input.type != bundle || input.stack != inputStack || !ItemLoader.ConsumeItem(input, player))
+                return "BrewUnavailable";
+            if (!CanBrewElixir(player) || !object.ReferenceEquals(inventory[slot], input) || input.type != bundle || input.stack != inputStack ||
+                !object.ReferenceEquals(inventory[destination], destinationBefore) || destinationBefore.stack != destinationStack)
+                return "BrewUnavailable";
+            inventory[slot] = remaining;
+            inventory[destination] = result;
+            return "BrewSuccess";
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
@@ -320,6 +378,12 @@ namespace AlchemistNPCRebornAgain.NPCs
                 {
                     var source = NPC.GetSource_FromAI();
                     player.QuickSpawnItem(source, ModContent.ItemType<Items.Misc.AlchemistCharmTier1>());
+                }
+                else if (CanBrewElixir(player))
+                {
+                    string result = BrewElixir(player);
+                    Main.npcChatText = Language.GetTextValue(Mod.GetLocalizationKey("NPC.Alchemist." + result));
+                    return;
                 }
 
                 shopName = PlantShop;
@@ -371,6 +435,7 @@ namespace AlchemistNPCRebornAgain.NPCs
                 .AddModItemToShop<OceanTeleporterPotion>(20000, () => NPC.downedBoss3)
                 .AddModItemToShop<DungeonTeleportationPotion>(25000, () => NPC.downedBoss3)
                 .AddModItemToShop<UnderworldTeleportationPotion>(50000, () => Main.hardMode)
+                .AddModItemToShop<BeaconTeleportator>(25000, () => Main.hardMode)
                 .AddModItemToShop<TempleTeleportationPotion>(100000, () => NPC.downedPlantBoss)
                 .Add(new Item(ItemID.Bottle) { shopCustomPrice = 100 })
                 .Add(new Item(ItemID.BottledWater) { shopCustomPrice = 500 })

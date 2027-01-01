@@ -1,5 +1,9 @@
 Mods: {
 	AlchemistNPCRebornAgain: {
+		MultiplayerSafety: {
+			TeleportUnavailable: Teleportation is temporarily unavailable in multiplayer.
+			SnatcherProgressUnavailable: Soul collection is temporarily unavailable in multiplayer.
+		}
 		Misc: {
 			TheRagnarok: The Ragnarok Treasure Bag
 			AbyssionTheForgottenOne: Abyssion, The Forgotten One Treasure Bag
@@ -643,6 +647,7 @@ Mods: {
 		Shop4: 4th shop
 		Shop5: 5th shop
 		ShopChanger: Shop Changer
+		OperatorMeteoriteExchange: Open Mystery Meteorite
 		Beethoven: Beethoven
 		Bach: Bach
 		Johan: Johan
@@ -720,6 +725,15 @@ Mods: {
 		Peter: Peter
 		TinkererButton1: Movement/Misc
 		TinkererButton2: Combat
+		TinkererBlueprintRequired: Blueprint discovered
+		TinkererCombatTrade: Combat / Exchange
+		TinkererReward: Claim reward
+		TinkererRewardUnavailable: The reward is not available.
+		TinkererRewardClaimed: You have earned your reward for finding all blueprints!
+		TinkererTradeInventoryFull: Make room in your inventory first.
+		TinkererSellTube: "Sell tier {0} tube ({1} gold)"
+		TinkererSaleUnavailable: No eligible spare tube can be sold.
+		TinkererSaleComplete: Thank you for the spare blueprint!
 		EntryT1: Do you need something special? Just say if so...
 		EntryT2: Have you seen my elder sister yet? She is more Steampunker than Tinkerer...
 		EntryT3: If you seen Paper Tube somewhere, bring it to me and I will unlock it for you.
@@ -777,7 +791,10 @@ Mods: {
 				Tilyorn: Tilyorn
 				Nicolas: Nicolas
 				Gregg: Gregg
-				BrewElixir: Brew Life Elixer
+				BrewElixir: Brew Life Elixir
+				BrewSuccess: Here is your Life Elixir. Keep the Philosopher's Stone.
+				BrewUnavailable: I cannot brew this elixir right now. Nothing was exchanged.
+				BrewNoSpace: You need room for your Life Elixir.
 				EntryA1: My Healing potions will cure your deepest wounds.
 				EntryA2: My Mana potions will restore your magic power.
 				EntryA3: Restoration potions... I'm not sure if I trust them...
@@ -942,6 +959,9 @@ Mods: {
 				Actions: {
 					ArenaShop: Arena Shop
 					Combine: Combine notes
+					CombineSuccess: Here is your combined note.
+					CombineUnavailable: I cannot combine these notes right now. Nothing was exchanged.
+					CombineNoSpace: You need a free inventory slot or a note stack that will be used up.
 				}
 
 				Text: {

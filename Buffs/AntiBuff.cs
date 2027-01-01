@@ -269,7 +269,7 @@ namespace AlchemistNPCRebornAgain.Buffs
                 player.GetCritChance(DamageClass.Melee) += 10;
                 player.GetCritChance(DamageClass.Ranged) += 10;
                 player.GetCritChance(DamageClass.Magic) += 10;
-                player.GetCritChance(DamageClass.Summon) += 10;
+                player.GetCritChance(DamageClass.Throwing) += 10;
                  ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
                 if (Calamity != null)
                 {
@@ -305,9 +305,9 @@ namespace AlchemistNPCRebornAgain.Buffs
             }
             if (modPlayer.IceGolemBooster == 1)
             {
-                player.buffImmune[44] = true;
-                player.buffImmune[46] = true;
-                player.buffImmune[46] = true;
+                player.buffImmune[BuffID.Frostburn] = true;
+                player.buffImmune[BuffID.Chilled] = true;
+                player.buffImmune[BuffID.Frozen] = true;
             }
             if (modPlayer.PigronBooster == 1)
             {
@@ -347,7 +347,7 @@ namespace AlchemistNPCRebornAgain.Buffs
                     player.GetCritChance(DamageClass.Melee) += 5;
                     player.GetCritChance(DamageClass.Ranged) += 5;
                     player.GetCritChance(DamageClass.Magic) += 5;
-                    player.GetCritChance(DamageClass.Summon) += 5;
+                    player.GetCritChance(DamageClass.Throwing) += 5;
                      ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
                     if (Calamity != null)
                     {
@@ -371,7 +371,7 @@ namespace AlchemistNPCRebornAgain.Buffs
                     player.GetCritChance(DamageClass.Melee) += 4;
                     player.GetCritChance(DamageClass.Ranged) += 4;
                     player.GetCritChance(DamageClass.Magic) += 4;
-                    player.GetCritChance(DamageClass.Summon) += 4;
+                    player.GetCritChance(DamageClass.Throwing) += 4;
                      ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
                     if (Calamity != null)
                     {

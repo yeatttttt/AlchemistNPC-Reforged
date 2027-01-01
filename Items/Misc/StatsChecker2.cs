@@ -61,7 +61,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 		
 		public override bool AltFunctionUse(Player player)
 		{
-			return true;
+			return TeleportClass.IsSinglePlayer;
 		}
 
 		public override void ModifyTooltips(List<TooltipLine> tooltips)
@@ -120,8 +120,11 @@ namespace AlchemistNPCRebornAgain.Items.Misc
             tooltips.Add(line12);
 		}
 
+		public override bool CanUseItem(Player player) => TeleportClass.IsSinglePlayer;
+
 		public override bool? UseItem(Player player)
 		{
+            if (!TeleportClass.IsSinglePlayer) return false;
 			if (player.altFunctionUse == 2)
 			{	
 				if (place > 5){

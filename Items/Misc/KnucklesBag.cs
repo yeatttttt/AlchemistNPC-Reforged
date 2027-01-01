@@ -12,6 +12,12 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 	public class KnucklesBag : ModItem
 	{
         
+		public override void SetStaticDefaults()
+		{
+			// Use the native endgame boss-bag path, including developer armor.
+			ItemID.Sets.BossBag[Type] = true;
+		}
+
 		public override void SetDefaults()
 		{
 			Item.maxStack = 999;
@@ -36,7 +42,7 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 			itemLoot.Add(ItemDropRule.Common(ItemType<Weapons.UgandanTotem>()));
 			itemLoot.Add(ItemDropRule.Common(ItemType<Equippable.AutoinjectorMK2>()));
 			
-			itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, 25));
+			itemLoot.Add(ItemDropRule.Common(ItemID.PlatinumCoin, chanceDenominator: 1, minimumDropped: 25, maximumDropped: 25));
 		}
 	}
 }

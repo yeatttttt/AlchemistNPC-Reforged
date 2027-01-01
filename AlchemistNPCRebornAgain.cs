@@ -217,21 +217,13 @@ namespace AlchemistNPCRebornAgain
 
         public override void HandlePacket(BinaryReader reader, int whoAmI)
         {
-            AlchemistNPCRebornMessageType msgType = (AlchemistNPCRebornMessageType)reader.ReadByte();
-            switch (msgType)
-            {
-                case AlchemistNPCRebornMessageType.TeleportPlayer:
-                    TeleportClass.HandleTeleport(reader.ReadInt32(), true, whoAmI);
-                    break;
-                default:
-                    Logger.Error("AlchemistNPCRebornAgain: Unknown Message type: " + msgType);
-                    break;
-            }
+            // No custom packet has a verified authority/framing contract. Fail closed without reads or dispatch.
         }
 
         public enum AlchemistNPCRebornMessageType : byte
         {
-            TeleportPlayer
+            // Reserved legacy value; never dispatch this unauthenticated request.
+            TeleportPlayer = 0
         }
 
         public override void AddRecipes()/* tModPorter Note: Removed. Use ModSystem.AddRecipes */
@@ -264,7 +256,6 @@ namespace AlchemistNPCRebornAgain
                 .AddRecipeGroup("AlchemistNPCRebornAgain:AnyWatch")
                 .AddIngredient(ItemID.HermesBoots)
                 .AddIngredient(ItemID.Wire, 15)
-                .AddIngredient(ItemID.Wood, 5)
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();
 
@@ -307,6 +298,23 @@ namespace AlchemistNPCRebornAgain
                 .AddIngredient(ItemID.PurificationPowder)
                 .AddIngredient(ItemID.PixieDust)
                 .AddTile(TileID.Bottles)
+                .Register();
+            // Original material exchange: ten fragments for two of any one lunar pillar material.
+            Recipe.Create(ItemID.FragmentStardust, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentNebula, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentVortex, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
+            Recipe.Create(ItemID.FragmentSolar, 2)
+                .AddIngredient<Items.Materials.EmagledFragmentation>(10)
+                .AddTile(TileID.LunarCraftingStation)
                 .Register();
         }
 

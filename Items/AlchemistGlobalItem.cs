@@ -459,7 +459,8 @@ namespace AlchemistNPCRebornAgain.Items
             return true;
         }
 
-        public override float UseTimeMultiplier(Item item, Player player)
+        // tML 1.4 multiplies duration in UseTimeMultiplier; speed uses the inverse timing hook.
+        public override float UseSpeedMultiplier(Item item, Player player)
         {
             if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).GolemBooster == 1 && item.useTime > 3)
             {
@@ -484,7 +485,7 @@ namespace AlchemistNPCRebornAgain.Items
                 }
             }
 
-            return base.UseTimeMultiplier(item, player);
+            return base.UseSpeedMultiplier(item, player);
         }
 
         public override bool Shoot(Item item, Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
@@ -1775,58 +1776,64 @@ namespace AlchemistNPCRebornAgain.Items
         {
             if (!ItemID.Sets.BossBag[item.type]) return;
 
+            // Register every rule at load time; world progress and RNG are evaluated on each opening.
+            AddBagReward(itemLoot, null, 150, ItemType<Equippable.TimeTwistBraclet>());
+            AddBagReward(itemLoot, Condition.Hardmode, 150, ItemType<Equippable.SuspiciousLookingScythe>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 150, ItemType<Equippable.HeartofYuiS>());
+            AddBagReward(itemLoot, Condition.Hardmode, 150, ItemType<Misc.StatsChecker>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 200, ItemType<Weapons.BanHammer>());
 
-            if (Main.rand.NextBool(150))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("TimeTwistBraclet").Type));
+            AddBagReward(itemLoot, Condition.DownedPlantera, 150,
+                ItemType<Armor.PinkGuyHead>(), ItemType<Armor.PinkGuyBody>(), ItemType<Armor.PinkGuyLegs>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 150,
+                ItemType<Armor.BlackCatHead>(), ItemType<Armor.BlackCatBody>(), ItemType<Armor.BlackCatLegs>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 150,
+                ItemType<Armor.Skyline222Hair>(), ItemType<Armor.Skyline222Body>(), ItemType<Armor.Skyline222Legs>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 150,
+                ItemType<Armor.somebody0214Hood>(), ItemType<Armor.somebody0214Robe>());
+            AddBagReward(itemLoot, Condition.DownedPlantera, 250,
+                ItemType<Armor.BloodMoonCirclet>(), ItemType<Armor.BloodMoonDress>(), ItemType<Armor.BloodMoonStockings>());
 
-            if (Main.hardMode && Main.rand.NextBool(150))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("SuspiciousLookingScythe").Type));
+            // Register once for every boss bag; gate and roll when that bag is opened.
+            // The former Main.rand.NextBool(300) did not scale with player luck.
+            var postMoonLord = new LeadingConditionRule(new MoonLordDefeatedDropCondition());
+            postMoonLord.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<Armor.StrangeTopHat>(), 300));
+            itemLoot.Add(postMoonLord);
+        }
 
-            if (NPC.downedPlantBoss && Main.rand.NextBool(150))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("HeartofYuiS").Type));
+        private static void AddBagReward(ItemLoot loot, Condition condition, int denominator, int primaryItem, params int[] accompanyingItems)
+        {
+            // One non-luck-scaled roll for a reward, and all accompanying pieces on that success.
+            var reward = ItemDropRule.NotScalingWithLuck(primaryItem, denominator);
+            foreach (int piece in accompanyingItems)
+                reward.OnSuccess(ItemDropRule.NotScalingWithLuck(piece));
 
-            if (Main.hardMode && Main.rand.NextBool(150))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("StatsChecker").Type));
-
-            if (NPC.downedPlantBoss && Main.rand.NextBool(200))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BanHammer").Type));
-
-            if (NPC.downedPlantBoss && Main.rand.NextBool(150))
+            if (condition == null)
             {
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("PinkGuyHead").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("PinkGuyBody").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("PinkGuyLegs").Type));
+                loot.Add(reward);
+                return;
             }
 
-            if (NPC.downedPlantBoss && Main.rand.NextBool(150))
-            {
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BlackCatHead").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BlackCatBody").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BlackCatLegs").Type));
-            }
+            var gatedReward = new LeadingConditionRule(new WorldProgressDropCondition(condition));
+            gatedReward.OnSuccess(reward);
+            loot.Add(gatedReward);
+        }
 
-            if (NPC.downedPlantBoss && Main.rand.NextBool(150))
-            {
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("Skyline222Hair").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("Skyline222Body").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("Skyline222Legs").Type));
-            }
+        private sealed class WorldProgressDropCondition : IItemDropRuleCondition
+        {
+            private readonly Condition condition;
 
-            if (NPC.downedPlantBoss && Main.rand.NextBool(150))
-            {
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("somebody0214Hood").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("somebody0214Robe").Type));
-            }
+            public WorldProgressDropCondition(Condition condition) => this.condition = condition;
+            public bool CanDrop(DropAttemptInfo info) => condition.IsMet();
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => condition.Description.Value;
+        }
 
-            if (NPC.downedPlantBoss && Main.rand.NextBool(250))
-            {
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BloodMoonCirclet").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BloodMoonDress").Type));
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("BloodMoonStockings").Type));
-            }
-
-            if (NPC.downedMoonlord && Main.rand.NextBool(300))
-                itemLoot.Add(ItemDropRule.Common(Mod.FindItem("StrangeTopHat").Type));
+        private sealed class MoonLordDefeatedDropCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => Condition.DownedMoonLord.IsMet();
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => Condition.DownedMoonLord.Description.Value;
         }
 
         public override void VerticalWingSpeeds(Item item, Player player, ref float ascentWhenFalling, ref float ascentWhenRising, ref float maxCanAscendMultiplier, ref float maxAscentMultiplier, ref float constantAscend)

@@ -48,7 +48,7 @@ namespace AlchemistNPCRebornAgain.Items.Weapons
 		{
 			if (!Main.dedServ)
 			{
-				SoundStyle soundStyle = new SoundStyle("AlchemistNPCRebornAgain/Sounds/Item/PortalTurretDeploy", (SoundType) 0);
+				SoundStyle soundStyle = SoundID.Mech;
 				SoundEngine.PlaySound(soundStyle, new Vector2?(((Entity) player).Center));
 			}
 			Vector2 SPos = Main.screenPosition + new Vector2(Main.mouseX, Main.mouseY);

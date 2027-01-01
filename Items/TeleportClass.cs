@@ -14,84 +14,69 @@ namespace AlchemistNPCRebornAgain.Items
     public class TeleportClass : GlobalItem
     {
 
-        public static void HandleTeleport(int teleportType = 0, bool forceHandle = false, int whoAmI = 0)
+        public static bool IsSinglePlayer => Main.netMode == NetmodeID.SinglePlayer;
+
+        public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
-            bool syncData = forceHandle || Main.netMode == 0;
-            if (syncData)
-            {
-                TeleportPlayer(teleportType, forceHandle, whoAmI);
-            }
-            else
-            {
-                SyncTeleport(teleportType);
-            }
+            if (!IsSinglePlayer && item.ModItem is (BeachTeleporterPotion or JungleTeleporterPotion or
+                OceanTeleporterPotion or UnderworldTeleportationPotion or DungeonTeleportationPotion or
+                TempleTeleportationPotion or BeaconTeleportator or Misc.StatsChecker2))
+                tooltips.Add(new TooltipLine(Mod, "MultiplayerTeleportUnavailable",
+                    Language.GetTextValue(Mod.GetLocalizationKey("MultiplayerSafety.TeleportUnavailable"))));
         }
 
-        private static void SyncTeleport(int teleportType = 0)
+        public static void HandleTeleport(int teleportType = 0)
         {
-            var netMessage = AlchemistNPCRebornAgain.Instance.GetPacket();
-            netMessage.Write((byte)AlchemistNPCRebornAgain.AlchemistNPCRebornMessageType.TeleportPlayer);
-            netMessage.Write(teleportType);
-            netMessage.Send();
-        }
+            if (!IsSinglePlayer)
+                return;
 
-        private static void TeleportPlayer(int teleportType = 0, bool syncData = false, int whoAmI = 0)
-        {
-            Player player;
-            if (!syncData)
-            {
-                player = Main.LocalPlayer;
-            }
-            else
-            {
-                player = Main.player[whoAmI];
-            }
+            Player player = Main.LocalPlayer;
             switch (teleportType)
             {
                 case 0:
-                    HandleDungeonTeleport(player, syncData);
+                    HandleDungeonTeleport(player);
                     break;
                 case 1:
-                    HandleOceanTeleport(player, syncData);
+                    HandleOceanTeleport(player);
                     break;
                 case 2:
-                    HandleOceanTeleportLeft(player, syncData);
+                    HandleOceanTeleportLeft(player);
                     break;
                 case 3:
-                    HandleBeachTeleportRight(player, syncData);
+                    HandleBeachTeleportRight(player);
                     break;
                 case 4:
-                    HandleBeachTeleportLeft(player, syncData);
+                    HandleBeachTeleportLeft(player);
                     break;
                 case 5:
-                    HandleHellTeleport(player, syncData);
+                    HandleHellTeleport(player);
                     break;
                 case 6:
-                    HandleHellTeleportLeft(player, syncData);
+                    HandleHellTeleportLeft(player);
                     break;
                 case 7:
-                    HandleTempleTeleport(player, syncData);
+                    HandleTempleTeleport(player);
                     break;
                 case 8:
-                    HandleBeaconTeleport(player, syncData);
+                    HandleBeaconTeleport(player);
                     break;
                 case 9:
-                    HandleJungleTeleport(player, syncData);
+                    HandleJungleTeleport(player);
                     break;
                 case 10:
-                    HandleJungleTeleportLeft(player, syncData);
+                    HandleJungleTeleportLeft(player);
                     break;
                 default:
                     break;
             }
         }
 
-        private static void HandleDungeonTeleport(Player player, bool syncData = false)
+        private static void HandleDungeonTeleport(Player player)
         {
-            RunTeleport(player, new Vector2(Main.dungeonX, Main.dungeonY), syncData, true);
+            RunTeleport(player, new Vector2(Main.dungeonX, Main.dungeonY), true);
         }
 
-        private static void HandleOceanTeleport(Player player, bool syncData = false)
+        private static void HandleOceanTeleport(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -107,12 +92,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleBeaconTeleport(Player player, bool syncData = false)
+        private static void HandleBeaconTeleport(Player player)
 		{
             Mod mod = ModLoader.GetMod("AlchemistNPCRebornAgain");
 			Vector2 prePos = player.position;
@@ -129,12 +114,12 @@ namespace AlchemistNPCRebornAgain.Items
 			}
 			if (pos != prePos)
 			{
-				RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+				RunTeleport(player, new Vector2(pos.X, pos.Y), false);
 			}
 			else return;
 		}
 
-        private static void HandleOceanTeleportLeft(Player player, bool syncData = false)
+        private static void HandleOceanTeleportLeft(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -150,12 +135,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleHellTeleport(Player player, bool syncData = false)
+        private static void HandleHellTeleport(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -171,12 +156,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleHellTeleportLeft(Player player, bool syncData = false)
+        private static void HandleHellTeleportLeft(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -192,12 +177,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleBeachTeleportRight(Player player, bool syncData = false)
+        private static void HandleBeachTeleportRight(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -225,12 +210,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleBeachTeleportLeft(Player player, bool syncData = false)
+        private static void HandleBeachTeleportLeft(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -258,12 +243,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleJungleTeleport(Player player, bool syncData = false)
+        private static void HandleJungleTeleport(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -279,12 +264,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleJungleTeleportLeft(Player player, bool syncData = false)
+        private static void HandleJungleTeleportLeft(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -300,12 +285,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void HandleTempleTeleport(Player player, bool syncData = false)
+        private static void HandleTempleTeleport(Player player)
         {
             Vector2 prePos = player.position;
             Vector2 pos = prePos;
@@ -321,12 +306,12 @@ namespace AlchemistNPCRebornAgain.Items
             }
             if (pos != prePos)
             {
-                RunTeleport(player, new Vector2(pos.X, pos.Y), syncData, false);
+                RunTeleport(player, new Vector2(pos.X, pos.Y), false);
             }
             else return;
         }
 
-        private static void RunTeleport(Player player, Vector2 pos, bool syncData = false, bool convertFromTiles = false)
+        private static void RunTeleport(Player player, Vector2 pos, bool convertFromTiles = false)
         {
             bool postImmune = player.immune;
             int postImmunteTime = player.immuneTime;
@@ -351,15 +336,6 @@ namespace AlchemistNPCRebornAgain.Items
             player.immuneTime = postImmunteTime;
 
             LeaveDust(player);
-
-            if (Main.netMode != 2)
-                return;
-
-            if (syncData)
-            {
-                RemoteClient.CheckSection(player.whoAmI, player.position, 1);
-                NetMessage.SendData(65, -1, -1, null, 0, (float)player.whoAmI, pos.X, pos.Y, 3, 0, 0);
-            }
         }
 
         private static void LeaveDust(Player player)

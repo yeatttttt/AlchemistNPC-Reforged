@@ -530,8 +530,25 @@ namespace AlchemistNPCRebornAgain
             }
         }
 
+        // Item and projectile hit hooks each run after the generic OnHitNPC hook.
+        // Keep the legacy five-second Daybreak effect here to apply it once per attack.
+        private void ApplyBetsyDaybreak(NPC target)
+        {
+            if (BetsyBooster != 1 || target.friendly)
+                return;
+
+            target.buffImmune[BuffID.Daybreak] = false;
+            target.AddBuff(BuffID.Daybreak, 300);
+        }
+
+        public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            ApplyBetsyDaybreak(target);
+        }
+
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
+            ApplyBetsyDaybreak(target);
             if (target.friendly == false)
             {
                 if (Player.HasBuff(ModContent.BuffType<Buffs.RainbowFlaskBuff>()))
@@ -545,6 +562,20 @@ namespace AlchemistNPCRebornAgain
                     target.AddBuff(BuffID.Daybreak, 600);
                 }
             }
+        }
+
+        // Preserve the original Moon Lord booster's 10% incoming enemy-hit reduction.
+        // Modern tML applies this through FinalDamage rather than legacy integer damage mutation.
+        public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers)
+        {
+            if (MoonLordBooster == 1 && !modifiers.PvP)
+                modifiers.FinalDamage *= 0.9f;
+        }
+
+        public override void ModifyHitByProjectile(Projectile proj, ref Player.HurtModifiers modifiers)
+        {
+            if (MoonLordBooster == 1 && !modifiers.PvP)
+                modifiers.FinalDamage *= 0.9f;
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -856,13 +887,15 @@ namespace AlchemistNPCRebornAgain
                 MoonLordBooster = 1;
             }
 
+            // Legacy saves contain the counter as a one-element string list. Parse the full
+            // nonnegative Int32 range instead of silently losing progress above 9,998 souls.
             IList<string> snatcherC = tag.GetList<string>("snatcherC");
-            for (int i = 0; i < 9999; i++)
+            SnatcherCounter = 0;
+            foreach (string savedCounter in snatcherC)
             {
-                if (snatcherC.Contains(i.ToString()))
-                {
-                    SnatcherCounter = i;
-                }
+                if (int.TryParse(savedCounter, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out int parsed) && parsed >= 0)
+                    SnatcherCounter = Math.Max(SnatcherCounter, parsed);
             }
 
             IList<string> lifeC = tag.GetList<string>("lifeC");

@@ -1,30 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\tModLoader.targets" />
+  <PropertyGroup>
+    <TModLoaderTargetsPath Condition="'$(TModLoaderTargetsPath)' == ''">..\tModLoader.targets</TModLoaderTargetsPath>
+  </PropertyGroup>
+  <Import Project="$(TModLoaderTargetsPath)" />
   <PropertyGroup>
     <AssemblyName>AlchemistNPCRebornAgain</AssemblyName>
-    <TargetFramework>net6.0</TargetFramework>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <LangVersion>latest</LangVersion>
+    <CalamityModAssemblyPath Condition="'$(CalamityModAssemblyPath)' == ''">..\libs\CalamityMod.dll</CalamityModAssemblyPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="tModLoader.CodeAssist" Version="0.1.*" />
-  </ItemGroup>
-  <ItemGroup>
     <Reference Include="CalamityMod">
-      <HintPath>..\libs\CalamityMod.dll</HintPath>
-    </Reference>
-    <Reference Include="FargowiltasSouls">
-      <HintPath>..\libs\FargowiltasSouls.dll</HintPath>
-    </Reference>
-    <Reference Include="ThoriumMod">
-      <HintPath>..\libs\ThoriumMod.dll</HintPath>
-    </Reference>
-    <Reference Include="SpiritMod">
-      <HintPath>..\libs\SpiritMod.dll</HintPath>
-    </Reference>
-    <Reference Include="Redemption">
-      <HintPath>..\libs\Redemption.dll</HintPath>
+      <HintPath>$(CalamityModAssemblyPath)</HintPath>
     </Reference>
   </ItemGroup>
 </Project>

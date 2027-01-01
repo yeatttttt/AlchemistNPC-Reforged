@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -79,22 +79,6 @@ namespace AlchemistNPCRebornAgain.NPCs
                 return true;
             }
         }
-
-		public void SyncPlayerVariables(Player player)
-		{
-			AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
-			ModPacket packet = Mod.GetPacket();
-			packet.Write((byte)player.whoAmI);
-			packet.Write(modPlayer.RCT1);
-			packet.Write(modPlayer.RCT2);
-			packet.Write(modPlayer.RCT3);
-			packet.Write(modPlayer.RCT4);
-			packet.Write(modPlayer.RCT5);
-			packet.Write(modPlayer.RCT6);
-			packet.Write(modPlayer.BBP);
-			packet.Write(modPlayer.SnatcherCounter);
-			packet.Send();
-		}
 
         public override void ResetEffects(NPC npc)
 		{
@@ -221,7 +205,7 @@ namespace AlchemistNPCRebornAgain.NPCs
                         {
                             if (AlchemistNPCRebornAgain.modConfiguration.RevPrices && CalamityModRevengeance)
                             {
-                                item.shopCustomPrice += item.shopCustomPrice;
+                                item.shopCustomPrice += item.shopCustomPrice / 2;
                             }
                         }
                         if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).AlchemistCharmTier4)
@@ -678,6 +662,23 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
             }
         }
+        // National Ugandan Treasure is earned by each active player wearing the Pink Guy set.
+        private static void DropUgandaDollsForPinkGuyPlayers(NPC npc, IEntitySource source)
+        {
+            if (npc.type != NPCID.MoonLordCore || Main.netMode == NetmodeID.MultiplayerClient)
+                return;
+
+            for (int index = 0; index < Main.maxPlayers; index++)
+            {
+                Player wearer = Main.player[index];
+                if (wearer?.active != true || !wearer.GetModPlayer<AlchemistNPCRebornPlayer>().PGSWear)
+                    continue;
+
+                Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height,
+                    ItemType<Items.Summoning.KnucklesUgandaDoll>(), 1);
+            }
+        }
+
         public override void OnKill(NPC npc)
         {
 			var source = npc.GetSource_FromAI();
@@ -785,27 +786,28 @@ namespace AlchemistNPCRebornAgain.NPCs
 				}
 				for (int k = 0; k < 255; k++)
 				{
-					if (player.active)
+					Player recipient = Main.player[k];
+					if (recipient.active)
 					{
-						AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
+						AlchemistNPCRebornPlayer modPlayer = recipient.GetModPlayer<AlchemistNPCRebornPlayer>();
 						if (modPlayer.CultistBooster == 1)
 						{
 							if ((npc.type == NPCID.StardustWormHead || npc.type == NPCID.StardustCellBig || npc.type == NPCID.StardustJellyfishBig || npc.type == NPCID.StardustSpiderBig || npc.type == NPCID.StardustSoldier) && Main.rand.NextBool(5))
 							{
 								source = npc.GetSource_FromAI();
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentStardust, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentStardust, 1);
 							}
 							if ((npc.type == NPCID.SolarCrawltipedeHead || npc.type == NPCID.SolarDrakomire || npc.type == NPCID.SolarDrakomireRider || npc.type == NPCID.SolarSroller || npc.type == NPCID.SolarCorite || npc.type == NPCID.SolarSolenian) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentSolar, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentSolar, 1);
 							}
 							if ((npc.type == NPCID.NebulaBrain || npc.type == NPCID.NebulaHeadcrab || npc.type == NPCID.NebulaBeast || npc.type == NPCID.NebulaSoldier) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentNebula, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentNebula, 1);
 							}
 							if ((npc.type == NPCID.VortexRifleman || npc.type == NPCID.VortexHornetQueen || npc.type == NPCID.VortexHornet || npc.type == NPCID.VortexSoldier) && Main.rand.NextBool(5))
 							{
-								Item.NewItem(source, npc.width, npc.height, ItemID.FragmentVortex, 1, 1);
+								Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.FragmentVortex, 1);
 							}
 						}
 					}
@@ -835,22 +837,17 @@ namespace AlchemistNPCRebornAgain.NPCs
 				source = npc.GetSource_FromAI();
 				Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, ItemID.Present);
 			}
-			if (player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type) && !npc.friendly && npc.type != 14 && npc.type != 135 && !npc.SpawnedFromStatue && npc.type != 1 && npc.type != 535)
+			if (Main.netMode == NetmodeID.SinglePlayer && player.HasBuff(Mod.Find<ModBuff>("Snatcher").Type) && !npc.friendly && npc.type != 14 && npc.type != 135 && !npc.SpawnedFromStatue && npc.type != 1 && npc.type != 535)
 			{
-				if (ModLoader.GetMod("Redemption") != null)
+				// Optional mods and renamed content may not exist. GetMod/Find throw, preventing
+				// the NPC death event from completing; exclude OozeBlob only if actually present.
+				bool excluded = ModLoader.TryGetMod("Redemption", out Mod redemption) &&
+					redemption.TryFind<ModNPC>("OozeBlob", out ModNPC oozeBlob) && npc.type == oozeBlob.Type;
+				if (!excluded)
 				{
-					if (npc.type != ModLoader.GetMod("Redemption").Find<ModNPC>("OozeBlob").Type) 
-					{
-						player.GetModPlayer<AlchemistNPCRebornPlayer>().SnatcherCounter++;
-						if (Main.netMode == 2)
-						SyncPlayerVariables(player);
-					}
-				}
-				if (ModLoader.GetMod("Redemption") == null)
-				{
-					player.GetModPlayer<AlchemistNPCRebornPlayer>().SnatcherCounter++;
-					if (Main.netMode == 2)
-					SyncPlayerVariables(player);
+					AlchemistNPCRebornPlayer counter = player.GetModPlayer<AlchemistNPCRebornPlayer>();
+					if (counter.SnatcherCounter < int.MaxValue)
+						counter.SnatcherCounter++;
 				}
 			}
 
@@ -862,9 +859,23 @@ namespace AlchemistNPCRebornAgain.NPCs
 			{
 				Item.NewItem(source, (int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("HateVial").Type);
 			}
-			if ((player.GetModPlayer<AlchemistNPCRebornPlayer>()).TimeTwist && npc.boss == false && Main.rand.NextBool(4))
+			// Reroll item drop rules only. NPCLoot calls OnKill and processes world progression again.
+			if (Main.netMode != NetmodeID.MultiplayerClient && !npc.boss && !npc.friendly && !npc.SpawnedFromStatue &&
+				npc.lastInteraction >= 0 && npc.lastInteraction < Main.maxPlayers)
 			{
-				npc.NPCLoot();
+				Player looter = Main.player[npc.lastInteraction];
+				if (looter.active && looter.GetModPlayer<AlchemistNPCRebornPlayer>().TimeTwist && Main.rand.NextBool(4))
+				{
+					Main.ItemDropSolver.TryDropping(new DropAttemptInfo
+					{
+						npc = npc,
+						player = looter,
+						rng = Main.rand,
+						IsExpertMode = Main.expertMode,
+						IsMasterMode = Main.masterMode,
+						IsInSimulation = false
+					});
+				}
 			}
 
 			if (WorldGen.crimson)
@@ -1022,15 +1033,13 @@ namespace AlchemistNPCRebornAgain.NPCs
                 }
             }
 
+            DropUgandaDollsForPinkGuyPlayers(npc, source);
+
 			if (npc.type == NPCID.MoonLordCore)
 			{
 				if (NPC.downedMoonlord && Main.bloodMoon)
 				{
 					Item.NewItem(source,(int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("TheSecretVR").Type, 1);
-				}
-				if (AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
-				{
-					Item.NewItem(source,(int)npc.position.X, (int)npc.position.Y, npc.width, npc.height, Mod.FindItem("PaperTube3").Type, 3);
 				}
 			}
 
@@ -1047,6 +1056,155 @@ namespace AlchemistNPCRebornAgain.NPCs
             }
         }
 
+        // Register once; Expert mode, configuration and boss completion are evaluated per drop.
+        private sealed class ReversivityCoinCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) =>
+                info.IsExpertMode && AlchemistNPCRebornAgain.modConfiguration?.CoinsDrop == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => new Terraria.GameContent.ItemDropRules.Conditions.IsExpert().GetConditionDescription();
+        }
+
+        private static void AddVanillaCoinDrop(NPCLoot loot, int item, int minimum, int maximum,
+            IItemDropRuleCondition completion = null)
+        {
+            IItemDropRule coins = ItemDropRule.NotScalingWithLuck(item, 1, minimum, maximum);
+            LeadingConditionRule allowed = new(new ReversivityCoinCondition());
+            if (completion == null)
+                allowed.OnSuccess(coins);
+            else
+            {
+                LeadingConditionRule completed = new(completion);
+                completed.OnSuccess(coins);
+                allowed.OnSuccess(completed);
+            }
+            loot.Add(allowed);
+        }
+
+        private static void RegisterVanillaReversivityCoins(int type, NPCLoot loot)
+        {
+            int tier1 = ItemType<Items.Misc.ReversivityCoinTier1>();
+            int tier2 = ItemType<Items.Misc.ReversivityCoinTier2>();
+            int tier3 = ItemType<Items.Misc.ReversivityCoinTier3>();
+            int tier4 = ItemType<Items.Misc.ReversivityCoinTier4>();
+            switch (type)
+            {
+                case NPCID.KingSlime: AddVanillaCoinDrop(loot, tier1, 1, 2); break;
+                case NPCID.EyeofCthulhu: AddVanillaCoinDrop(loot, tier1, 3, 5); break;
+                case NPCID.BrainofCthulhu: AddVanillaCoinDrop(loot, tier1, 6, 8); break;
+                case NPCID.EaterofWorldsHead:
+                case NPCID.EaterofWorldsBody:
+                case NPCID.EaterofWorldsTail:
+                    AddVanillaCoinDrop(loot, tier1, 6, 8, new Terraria.GameContent.ItemDropRules.Conditions.LegacyHack_IsABoss()); break;
+                case NPCID.Deerclops: AddVanillaCoinDrop(loot, tier1, 5, 7); break;
+                case NPCID.QueenBee: AddVanillaCoinDrop(loot, tier1, 9, 11); break;
+                case NPCID.SkeletronHead: AddVanillaCoinDrop(loot, tier1, 12, 14); break;
+                case NPCID.DD2DarkMageT1:
+                case NPCID.DD2DarkMageT3: AddVanillaCoinDrop(loot, tier1, 12, 14); break;
+                case NPCID.WallofFlesh: AddVanillaCoinDrop(loot, tier2, 4, 5); break;
+                case NPCID.QueenSlimeBoss: AddVanillaCoinDrop(loot, tier2, 6, 7); break;
+                case NPCID.SkeletronPrime:
+                case NPCID.TheDestroyer: AddVanillaCoinDrop(loot, tier3, 2, 2); break;
+                case NPCID.Spazmatism:
+                case NPCID.Retinazer:
+                    AddVanillaCoinDrop(loot, tier3, 2, 2, new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin()); break;
+                case NPCID.DD2OgreT2:
+                case NPCID.DD2OgreT3: AddVanillaCoinDrop(loot, tier3, 3, 5); break;
+                case NPCID.Plantera: AddVanillaCoinDrop(loot, tier3, 5, 5); break;
+                case NPCID.Golem: AddVanillaCoinDrop(loot, tier4, 2, 2); break;
+                case NPCID.DD2Betsy: AddVanillaCoinDrop(loot, tier4, 3, 5); break;
+                case NPCID.HallowBoss: AddVanillaCoinDrop(loot, tier4, 5, 9); break;
+                case NPCID.DukeFishron:
+                case NPCID.CultistBoss: AddVanillaCoinDrop(loot, tier4, 6, 8); break;
+                case NPCID.MoonLordCore: AddVanillaCoinDrop(loot, tier4, 12, 14); break;
+            }
+        }
+
+        // Loot runs before the world first-defeat flag changes.
+        private sealed class FirstEyeDefeatCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => !NPC.downedBoss1;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
+        private sealed class TornNotesEnabledCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TornNotesDrop == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
+        private static void AddTornNoteDrop(NPCLoot loot, int item)
+        {
+            LeadingConditionRule notesEnabled = new(new TornNotesEnabledCondition());
+            notesEnabled.OnSuccess(ItemDropRule.NotScalingWithLuck(item, 1));
+            loot.Add(notesEnabled);
+        }
+        private sealed class TinkererEnabledCondition : IItemDropRuleCondition
+        {
+            public bool CanDrop(DropAttemptInfo info) => AlchemistNPCRebornAgain.modConfiguration?.TinkererSpawn == true;
+            public bool CanShowItemDropInUI() => true;
+            public string GetConditionDescription() => null;
+        }
+
+        private static void AddOptionalPaperTubeRule(NPCLoot loot, IItemDropRule existingRule)
+        {
+            LeadingConditionRule allowed = new(new TinkererEnabledCondition());
+            allowed.OnSuccess(existingRule);
+            loot.Add(allowed);
+        }
+
+        private static void AddVanillaPaperTubeDrop(NPCLoot loot, int item, int count,
+            IItemDropRuleCondition completion = null)
+        {
+            IItemDropRule tubes = ItemDropRule.NotScalingWithLuck(item, 1, count, count);
+            LeadingConditionRule allowed = new(new TinkererEnabledCondition());
+            if (completion == null)
+                allowed.OnSuccess(tubes);
+            else
+            {
+                LeadingConditionRule completed = new(completion);
+                completed.OnSuccess(tubes);
+                allowed.OnSuccess(completed);
+            }
+            loot.Add(allowed);
+        }
+
+        private static void RegisterVanillaPaperTubes(int type, NPCLoot loot)
+        {
+            int tier1 = ItemType<Items.Misc.PaperTube>();
+            int tier2 = ItemType<Items.Misc.PaperTube2>();
+            int tier3 = ItemType<Items.Misc.PaperTube3>();
+            switch (type)
+            {
+                case NPCID.KingSlime: AddVanillaPaperTubeDrop(loot, tier1, 1); break;
+                case NPCID.EyeofCthulhu:
+                case NPCID.BrainofCthulhu: AddVanillaPaperTubeDrop(loot, tier1, 2); break;
+                case NPCID.EaterofWorldsHead:
+                case NPCID.EaterofWorldsBody:
+                case NPCID.EaterofWorldsTail:
+                    AddVanillaPaperTubeDrop(loot, tier1, 2, new Terraria.GameContent.ItemDropRules.Conditions.LegacyHack_IsABoss()); break;
+                case NPCID.QueenBee:
+                case NPCID.SkeletronHead: AddVanillaPaperTubeDrop(loot, tier1, 3); break;
+                case NPCID.WallofFlesh: AddVanillaPaperTubeDrop(loot, tier2, 2); break;
+                case NPCID.SkeletronPrime:
+                case NPCID.TheDestroyer: AddVanillaPaperTubeDrop(loot, tier2, 3); break;
+                case NPCID.Spazmatism:
+                case NPCID.Retinazer:
+                    AddVanillaPaperTubeDrop(loot, tier2, 3, new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin()); break;
+                case NPCID.Plantera: AddVanillaPaperTubeDrop(loot, tier3, 1); break;
+                case NPCID.Golem:
+                case NPCID.DukeFishron: AddVanillaPaperTubeDrop(loot, tier3, 2); break;
+                case NPCID.MoonLordCore: AddVanillaPaperTubeDrop(loot, tier3, 3); break;
+            }
+        }
+
+        private static bool MatchesOptionalLootNpc(Mod sourceMod, string name, int npcType)
+        {
+            return sourceMod != null && sourceMod.TryFind<ModNPC>(name, out ModNPC match) &&
+                match != null && npcType == match.Type;
+        }
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             base.ModifyNPCLoot(npc, npcLoot);
@@ -1055,104 +1213,45 @@ namespace AlchemistNPCRebornAgain.NPCs
 			ModLoader.TryGetMod("ThoriumMod", out Mod Thorium);
 			ModLoader.TryGetMod("SpiritMod", out Mod Spirit);
 
-        	if (npc.type == NPCID.EyeofCthulhu)
-        	{
-        		if (!NPC.downedBoss1)
-        		{
-				    npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.AlchemistCharmTier1>(), 1));
-        		}
-        	}
+            if (npc.type == NPCID.EyeofCthulhu)
+            {
+                LeadingConditionRule firstEye = new(new FirstEyeDefeatCondition());
+                firstEye.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<Items.Misc.AlchemistCharmTier1>(), 1));
+                npcLoot.Add(firstEye);
+            }
 
-			if (npc.boss && AlchemistNPCRebornAgain.modConfiguration.TinkererSpawn)
+            RegisterVanillaPaperTubes(npc.type, npcLoot);
+
+			if (npc.boss)
 			{
-				if (npc.type == NPCID.KingSlime)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-				}
-				if (npc.type == NPCID.EyeofCthulhu)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.BrainofCthulhu)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.EaterofWorldsHead && !NPC.AnyNPCs(NPCID.EaterofWorldsTail))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.EaterofWorldsTail && !NPC.AnyNPCs(NPCID.EaterofWorldsHead))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-				}
-				if (npc.type == NPCID.QueenBee)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-				}
-				if (npc.type == NPCID.SkeletronHead)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-				}
-				if (npc.type == NPCID.WallofFlesh)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-				}
-				if (npc.type == NPCID.SkeletronPrime)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Spazmatism && !NPC.AnyNPCs(NPCID.Retinazer))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Retinazer && !NPC.AnyNPCs(NPCID.Spazmatism))
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.TheDestroyer)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-				}
-				if (npc.type == NPCID.Plantera)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 1));
-				}
-				if (npc.type == NPCID.Golem)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-				}
-				if (npc.type == NPCID.DukeFishron)
-				{
-					npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-				}
 				if (Calamity != null)
 				{
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("DesertScourgeHead").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Crabulon").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("HiveMind").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("PerforatorHive").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("SlimeGodCore").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Cryogen").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("BrimstoneElemental").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("AquaticScourgeHead").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("SoulSeeker").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Leviathan").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("AstrumAureus").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
-					if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("PlaguebringerGoliath").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type));
+					if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 				
 				if (Thorium != null)
 				{
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("TheGrandThunderBirdv2").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("QueenJelly").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("Viscount").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("GraniteEnergyStorm").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("TheBuriedWarrior").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("ThePrimeScouter").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("BoreanStriderPopped").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("FallenDeathBeholder2").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("LichHeadless").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("AbyssionReleased").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 2));
+					if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 				//if (ModLoader.GetMod("Redemption") != null)
 				//{
@@ -1167,189 +1266,124 @@ namespace AlchemistNPCRebornAgain.NPCs
 				//}
 				if (Spirit != null)
 				{
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Scarabeus").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("ReachBoss").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("AncientFlyer").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SteamRaiderHead").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Dusking").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type));
+					if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 2));
+					if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube").Type, 3));
+					if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
 					//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SpiritCore").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
 					//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("IlluminantMaster").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube2").Type, 3));
-					if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Atlas").Type)) npcLoot.Add(ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
+					if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) AddOptionalPaperTubeRule(npcLoot, ItemDropRule.Common(Mod.FindItem("PaperTube3").Type, 2));
 				}
 			}
 			
-			if (npc.type == NPCID.EyeofCthulhu && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote1>(), 1));
-			}
-			if (npc.type == NPCID.Creeper && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote2Piece>(), 1));
-			}
-			if (npc.type == NPCID.EaterofWorldsBody && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote2Piece>(), 1));
-			}
-			if (npc.type == NPCID.SkeletronHead && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote3>(), 1));
-			}
-			if (npc.type == NPCID.SkeletronPrime && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote4>(), 1));
-			}
-			if (npc.type == NPCID.Spazmatism && !NPC.AnyNPCs(NPCID.Retinazer) && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote5>(), 1));
-			}
-			if (npc.type == NPCID.Retinazer && !NPC.AnyNPCs(NPCID.Spazmatism) && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote5>(), 1));
-			}
-			if (npc.type == NPCID.TheDestroyer && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote6>(), 1));
-			}
-			if (npc.type == NPCID.Plantera && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote7>(), 1));
-			}
-			if (npc.type == NPCID.Golem && AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote8>(), 1));
-			}
-
-
-			if (npc.type == NPCID.KingSlime)
-			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,3)));
-			}
 			if (npc.type == NPCID.EyeofCthulhu)
 			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));
+                AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote1>());
 			}
-			if (npc.type == NPCID.Deerclops)
+			if (npc.type == NPCID.Creeper)
 			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(5,8)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
 			}
-			if (npc.type == NPCID.QueenBee)
+			if (npc.type == NPCID.EaterofWorldsBody)
 			{
-                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote2Piece>());
 			}
 			if (npc.type == NPCID.SkeletronHead)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(12,15)));
-			}
-			if (npc.type == NPCID.WallofFlesh)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(4,6)));
-			}
-			if (npc.type == NPCID.QueenSlimeBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(6,8)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote3>());
 			}
 			if (npc.type == NPCID.SkeletronPrime)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote4>());
 			}
+
+            if (npc.type == NPCID.Spazmatism || npc.type == NPCID.Retinazer)
+            {
+                LeadingConditionRule notesEnabled = new(new TornNotesEnabledCondition());
+                LeadingConditionRule finalTwin = new(new Terraria.GameContent.ItemDropRules.Conditions.MissingTwin());
+                finalTwin.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<Items.Notes.TornNote5>(), 1));
+                notesEnabled.OnSuccess(finalTwin);
+                npcLoot.Add(notesEnabled);
+            }
 			if (npc.type == NPCID.TheDestroyer)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote6>());
 			}
-			if (npc.type == NPCID.Spazmatism)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(1,2)));
-			}
-			if (npc.type == NPCID.Retinazer)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(1,2)));
-			}		
 			if (npc.type == NPCID.Plantera)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(5,6)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote7>());
 			}
 			if (npc.type == NPCID.Golem)
 			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(2,3)));
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote8>());
 			}
-			if (npc.type == NPCID.HallowBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(5,10)));
-			}
-			if (npc.type == NPCID.DukeFishron)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));
-			}
-			if (npc.type == NPCID.CultistBoss)
-			{
-				npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));
-			}
+
+
+            RegisterVanillaReversivityCoins(npc.type, npcLoot);
 
 			if (Calamity != null)
 			{
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("DesertScourgeHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,3)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Crabulon").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("HiveMind").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("PerforatorHive").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("SlimeGodCore").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Cryogen").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("BrimstoneElemental").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("AquaticScourgeHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("SoulSeeker").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Leviathan").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(12,15)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("AstrumAureus").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(9,12)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("PlaguebringerGoliath").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("RavagerBody").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("AstrumDeusHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(5,7)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("ProfanedGuardianCommander").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("ProfanedGuardianDefender").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("ProfanedGuardianHealer").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Providence").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(12,15)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("CeaselessVoid").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("StormWeaverHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Signus").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Polterghast").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(4,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("OldDuke").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(5,7)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("DevourerofGodsHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Bumblefuck").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("Yharon").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(12,15)));}
-				if (npc.type == (ModLoader.GetMod("CalamityMod").Find<ModNPC>("SupremeCalamitas").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 66));}
+				if (MatchesOptionalLootNpc(Calamity, "DesertScourgeHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,3)));}
+				if (MatchesOptionalLootNpc(Calamity, "Crabulon", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "HiveMind", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "PerforatorHive", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "SlimeGodCore", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
+				if (MatchesOptionalLootNpc(Calamity, "Cryogen", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "BrimstoneElemental", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "AquaticScourgeHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "SoulSeeker", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(2,3)));}
+				if (MatchesOptionalLootNpc(Calamity, "Leviathan", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(12,15)));}
+				if (MatchesOptionalLootNpc(Calamity, "AstrumAureus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(9,12)));}
+				if (MatchesOptionalLootNpc(Calamity, "PlaguebringerGoliath", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "RavagerBody", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "AstrumDeusHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(5,7)));}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianCommander", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianDefender", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "ProfanedGuardianHealer", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "Providence", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(12,15)));}
+				if (MatchesOptionalLootNpc(Calamity, "CeaselessVoid", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
+				if (MatchesOptionalLootNpc(Calamity, "StormWeaverHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
+				if (MatchesOptionalLootNpc(Calamity, "Signus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 1));}
+				if (MatchesOptionalLootNpc(Calamity, "Polterghast", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(4,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "OldDuke", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(5,7)));}
+				if (MatchesOptionalLootNpc(Calamity, "DevourerofGodsHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Calamity, "Bumblefuck", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier5>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Calamity, "Yharon", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), Main.rand.Next(12,15)));}
+				if (MatchesOptionalLootNpc(Calamity, "SupremeCalamitas", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier6>(), 66));}
 			}
 
 			if (Thorium != null)
 			{
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("TheGrandThunderBirdv2").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,2)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("QueenJelly").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("Viscount").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(5,7)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("GraniteEnergyStorm").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("TheBuriedWarrior").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("ThePrimeScouter").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("BoreanStriderPopped").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("FallenDeathBeholder2").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("LichHeadless").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("AbyssionReleased").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("ThoriumMod").Find<ModNPC>("RealityBreaker").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33));}
+				if (MatchesOptionalLootNpc(Thorium, "TheGrandThunderBirdv2", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(1,2)));}
+				if (MatchesOptionalLootNpc(Thorium, "QueenJelly", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Thorium, "Viscount", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(5,7)));}
+				if (MatchesOptionalLootNpc(Thorium, "GraniteEnergyStorm", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Thorium, "TheBuriedWarrior", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Thorium, "ThePrimeScouter", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
+				if (MatchesOptionalLootNpc(Thorium, "BoreanStriderPopped", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(2,3)));}
+				if (MatchesOptionalLootNpc(Thorium, "FallenDeathBeholder2", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Thorium, "LichHeadless", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Thorium, "AbyssionReleased", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Thorium, "RealityBreaker", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33));}
 			}
 
 			if (Spirit != null)
 			{
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Scarabeus").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(2,3)));}
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("ReachBoss").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("AncientFlyer").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SteamRaiderHead").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Dusking").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Spirit, "Scarabeus", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(2,3)));}
+				if (MatchesOptionalLootNpc(Spirit, "ReachBoss", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Spirit, "AncientFlyer", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier1>(), Main.rand.Next(9,12)));}
+				if (MatchesOptionalLootNpc(Spirit, "SteamRaiderHead", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier2>(), Main.rand.Next(3,6)));}
+				if (MatchesOptionalLootNpc(Spirit, "Dusking", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("SpiritCore").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(3,6)));}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("IlluminantMaster").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier3>(), Main.rand.Next(6,9)));}
-				if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Atlas").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
+				if (MatchesOptionalLootNpc(Spirit, "Atlas", npc.type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), Main.rand.Next(6,9)));}
 				//if (npc.type == (ModLoader.GetMod("SpiritMod").Find<ModNPC>("Overseer").Type)) {npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Misc.ReversivityCoinTier4>(), 33));}
 			}
 
             if (npc.type == NPCID.MoonLordCore)
 			{
-				if (AlchemistNPCRebornAgain.modConfiguration.TornNotesDrop)
-				{
-					npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Notes.TornNote9>(), 1));
-				}
+				AddTornNoteDrop(npcLoot, ModContent.ItemType<Items.Notes.TornNote9>());
 			}
 			
                 
@@ -1368,7 +1402,7 @@ namespace AlchemistNPCRebornAgain.NPCs
             get {
 				ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
                 if(Calamity != null) {
-                    return (bool)Calamity.Call("GetDifficultyActive", "revengeance");
+                    return Calamity.Call("GetDifficultyActive", "revengeance") is bool enabled && enabled;
                 }
                 return false;
             }

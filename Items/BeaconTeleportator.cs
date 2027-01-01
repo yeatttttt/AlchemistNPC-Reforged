@@ -22,8 +22,13 @@ namespace AlchemistNPCRebornAgain.Items
             return;
         }
 		
+		public override bool CanUseItem(Player player) => TeleportClass.IsSinglePlayer;
+
+		public override bool ConsumeItem(Player player) => TeleportClass.IsSinglePlayer;
+
 		public override bool? UseItem(Player player)
 		{
+            if (!TeleportClass.IsSinglePlayer) return false;
 			if (Main.myPlayer == player.whoAmI)
 			{
 			TeleportClass.HandleTeleport(8);

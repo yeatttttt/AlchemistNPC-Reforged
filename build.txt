@@ -4,3 +4,4 @@ version = 0.84
 weakReferences = Census, CalamityMod, CalamityModMusic, ThoriumMod, FargowiltasSouls, Fargowiltas
 includeSource = true
 sortAfter = Census, CalamityMod, CalamityModMusic, ThoriumMod, FargowiltasSouls, Fargowiltas
+buildIgnore = *.mp3, *.ogg, *.user, *desktop.ini, *.ps1, *.csproj, *.sln, *launchSettings.json, tests/*

@@ -34,8 +34,8 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 		
 		public override bool? UseItem(Player player)
         {
-			SoundStyle UnHardButSound = new SoundStyle("AlchemistNPCRebornAgain/Sounds/Item/AntiBuffChanged");
-			SoundEngine.PlaySound(UnHardButSound);
+			if (!Main.dedServ)
+			    SoundEngine.PlaySound(SoundID.MenuTick);
 			if (!AlchemistNPCRebornWorld.foundAntiBuffMode)
 			{
 				if (Main.netMode == 0 || Main.netMode == 1)

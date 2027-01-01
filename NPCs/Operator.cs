@@ -483,10 +483,27 @@ namespace AlchemistNPCRebornAgain.NPCs
             {
                 button = ModdedTreasureBagsShop3;
             }
+
+            if (Main.LocalPlayer.HasItem(ModContent.ItemType<Items.Misc.SymbioteMeteorite>()))
+                button2 = Language.GetTextValue(Mod.GetLocalizationKey("OperatorMeteoriteExchange"));
         }
 
         public override void OnChatButtonClicked(bool firstButton, ref string shopName)
         {
+            // Chat callbacks are local; a successful ConsumeItem can still mean consumption was vetoed.
+            if (!firstButton)
+            {
+                Player player = Main.LocalPlayer;
+                int meteorite = ModContent.ItemType<Items.Misc.SymbioteMeteorite>();
+                int before = player.CountItem(meteorite);
+                if (before > 0)
+                {
+                    if (player.ConsumeItem(meteorite) && player.CountItem(meteorite) == before - 1)
+                        player.QuickSpawnItem(player.GetSource_GiftOrReward(), ModContent.ItemType<Items.Equippable.Symbiote>());
+                    return;
+                }
+            }
+
             if (firstButton)
             {
                 if (!Main.expertMode)
@@ -835,6 +852,174 @@ namespace AlchemistNPCRebornAgain.NPCs
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Items.Summoning.APMC>(), 1));
         }
 
+        private static bool TryGetLegacyBossBagPrice(int tier, int coinPrice, int cashPrice,
+            Func<bool> progression, out int price, out int currency, Func<int?> dynamicCashPrice = null)
+        {
+            price = 0;
+            currency = -1;
+            var config = AlchemistNPCRebornAgain.modConfiguration;
+            if (config is null || tier < 1 || tier > 6 || !progression())
+                return false;
+
+            if (!config.CoinsDrop)
+            {
+                int? currentCashPrice = dynamicCashPrice == null ? cashPrice : dynamicCashPrice();
+                if (!currentCashPrice.HasValue || currentCashPrice.Value <= 0 ||
+                    !ReferenceEquals(config, AlchemistNPCRebornAgain.modConfiguration) || config.CoinsDrop)
+                    return false;
+
+                price = currentCashPrice.Value;
+                return true;
+            }
+
+            int currencyId = tier switch
+            {
+                1 => AlchemistNPCRebornAgain.ReversivityCoinTier1ID,
+                2 => AlchemistNPCRebornAgain.ReversivityCoinTier2ID,
+                3 => AlchemistNPCRebornAgain.ReversivityCoinTier3ID,
+                4 => AlchemistNPCRebornAgain.ReversivityCoinTier4ID,
+                5 => AlchemistNPCRebornAgain.ReversivityCoinTier5ID,
+                6 => AlchemistNPCRebornAgain.ReversivityCoinTier6ID,
+                _ => -1
+            };
+            System.Type currencyType = tier switch
+            {
+                1 => typeof(ReversivityCoinTier1Data),
+                2 => typeof(ReversivityCoinTier2Data),
+                3 => typeof(ReversivityCoinTier3Data),
+                4 => typeof(ReversivityCoinTier4Data),
+                5 => typeof(ReversivityCoinTier5Data),
+                6 => typeof(ReversivityCoinTier6Data),
+                _ => null
+            };
+            if (currencyType is null ||
+                !Terraria.GameContent.UI.CustomCurrencyManager.TryGetCurrencySystem(currencyId, out var system) ||
+                !currencyType.IsInstanceOfType(system))
+                return false;
+
+            price = coinPrice;
+            currency = currencyId;
+            return true;
+        }
+
+        // One native entry per legacy bag. tML evaluates the condition and invokes
+        // the callback on a fresh cloned item when opening a shop.
+        private static NPCShop.Entry CreateLegacyBossBagOffer(int itemType, int tier,
+            int coinPrice, int cashPrice, Func<bool> progression, Func<int?> dynamicCashPrice = null)
+        {
+            return new NPCShop.Entry(new Item(itemType) { shopCustomPrice = cashPrice },
+                new Condition("", () => TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out _, out _, dynamicCashPrice)))
+                .AddShopOpenedCallback((item, _) =>
+                {
+                    if (!TryGetLegacyBossBagPrice(tier, coinPrice, cashPrice, progression, out int price, out int currency, dynamicCashPrice))
+                    {
+                        item.TurnToAir();
+                        return;
+                    }
+
+                    item.shopCustomPrice = price;
+                    item.shopSpecialCurrency = currency;
+                });
+        }
+
+        // Verify the exact currently loaded optional mod/item identity, rather than
+        // retrieving a cached or substituted item. Re-check before each native fill.
+        private static bool TryResolveLegacyOptionalBag(Mod mod, string itemName, out int itemType, string expectedMod = "CalamityMod")
+        {
+            itemType = 0;
+            try
+            {
+                if (mod is null || mod.Name != expectedMod ||
+                    !ModLoader.TryGetMod(expectedMod, out var loaded) || !ReferenceEquals(loaded, mod) ||
+                    !mod.TryFind<ModItem>(itemName, out var item) || item is null ||
+                    !ReferenceEquals(item.Mod, mod) || item.Name != itemName || item.Type <= 0)
+                    return false;
+
+                itemType = item.Type;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static bool TryReadLegacyCalamityDowned(Mod mod, string boss, out bool downed)
+        {
+            downed = false;
+            try
+            {
+                if (mod.Call("Downed", boss) is not bool result)
+                    return false;
+
+                downed = result;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsLegacyCalamityBagEligible(Mod mod, string itemName, int itemType,
+            string boss, string alternativeBoss)
+        {
+            if (!Main.expertMode || !NPC.downedBoss3 ||
+                !TryResolveLegacyOptionalBag(mod, itemName, out int currentType) || currentType != itemType ||
+                !TryReadLegacyCalamityDowned(mod, boss, out bool downed))
+                return false;
+
+            // Both evil bosses unlocked the same two bag entries in the original.
+            if (downed)
+                return true;
+
+            return alternativeBoss != null &&
+                TryReadLegacyCalamityDowned(mod, alternativeBoss, out bool alternativeDowned) && alternativeDowned;
+        }
+
+        private static void AddLegacyCalamityBag(NPCShop shop, Mod mod, string itemName,
+            int tier, int coinPrice, int cashPrice, string boss, string alternativeBoss = null, int? postProvidenceCashPrice = null)
+        {
+            if (!TryResolveLegacyOptionalBag(mod, itemName, out int itemType))
+                return;
+
+            // Legacy prices for three bags change only when paying ordinary money,
+            // after Providence. A failed or non-Boolean optional query suppresses the offer.
+            Func<int?> dynamicCashPrice = postProvidenceCashPrice.HasValue
+                ? () => TryReadLegacyCalamityDowned(mod, "providence", out bool downed)
+                    ? (downed ? postProvidenceCashPrice.Value : cashPrice) : (int?)null
+                : null;
+            shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
+                () => IsLegacyCalamityBagEligible(mod, itemName, itemType, boss, alternativeBoss), dynamicCashPrice));
+        }
+
+        private static bool IsLegacyThoriumBagEligible(Mod mod, string itemName, int itemType,
+            string boss, bool hardmode, bool moonLord)
+        {
+            if (!NPC.downedBoss3 || (hardmode && !Main.hardMode) || (moonLord && !NPC.downedMoonlord) ||
+                !TryResolveLegacyOptionalBag(mod, itemName, out int currentType, "ThoriumMod") || currentType != itemType)
+                return false;
+
+            try
+            {
+                return mod.Call("GetDownedBoss", boss) is bool result && result;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static void AddLegacyThoriumBag(NPCShop shop, Mod mod, string itemName,
+            int tier, int coinPrice, int cashPrice, string boss, bool hardmode = false, bool moonLord = false)
+        {
+            if (!TryResolveLegacyOptionalBag(mod, itemName, out int itemType, "ThoriumMod"))
+                return;
+
+            shop.Add(CreateLegacyBossBagOffer(itemType, tier, coinPrice, cashPrice,
+                () => IsLegacyThoriumBagEligible(mod, itemName, itemType, boss, hardmode, moonLord)));
+        }
+
         public override void AddShops()
         {
             ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
@@ -932,83 +1117,84 @@ namespace AlchemistNPCRebornAgain.NPCs
             shop = new NPCShop(Type, VanillaBagsShop)
                 .Add(new Item(ModContent.ItemType<Items.Notes.InformatingNote>()) { shopCustomPrice = 30000 },
                     new Condition("", () => !NPC.downedBoss3))
-                .Add(new Item(ItemID.KingSlimeBossBag) { shopCustomPrice = 250000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.EyeOfCthulhuBossBag) { shopCustomPrice = 350000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.EaterOfWorldsBossBag) { shopCustomPrice = 500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.BrainOfCthulhuBossBag) { shopCustomPrice = 500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.QueenBeeBossBag) { shopCustomPrice = 750000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
-                .Add(new Item(ItemID.SkeletronBossBag) { shopCustomPrice = 1000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.KingSlimeBossBag, 1, 5, 250000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.EyeOfCthulhuBossBag, 1, 10, 350000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.EaterOfWorldsBossBag, 1, 15, 500000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.BrainOfCthulhuBossBag, 1, 15, 500000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.QueenBeeBossBag, 1, 20, 750000,
+                    () => NPC.downedBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.SkeletronBossBag, 1, 30, 1000000,
+                    () => NPC.downedBoss3 && Main.expertMode))
                 .Add(new Item(ItemID.DeerclopsBossBag) { shopCustomPrice = 1500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedDeerclops)).AddModItemToShop(ThoriumMod, "DarkMageBag", 1000000, () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT1)
-                .Add(new Item(ItemID.WallOfFleshBossBag) { shopCustomPrice = 1750000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && Main.hardMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.WallOfFleshBossBag, 2, 10, 1500000,
+                    () => Main.hardMode && Main.expertMode))
                 .Add(new Item(ItemID.QueenSlimeBossBag) { shopCustomPrice = 1500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedQueenSlime))
-                .Add(new Item(ItemID.DestroyerBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
-                .Add(new Item(ItemID.TwinsBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
-                .Add(new Item(ItemID.SkeletronPrimeBossBag) { shopCustomPrice = 2000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3))
+                .Add(CreateLegacyBossBagOffer(ItemID.DestroyerBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.TwinsBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.SkeletronPrimeBossBag, 3, 10, 2000000,
+                    () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode))
                 .AddModItemToShop(ThoriumMod, "OgreBag", 1000000, () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT2 && NPC.downedMechBossAny)
-                .Add(new Item(ItemID.PlanteraBossBag) { shopCustomPrice = 2500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedPlantBoss))
+                .Add(CreateLegacyBossBagOffer(ItemID.PlanteraBossBag, 3, 15, 2500000,
+                    () => NPC.downedPlantBoss && Main.expertMode))
                 .Add(new Item(ItemID.FairyQueenBossBag) { shopCustomPrice = 2500000 },
                     new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedEmpressOfLight))
-                .Add(new Item(ItemID.GolemBossBag) { shopCustomPrice = 3000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedGolemBoss))
-                .Add(new Item(ItemID.BossBagBetsy) { shopCustomPrice = 3500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && DD2Event.DownedInvasionT3 && NPC.downedGolemBoss))
-                .Add(new Item(ItemID.FishronBossBag) { shopCustomPrice = 3500000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedFishron))
-                .Add(new Item(ItemID.MoonLordBossBag) { shopCustomPrice = 4000000 },
-                    new Condition("", () => NPC.downedBoss3 && Main.expertMode && NPC.downedMoonlord));
+                .Add(CreateLegacyBossBagOffer(ItemID.GolemBossBag, 4, 5, 3000000,
+                    () => NPC.downedGolemBoss && Main.expertMode))
+                // The legacy Betsy row is gated by Tier 3 invasion + Golem, with no Expert predicate.
+                .Add(CreateLegacyBossBagOffer(ItemID.BossBagBetsy, 4, 10, 3500000,
+                    () => DD2Event.DownedInvasionT3 && NPC.downedGolemBoss))
+                .Add(CreateLegacyBossBagOffer(ItemID.FishronBossBag, 4, 10, 3500000,
+                    () => NPC.downedFishron && Main.expertMode))
+                .Add(CreateLegacyBossBagOffer(ItemID.MoonLordBossBag, 4, 20, 4000000,
+                    () => NPC.downedMoonlord && Main.expertMode));
             shop.Register();
 
-            shop = new NPCShop(Type, Bags1Shop)
-                    .AddModItemToShop(Calamity, "DesertScourgeBag", 375000, () => (bool)Calamity.Call("Downed", "desert scourge"))
-                    .AddModItemToShop(Calamity, "CrabulonBag", 700000, () => (bool)Calamity.Call("Downed", "crabulon"))
-                    .AddModItemToShop(Calamity, "HiveMindBag", 1000000, () => (bool)Calamity.Call("Downed", "hive mind") || (bool)Calamity.Call("Downed", "perforators"))
-                    .AddModItemToShop(Calamity, "PerforatorBag", 1000000, () => (bool)Calamity.Call("Downed", "hive mind") || (bool)Calamity.Call("Downed", "perforators"))
-                    .AddModItemToShop(Calamity, "SlimeGodBag", 1000000, () => (bool)Calamity.Call("Downed", "slime god"))
-                    .AddModItemToShop(Calamity, "CryogenBag", 2000000, () => (bool)Calamity.Call("Downed", "cryogen"))
-                    .AddModItemToShop(Calamity, "AquaticScourgeBag", 2000000, () => (bool)Calamity.Call("Downed", "aquatic scourge"))
-                    .AddModItemToShop(Calamity, "BrimstoneWaifuBag", 5000000, () => (bool)Calamity.Call("Downed", "brimstone elemental"))
-                    .AddModItemToShop(Calamity, "CalamitasBag", 5000000, () => (bool)Calamity.Call("Downed", "calamitas doppelganger"))
-                    .AddModItemToShop(Calamity, "LeviathanBag", 4250000, () => (bool)Calamity.Call("Downed", "leviathan"))
-                    .AddModItemToShop(Calamity, "AstrageldonBag", 5000000, () => (bool)Calamity.Call("Downed", "astrum aureus"))
-                    .AddModItemToShop(Calamity, "PlaguebringerGoliathBag", 5750000, () => (bool)Calamity.Call("Downed", "plaguebringer goliath"))
-                    .AddModItemToShop(Calamity, "RavagerBag", 5500000, () => (bool)Calamity.Call("Downed", "ravager"))
-                    .AddModItemToShop(Calamity, "AstrumDeusBag", 6500000, () => (bool)Calamity.Call("Downed", "astrum deus"))
-                    .AddModItemToShop(Calamity, "BumblebirbBag", 8500000, () => (bool)Calamity.Call("Downed", "dragonfolly"))
-                    .AddModItemToShop(Calamity, "ProvidenceBag", 22000000, () => (bool)Calamity.Call("Downed", "providence"))
-                    .AddModItemToShop(Calamity, "StormWeaverBag", 12500000, () => (bool)Calamity.Call("Downed", "stormweaver"))
-                    .AddModItemToShop(Calamity, "CeaselessVoidBag", 12500000, () => (bool)Calamity.Call("Downed", "ceaselessvoid"))
-                    .AddModItemToShop(Calamity, "SignusBag", 12500000, () => (bool)Calamity.Call("Downed", "signus"))
-                    .AddModItemToShop(Calamity, "PolterghastBag", 22500000, () => (bool)Calamity.Call("Downed", "polterghast"))
-                    .AddModItemToShop(Calamity, "OldDukeBag", 25000000, () => (bool)Calamity.Call("Downed", "old duke"))
-                    .AddModItemToShop(Calamity, "DevourerofGodsBag", 25000000, () => (bool)Calamity.Call("Downed", "dog"))
-                    .AddModItemToShop(Calamity, "YharonBag", 75000000, () => (bool)Calamity.Call("Downed", "yharon"))
-                    .AddModItemToShop(Calamity, "DraedonTreasureBag", 115000000, () => (bool)Calamity.Call("Downed", "exomechs"))
-                    .AddModItemToShop(Calamity, "SCalBag", 200000000, () => (bool)Calamity.Call("Downed", "supremecalamitas"))
-                    .AddModItemToShop(ThoriumMod, "ThunderBirdBag", 500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "TheGrandThunderBird"))
-                    .AddModItemToShop(ThoriumMod, "JellyFishBag", 750000, () => (bool)ThoriumMod.Call("GetDownedBoss", "QueenJellyfish"))
-                    .AddModItemToShop(ThoriumMod, "CountBag", 850000, () => (bool)ThoriumMod.Call("GetDownedBoss", "Viscount"))
-                    .AddModItemToShop(ThoriumMod, "GraniteBag", 1000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "GraniteEnergyStorm"))
-                    .AddModItemToShop(ThoriumMod, "HeroBag", 1000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "BuriedChampion"))
-                    .AddModItemToShop(ThoriumMod, "ScouterBag", 1250000, () => (bool)ThoriumMod.Call("GetDownedBoss", "StarScouter"))
-                    .AddModItemToShop(ThoriumMod, "BoreanBag", 1500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "BoreanStrider"))
-                    .AddModItemToShop(ThoriumMod, "BeholderBag", 2000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "FallenBeholder"))
-                    .AddModItemToShop(ThoriumMod, "LichBag", 3000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "Lich"))
-                    .AddModItemToShop(ThoriumMod, "AbyssionBag", 3500000, () => (bool)ThoriumMod.Call("GetDownedBoss", "ForgottenOne"))
-                    .AddModItemToShop(ThoriumMod, "RagBag", 5000000, () => (bool)ThoriumMod.Call("GetDownedBoss", "ThePrimordials"))
-                ;
+            shop = new NPCShop(Type, Bags1Shop);
+            AddLegacyCalamityBag(shop, Calamity, "DesertScourgeBag", 1, 5, 350000, "desert scourge");
+            AddLegacyCalamityBag(shop, Calamity, "CrabulonBag", 1, 10, 650000, "crabulon");
+            AddLegacyCalamityBag(shop, Calamity, "HiveMindBag", 1, 15, 1000000, "hive mind", "perforators");
+            AddLegacyCalamityBag(shop, Calamity, "PerforatorBag", 1, 15, 1000000, "hive mind", "perforators");
+            AddLegacyCalamityBag(shop, Calamity, "SlimeGodBag", 2, 5, 1750000, "slime god");
+            AddLegacyCalamityBag(shop, Calamity, "CryogenBag", 2, 15, 2000000, "cryogen");
+            AddLegacyCalamityBag(shop, Calamity, "AquaticScourgeBag", 3, 10, 2000000, "aquatic scourge");
+            AddLegacyCalamityBag(shop, Calamity, "BrimstoneElementalBag", 3, 10, 2000000, "brimstone elemental", postProvidenceCashPrice: 5000000);
+            AddLegacyCalamityBag(shop, Calamity, "CalamitasCloneBag", 3, 25, 3000000, "calamitas doppelganger", postProvidenceCashPrice: 5000000);
+            AddLegacyCalamityBag(shop, Calamity, "LeviathanBag", 3, 25, 3500000, "leviathan");
+            AddLegacyCalamityBag(shop, Calamity, "AstrumAureusBag", 3, 20, 3000000, "astrum aureus", postProvidenceCashPrice: 5000000);
+            AddLegacyCalamityBag(shop, Calamity, "PlaguebringerGoliathBag", 4, 10, 4000000, "plaguebringer goliath");
+            AddLegacyCalamityBag(shop, Calamity, "RavagerBag", 4, 15, 4000000, "ravager");
+            AddLegacyCalamityBag(shop, Calamity, "AstrumDeusBag", 4, 15, 3500000, "astrum deus");
+            AddLegacyCalamityBag(shop, Calamity, "DragonfollyBag", 5, 10, 3000000, "dragonfolly");
+            AddLegacyCalamityBag(shop, Calamity, "ProvidenceBag", 5, 20, 6000000, "providence");
+            AddLegacyCalamityBag(shop, Calamity, "StormWeaverBag", 5, 25, 6500000, "stormweaver");
+            AddLegacyCalamityBag(shop, Calamity, "CeaselessVoidBag", 5, 25, 7000000, "ceaselessvoid");
+            AddLegacyCalamityBag(shop, Calamity, "SignusBag", 5, 25, 7000000, "signus");
+            AddLegacyCalamityBag(shop, Calamity, "PolterghastBag", 6, 5, 7500000, "polterghast");
+            AddLegacyCalamityBag(shop, Calamity, "OldDukeBag", 6, 7, 8500000, "old duke");
+            AddLegacyCalamityBag(shop, Calamity, "DevourerofGodsBag", 6, 10, 15000000, "dog");
+            AddLegacyCalamityBag(shop, Calamity, "YharonBag", 6, 20, 20000000, "yharon");
+            AddLegacyCalamityBag(shop, Calamity, "DraedonTreasureBag", 6, 25, 45000000, "exomechs");
+            AddLegacyCalamityBag(shop, Calamity, "SCalBag", 6, 30, 60000000, "supremecalamitas");
+            // Canonical item names from Thorium 1.7.3.0 metadata (tML 2026.10.3.1), not LegacyName aliases.
+            AddLegacyThoriumBag(shop, ThoriumMod, "TheGrandThunderBirdTreasureBag", 1, 5, 500000, "TheGrandThunderBird");
+            AddLegacyThoriumBag(shop, ThoriumMod, "QueenJellyfishTreasureBag", 1, 15, 750000, "QueenJellyfish");
+            AddLegacyThoriumBag(shop, ThoriumMod, "ViscountTreasureBag", 1, 20, 850000, "Viscount");
+            AddLegacyThoriumBag(shop, ThoriumMod, "GraniteEnergyStormTreasureBag", 1, 30, 1000000, "GraniteEnergyStorm");
+            AddLegacyThoriumBag(shop, ThoriumMod, "BuriedChampionTreasureBag", 1, 30, 1000000, "BuriedChampion");
+            AddLegacyThoriumBag(shop, ThoriumMod, "StarScouterTreasureBag", 1, 40, 1250000, "StarScouter");
+            AddLegacyThoriumBag(shop, ThoriumMod, "BoreanStriderTreasureBag", 2, 5, 1500000, "BoreanStrider", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "FallenBeholderTreasureBag", 2, 10, 2000000, "FallenBeholder", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "LichTreasureBag", 3, 10, 3000000, "Lich", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "ForgottenOneTreasureBag", 4, 10, 3500000, "ForgottenOne", true);
+            AddLegacyThoriumBag(shop, ThoriumMod, "ThePrimordialsTreasureBag", 4, 50, 5000000, "ThePrimordials", moonLord: true);
             shop.Register();
 
             shop = new NPCShop(Type, Bags2Shop);

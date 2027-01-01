@@ -179,6 +179,15 @@ namespace AlchemistNPCRebornAgain.Items.Misc
                 randomAcc.Add("foundShackle");
 
 
+            // A stale tier completion flag can leave no eligible blueprint to roll.
+            if (randomAcc.Count == 0)
+            {
+                Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("PaperTubeInfo3")), 0, 255, 0);
+                AlchemistNPCRebornWorld.foundT1 = true;
+                if (Main.netMode == NetmodeID.Server) NetMessage.SendData(MessageID.WorldData);
+                return false;
+            }
+
             if (Main.rand.NextBool(5))
             {
                 Main.NewText(Language.GetTextValue(Mod.GetLocalizationKey("PaperTubeInfo1")), 100, 149, 237);
