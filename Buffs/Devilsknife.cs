@@ -52,10 +52,10 @@ namespace AlchemistNPCRebornAgain.Buffs
 		public override void Update(Player player, ref int buffIndex)
 		{
 			AlchemistNPCRebornPlayer modPlayer = player.GetModPlayer<AlchemistNPCRebornPlayer>();
-			//if (player.ownedProjectileCounts[ModContent.ProjectileType<Projectiles.Devilsknife>()] > 0)
-			//{
-			//	modPlayer.devilsknife = true;
-			//}
+			if (player.ownedProjectileCounts[ModContent.ProjectileType<Projectiles.Minions.Devilsknife>()] > 0)
+			{
+				modPlayer.devilsknife = true;
+			}
 			if (!modPlayer.devilsknife)
 			{
 				player.DelBuff(buffIndex);
