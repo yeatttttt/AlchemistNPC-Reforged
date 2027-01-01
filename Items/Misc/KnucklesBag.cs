@@ -12,6 +12,12 @@ namespace AlchemistNPCRebornAgain.Items.Misc
 	public class KnucklesBag : ModItem
 	{
         
+		public override void SetStaticDefaults()
+		{
+			// Use the native endgame boss-bag path, including developer armor.
+			ItemID.Sets.BossBag[Type] = true;
+		}
+
 		public override void SetDefaults()
 		{
 			Item.maxStack = 999;
