@@ -1,0 +1,52 @@
+shop_route	compatibility_target	item_identity	coin_tier	coin_count	cash_copper	gate	post_providence_cash_copper	status
+VanillaBagsShop	Vanilla	KingSlimeBossBag	1	5	250000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	EyeOfCthulhuBossBag	1	10	350000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	EaterOfWorldsBossBag	1	15	500000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	BrainOfCthulhuBossBag	1	15	500000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	QueenBeeBossBag	1	20	750000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	SkeletronBossBag	1	30	1000000	NPC.downedBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	WallOfFleshBossBag	2	10	1500000	Main.hardMode && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	DestroyerBossBag	3	10	2000000	NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	TwinsBossBag	3	10	2000000	NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	SkeletronPrimeBossBag	3	10	2000000	NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	PlanteraBossBag	3	15	2500000	NPC.downedPlantBoss && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	GolemBossBag	4	5	3000000	NPC.downedGolemBoss && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	BossBagBetsy	4	10	3500000	DD2Event.DownedInvasionT3 && NPC.downedGolemBoss		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	FishronBossBag	4	10	3500000	NPC.downedFishron && Main.expertMode		current-source-legacy-fixture-native-unverified
+VanillaBagsShop	Vanilla	MoonLordBossBag	4	20	4000000	NPC.downedMoonlord && Main.expertMode		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	DesertScourgeBag	1	5	350000	Expert + Skeletron + Calamity downed desert scourge		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	CrabulonBag	1	10	650000	Expert + Skeletron + Calamity downed crabulon		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	HiveMindBag	1	15	1000000	Expert + Skeletron + Calamity downed hive mind OR perforators		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	PerforatorBag	1	15	1000000	Expert + Skeletron + Calamity downed hive mind OR perforators		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	SlimeGodBag	2	5	1750000	Expert + Skeletron + Calamity downed slime god		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	CryogenBag	2	15	2000000	Expert + Skeletron + Calamity downed cryogen		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	AquaticScourgeBag	3	10	2000000	Expert + Skeletron + Calamity downed aquatic scourge		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	BrimstoneElementalBag	3	10	2000000	Expert + Skeletron + Calamity downed brimstone elemental	5000000	current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	CalamitasCloneBag	3	25	3000000	Expert + Skeletron + Calamity downed calamitas doppelganger	5000000	current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	LeviathanBag	3	25	3500000	Expert + Skeletron + Calamity downed leviathan		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	AstrumAureusBag	3	20	3000000	Expert + Skeletron + Calamity downed astrum aureus	5000000	current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	PlaguebringerGoliathBag	4	10	4000000	Expert + Skeletron + Calamity downed plaguebringer goliath		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	RavagerBag	4	15	4000000	Expert + Skeletron + Calamity downed ravager		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	AstrumDeusBag	4	15	3500000	Expert + Skeletron + Calamity downed astrum deus		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	DragonfollyBag	5	10	3000000	Expert + Skeletron + Calamity downed dragonfolly		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	ProvidenceBag	5	20	6000000	Expert + Skeletron + Calamity downed providence		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	StormWeaverBag	5	25	6500000	Expert + Skeletron + Calamity downed stormweaver		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	CeaselessVoidBag	5	25	7000000	Expert + Skeletron + Calamity downed ceaselessvoid		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	SignusBag	5	25	7000000	Expert + Skeletron + Calamity downed signus		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	PolterghastBag	6	5	7500000	Expert + Skeletron + Calamity downed polterghast		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	OldDukeBag	6	7	8500000	Expert + Skeletron + Calamity downed old duke		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	DevourerofGodsBag	6	10	15000000	Expert + Skeletron + Calamity downed dog		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	YharonBag	6	20	20000000	Expert + Skeletron + Calamity downed yharon		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	DraedonTreasureBag	6	25	45000000	Expert + Skeletron + Calamity downed exomechs		current-source-legacy-fixture-native-unverified
+Bags1Shop	CalamityMod	SCalBag	6	30	60000000	Expert + Skeletron + Calamity downed supremecalamitas		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	TheGrandThunderBirdTreasureBag	1	5	500000	Skeletron + Thorium downed TheGrandThunderBird		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	QueenJellyfishTreasureBag	1	15	750000	Skeletron + Thorium downed QueenJellyfish		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	ViscountTreasureBag	1	20	850000	Skeletron + Thorium downed Viscount		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	GraniteEnergyStormTreasureBag	1	30	1000000	Skeletron + Thorium downed GraniteEnergyStorm		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	BuriedChampionTreasureBag	1	30	1000000	Skeletron + Thorium downed BuriedChampion		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	StarScouterTreasureBag	1	40	1250000	Skeletron + Thorium downed StarScouter		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	BoreanStriderTreasureBag	2	5	1500000	Skeletron + Thorium downed BoreanStrider + Hardmode		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	FallenBeholderTreasureBag	2	10	2000000	Skeletron + Thorium downed FallenBeholder + Hardmode		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	LichTreasureBag	3	10	3000000	Skeletron + Thorium downed Lich + Hardmode		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	ForgottenOneTreasureBag	4	10	3500000	Skeletron + Thorium downed ForgottenOne + Hardmode		current-source-legacy-fixture-native-unverified
+Bags1Shop	ThoriumMod	ThePrimordialsTreasureBag	4	50	5000000	Skeletron + Thorium downed ThePrimordials + MoonLord		current-source-legacy-fixture-native-unverified
