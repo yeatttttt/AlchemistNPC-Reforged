@@ -90,20 +90,31 @@ namespace LegacyThoriumBagFixture {
    var systems=new Terraria.GameContent.UI.CustomCurrencySystem[]{null,new ReversivityCoinTier1Data(),new ReversivityCoinTier2Data(),new ReversivityCoinTier3Data(),new ReversivityCoinTier4Data(),new ReversivityCoinTier5Data(),new ReversivityCoinTier6Data()};
    for(int tier=1;tier<=6;tier++)currencies[ids[tier]]=systems[tier];
    var expected=new (string name,int tier,int coins,int cash,string boss,bool hard,bool moon)[]{
-    ("ThunderBirdBag",1,5,500000,"TheGrandThunderBird",false,false),
-    ("JellyFishBag",1,15,750000,"QueenJellyfish",false,false),
-    ("CountBag",1,20,850000,"Viscount",false,false),
-    ("GraniteBag",1,30,1000000,"GraniteEnergyStorm",false,false),
-    ("HeroBag",1,30,1000000,"BuriedChampion",false,false),
-    ("ScouterBag",1,40,1250000,"StarScouter",false,false),
-    ("BoreanBag",2,5,1500000,"BoreanStrider",true,false),
-    ("BeholderBag",2,10,2000000,"FallenBeholder",true,false),
-    ("LichBag",3,10,3000000,"Lich",true,false),
-    ("AbyssionBag",4,10,3500000,"ForgottenOne",true,false),
+    ("TheGrandThunderBirdTreasureBag",1,5,500000,"TheGrandThunderBird",false,false),
+    ("QueenJellyfishTreasureBag",1,15,750000,"QueenJellyfish",false,false),
+    ("ViscountTreasureBag",1,20,850000,"Viscount",false,false),
+    ("GraniteEnergyStormTreasureBag",1,30,1000000,"GraniteEnergyStorm",false,false),
+    ("BuriedChampionTreasureBag",1,30,1000000,"BuriedChampion",false,false),
+    ("StarScouterTreasureBag",1,40,1250000,"StarScouter",false,false),
+    ("BoreanStriderTreasureBag",2,5,1500000,"BoreanStrider",true,false),
+    ("FallenBeholderTreasureBag",2,10,2000000,"FallenBeholder",true,false),
+    ("LichTreasureBag",3,10,3000000,"Lich",true,false),
+    ("ForgottenOneTreasureBag",4,10,3500000,"ForgottenOne",true,false),
     ("ThePrimordialsTreasureBag",4,50,5000000,"ThePrimordials",false,true)
    };
    var thorium=new Mod{Name="ThoriumMod"};
    int next=1000;foreach(var row in expected)thorium.Items[row.name]=new ModItem{Mod=thorium,Name=row.name,Type=next++};
+   // Pinned Thorium 1.7.3.0 PE metadata proves these LegacyName aliases; the actual ModItem.Name is canonical.
+   // DLL SHA256 D7DDCF482AAD49635B7D49B81C2B3CE92726260516087FC3A80E0C625C3DBCED.
+   var aliases=new (string legacy,string canonical)[]{
+    ("ThunderBirdBag","TheGrandThunderBirdTreasureBag"),("JellyFishBag","QueenJellyfishTreasureBag"),
+    ("CountBag","ViscountTreasureBag"),("GraniteBag","GraniteEnergyStormTreasureBag"),
+    ("HeroBag","BuriedChampionTreasureBag"),("ScouterBag","StarScouterTreasureBag"),
+    ("BoreanBag","BoreanStriderTreasureBag"),("BeholderBag","FallenBeholderTreasureBag"),
+    ("LichBag","LichTreasureBag"),("AbyssionBag","ForgottenOneTreasureBag"),
+    ("RagBag","ThePrimordialsTreasureBag")
+   };
+   foreach(var alias in aliases)thorium.Items[alias.legacy]=thorium.Items[alias.canonical];
    ModLoader.Loaded=thorium;
    var shop=Actual.Register(null,thorium);
    Assert(shop.Entries.Count==11&&shop.Entries.Select(e=>e.Item.type).Distinct().Count()==11,"one exact native entry per shared identity");
@@ -135,6 +146,7 @@ namespace LegacyThoriumBagFixture {
     var saved=thorium.Items[row.name];thorium.Items.Remove(row.name);Assert(entry.Open()==null,"removed item not offered");thorium.Items[row.name]=saved;
     saved.Type=id+3000;Assert(entry.Open()==null,"changed type not offered");saved.Type=id;
    }
+   foreach(var alias in aliases){var canonical=thorium.Items[alias.canonical];thorium.Items.Remove(alias.canonical);Assert(Actual.Register(null,thorium).Entries.Count==10,"canonical missing must not silently use legacy alias");thorium.Items[alias.canonical]=canonical;}
    var e=shop.Entries[0];Config(true);Main.hardMode=true;NPC.downedBoss3=true;NPC.downedMoonlord=true;thorium.Bosses[expected[0].boss]=true;
    ModLoader.Loaded=null;Assert(e.Open()==null&&Actual.Register(null,thorium).Entries.Count==0,"missing loaded provider");
    ModLoader.Loaded=new Mod{Name="ThoriumMod"};Assert(e.Open()==null,"replacement provider blocked");
