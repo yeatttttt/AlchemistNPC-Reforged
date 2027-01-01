@@ -26,16 +26,18 @@ namespace AlchemistNPCRebornAgain.Interface
         private readonly int npcType;
         private readonly CasketHookSet hooks;
         private volatile bool patternApplied, armed, revoked, disposed;
-        private int disposeStarted, cancelling;
+        private int disposeStarted, cancelling, cleanupQueued;
         private long generation;
 
         internal static bool IsAttached => leaseSlot.Active != null;
-        internal bool IsOwned => armed && !revoked && !disposed && patternApplied &&
+        private bool Admitted => armed && !revoked && !disposed && patternApplied && !leaseSlot.Faulted && ReferenceEquals(leaseSlot.Active, this);
+        internal bool IsOwned => CasketThreadAdmission.Check(() => Terraria.Program.IsMainThread,
+            () => Admitted, () =>
             ReferenceEquals(leaseSlot.Active, this) && session.IsValid() && player == Main.LocalPlayer &&
             player.chest == -1 && player.talkNPC == npcIndex && Main.npc != null &&
             npcIndex >= 0 && npcIndex < Main.npc.Length && ReferenceEquals(Main.npc[npcIndex], npc) &&
             npc.active && npc.friendly && npc.townNPC && npc.whoAmI == npcIndex &&
-            npc.type == npcType && CurrentChest() == chest;
+            npc.type == npcType && CurrentChest() == chest);
 
         private static Chest CurrentChest() =>
             Main.instance != null && Main.instance.shop != null && Main.instance.shop.Length > ShopSlot
@@ -117,7 +119,9 @@ namespace AlchemistNPCRebornAgain.Interface
                 if (!success || candidate.disposed)
                 {
                     candidate.disposed = true;
-                    candidate.DetachOnly();
+                    if (Volatile.Read(ref candidate.disposeStarted) != 0)
+                        candidate.AbandonAndDetachOnMainThread();
+                    else candidate.DetachOnly();
                 }
             }
 
@@ -126,7 +130,9 @@ namespace AlchemistNPCRebornAgain.Interface
             {
                 if (success) reason = "ownership lost before returning lease";
                 candidate.disposed = true;
-                candidate.DetachOnly();
+                if (Volatile.Read(ref candidate.disposeStarted) != 0)
+                    candidate.AbandonAndDetachOnMainThread();
+                else candidate.DetachOnly();
                 return false;
             }
             proof = candidate;
@@ -263,7 +269,7 @@ namespace AlchemistNPCRebornAgain.Interface
         {
             armed = false;
             revoked = true;
-            if (Volatile.Read(ref cancelling) != 0)
+            if (!Terraria.Program.IsMainThread || Volatile.Read(ref cancelling) != 0)
                 return false;
             // Do not release the reserved slot until every possibly-attached hook has
             // actually been removed. Failed flags remain retryable and the slot faults.
@@ -277,7 +283,7 @@ namespace AlchemistNPCRebornAgain.Interface
         }
 
         private bool CanCloseShopAfterTalk() =>
-            Terraria.Program.IsMainThread && !disposed && !Main.dedServ && !Main.gameMenu &&
+            Terraria.Program.IsMainThread && !disposed && !leaseSlot.Faulted && !Main.dedServ && !Main.gameMenu &&
             Main.netMode == NetmodeID.SinglePlayer && player == Main.LocalPlayer &&
             player.talkNPC < 0 && player.sign < 0 && Main.npcShop == ShopSlot &&
             !Main.InReforgeMenu && !Main.hairWindow &&
@@ -288,6 +294,11 @@ namespace AlchemistNPCRebornAgain.Interface
 
         public void Dispose()
         {
+            if (!Terraria.Program.IsMainThread)
+            {
+                RequestAbandon();
+                return;
+            }
             if (Interlocked.CompareExchange(ref disposeStarted, 1, 0) != 0)
             {
                 // In-flight cancellation retains observers; a reentrant dispose revokes
@@ -297,7 +308,7 @@ namespace AlchemistNPCRebornAgain.Interface
                     ObserveMutation();
                     return;
                 }
-                DetachOnly(); // retry any disarmed residue
+                AbandonAndDetachOnMainThread(); // retry any disarmed residue
                 return;
             }
 
@@ -328,21 +339,64 @@ namespace AlchemistNPCRebornAgain.Interface
             }
         }
 
-        // Unload can occur outside active gameplay or during a subscription callback.
-        // Disarm and abandon only; registration/cancellation completes its own detach.
+        // Off-thread callers revoke atomically, never touch engine/UI/session objects.
+        // The native main-thread queue is non-blocking (unload may itself be waiting
+        // for the main thread). Scheduling failure leaves a disarmed reserved residue.
+        private void RequestAbandon()
+        {
+            Interlocked.Exchange(ref disposeStarted, 1);
+            disposed = true;
+            ObserveMutation();
+            if (Terraria.Program.IsMainThread)
+            {
+                AbandonAndDetachOnMainThread();
+                return;
+            }
+            if (Interlocked.CompareExchange(ref cleanupQueued, 1, 0) != 0) return;
+            try
+            {
+                Main.QueueMainThreadAction(() =>
+                {
+                    Volatile.Write(ref cleanupQueued, 0);
+                    AbandonAndDetachOnMainThread();
+                });
+            }
+            catch (Exception)
+            {
+                Volatile.Write(ref cleanupQueued, 0);
+                leaseSlot.MarkFault();
+            }
+        }
+
+        private void AbandonAndDetachOnMainThread()
+        {
+            if (!Terraria.Program.IsMainThread || Volatile.Read(ref cancelling) != 0 ||
+                !ReferenceEquals(leaseSlot.Active, this)) return;
+            session.Abandon();
+            DetachOnly();
+        }
+
+        // Close admission before reading Active, even if no lease exists yet.
+        // TryReserve checks the fault again after reserving; a racing candidate
+        // cannot reach its first hook subscription after this permanent shutdown.
         internal static void UnloadPrototype()
         {
-            var lease = leaseSlot.Active;
-            if (lease == null) return;
-            Interlocked.Exchange(ref lease.disposeStarted, 1);
-            lease.disposed = true;
-            lease.ObserveMutation();
-            lease.session.Abandon();
-            lease.DetachOnly();
+            leaseSlot.MarkFault();
+            leaseSlot.Active?.RequestAbandon();
         }
     }
 
     // Pure lifecycle components: exercised by production-extracted reentrancy/failure tests.
+    internal static class CasketThreadAdmission
+    {
+        internal static bool Check(Func<bool> isMainThread, Func<bool> admitted, Func<bool> validate)
+        {
+            // Validate game objects only on the main thread. A concurrent revocation
+            // during that validation must never return a successful range permit.
+            return isMainThread() && admitted() && validate() && admitted();
+        }
+    }
+
     internal sealed class CasketLeaseSlot<T> where T : class
     {
         private T active;
@@ -434,6 +488,7 @@ namespace AlchemistNPCRebornAgain.Interface
             long before = generation();
             if (!isOwned() || generation() != before) return false;
             disarm();
+            if (generation() != before) return false;
             // The one expected native SetTalkNPC call revokes the observed generation.
             // Reentrant close/reopen, shop replacement or unload changes it again.
             closeTalk();
