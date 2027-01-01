@@ -29,7 +29,7 @@ namespace AlchemistNPCRebornAgain.Items.Equippable
         {
             (player.GetModPlayer<AlchemistNPCRebornPlayer>()).AutoinjectorMK2 = true;
             player.GetDamage(DamageClass.Generic) += 0.15f;
-            player.GetCritChance(DamageClass.Generic) += 10;
+            player.GetCritChance(DamageClass.Melee) += 10;
             player.GetCritChance(DamageClass.Ranged) += 10;
             player.GetCritChance(DamageClass.Magic) += 10;
             player.GetCritChance(DamageClass.Throwing) += 10;
