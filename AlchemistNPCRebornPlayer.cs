@@ -547,6 +547,20 @@ namespace AlchemistNPCRebornAgain
             }
         }
 
+        // Preserve the original Moon Lord booster's 10% incoming enemy-hit reduction.
+        // Modern tML applies this through FinalDamage rather than legacy integer damage mutation.
+        public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers)
+        {
+            if (MoonLordBooster == 1 && !modifiers.PvP)
+                modifiers.FinalDamage *= 0.9f;
+        }
+
+        public override void ModifyHitByProjectile(Projectile proj, ref Player.HurtModifiers modifiers)
+        {
+            if (MoonLordBooster == 1 && !modifiers.PvP)
+                modifiers.FinalDamage *= 0.9f;
+        }
+
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             if (!target.friendly && Player.HasBuff(ModContent.BuffType<Buffs.GuarantCrit>()))
