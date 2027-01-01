@@ -11,6 +11,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.GameContent.Achievements;
 using Terraria.GameContent.Events;
 using Terraria.GameContent.Tile_Entities;
@@ -387,47 +388,21 @@ namespace AlchemistNPCReforged.NPCs
 		
 		public override void ModifyNPCLoot(NPCLoot npcLoot)
 		{
-			//Mod ALIB = ModLoader.GetMod("AchievementLib");
-			//if(ALIB != null)
-			//{
-			//	ALIB.Call("UnlockGlobal", "AlchemistNPC", "Da wae is clear, to the queen!");
-			//}
+			npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<Items.Misc.KnucklesBag>()));
 
-			var source = NPC.GetSource_FromAI();
-
-			if (Main.expertMode)
-			{
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<Items.Misc.KnucklesBag>());
-			}
-			else
-			{
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("EdgeOfChaos").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("LastTantrum").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("BreathOfTheVoid").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("ChaosBomb").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<Items.Weapons.UgandanTotem>());
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemID.PlatinumCoin, 20);
-			}
+			var normal = new LeadingConditionRule(new Conditions.NotExpert());
+			normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.EdgeOfChaos>()));
+			normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.LastTantrum>()));
+			normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.BreathOfTheVoid>()));
+			normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.ChaosBomb>()));
+			normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.UgandanTotem>()));
+			normal.OnSuccess(ItemDropRule.Common(ItemID.PlatinumCoin, 1, 20, 20));
+			npcLoot.Add(normal);
 		}
-		
+
 		public override void BossLoot(ref string name, ref int potionType)
 		{
-			var source = NPC.GetSource_FromAI();
 			potionType = ItemID.SuperHealingPotion;
-
-			if (Main.expertMode)
-			{
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<Items.Misc.KnucklesBag>());
-			}
-			else
-			{
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("EdgeOfChaos").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("LastTantrum").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("BreathOfTheVoid").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, Mod.FindItem("ChaosBomb").Type);
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<Items.Weapons.UgandanTotem>());
-				Item.NewItem(source,(int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemID.PlatinumCoin, 20);
-			}
 		}
 	}
 }
