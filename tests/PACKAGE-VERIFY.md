@@ -23,7 +23,7 @@ It describes precisely the authorized source stage before diagnostic
 build.txt adjustments. The stage must contain exactly these paths plus the
 own DLL. Only C# source, PNG sprites, HJSON localization, build.txt,
 description.txt and Changelog.txt are supported. No audio, QA, IDE files or
-other resources are supported. The internal expected sprite/rawimg conversion
+other resources are supported. Production root namespaces and root filenames are explicitly allowlisted; hidden, reserved and excluded path components are refused at every depth. New namespaces require deliberate review. The traversal inspects each directory before descending. The internal expected sprite/rawimg conversion
 assumes the pinned tModLoader convention (RGBA, transparent RGB normalized,
 root icon PNGs retained).
 

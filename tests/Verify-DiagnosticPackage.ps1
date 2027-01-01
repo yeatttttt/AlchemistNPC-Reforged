@@ -57,8 +57,27 @@ Check ($rows.Count -gt 0 -and $rows.Count -le 10000) 'Source manifest count boun
 $expected=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $names=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $counts=@{cs=0;png=0;hjson=0;txt=0}
+$productionRoots=@('Achievements','Buffs','Dusts','ExternalHelpers','Interface','Items','Localization','Mounts','NPCs','Prefixes','Projectiles','References','Tiles')
+$rootFiles=@("$ModId.cs",'AlchemistNPCRebornPlayer.cs','AlchemistNPCRebornWorld.cs','ModConfig.cs','ReversivityCoinTier1Data.cs','ReversivityCoinTier2Data.cs','ReversivityCoinTier3Data.cs','ReversivityCoinTier4Data.cs','ReversivityCoinTier5Data.cs','ReversivityCoinTier6Data.cs','StarPrice.cs','TeleportSystem.cs','build.txt','description.txt','Changelog.txt','icon.png','icon_small.png')
+function CheckManifestName([string]$name){
+ Check ($name -match '^[A-Za-z0-9_ .()+/-]+$' -and $name -notmatch '(^/|//|[. ](/|$))') 'Unsafe manifest name'
+ $parts=@($name.Split('/'))
+ foreach($part in $parts){
+ Check (-not $part.StartsWith('.') -and $part -notmatch '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)' -and $part -notin @('tests','Sounds','artifacts','bin','obj','packages','build','docs','qa','coverage','IDE','Properties')) 'Excluded or reserved path component'
+ }
+ if($parts.Count -eq 1){Check ($parts[0] -cin $rootFiles) 'Unapproved root file'}
+ else {Check ($parts[0] -cin $productionRoots) 'Unapproved production namespace'}
+}
+if($NegativeHeaderChecks){
+ foreach($badName in @('tests/foo.cs','Sounds/foo.png','artifacts/foo.hjson','.git/foo.cs','Items/tests/Test.cs','Items/.secret.cs','Items/AUX.cs','Items/CON/image.png','Private.cs','Other/Foo.cs','Items/../Foo.cs','Items/foo./x.png')){
+ $failed=$false;try{CheckManifestName $badName}catch{$failed=$true};Check $failed 'Invalid synthetic manifest name accepted'
+ }
+ CheckManifestName 'Items/Vanilla/Foo.cs'
+ CheckManifestName "$ModId.cs"
+}
 foreach($a in $rows){
- Check ($a.path -match '^[A-Za-z0-9_ .()+/-]+$' -and $a.path -notmatch '(^/|(^|/)\.\.?(/|$)|//|[. ](/|$))' -and $names.Add($a.path)) 'Unsafe or duplicate manifest name'
+ CheckManifestName $a.path
+ Check ($names.Add($a.path)) 'Duplicate manifest name'
  Check ($a.sha -match '^[A-Fa-f0-9]{64}$' -and $a.git -match '^[A-Fa-f0-9]{40}$') 'Invalid source hash'
  $local=SafePath (Join-Path $Stage $a.path) $false
  $extension=[IO.Path]::GetExtension($a.path)
@@ -74,11 +93,17 @@ foreach($a in $rows){
 Check ($counts.cs -eq $ExpectedSources -and $counts.png -eq $ExpectedSprites -and $counts.hjson -eq $ExpectedLocalization -and $counts.txt -eq 2) 'Expected stage category mismatch'
 Check ($names.Contains('build.txt') -and $names.Add("$ModId.dll")) 'Expected build metadata or DLL missing'
 $seenStage=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach($item in Get-ChildItem -LiteralPath $Stage -Force -Recurse){
- Check (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Stage reparse refused'
- if(-not $item.PSIsContainer){
+$pending=[Collections.Generic.Stack[string]]::new()
+$pending.Push($Stage)
+while($pending.Count -gt 0){
+ $directory=SafePath ($pending.Pop()) $true
+ foreach($item in Get-ChildItem -LiteralPath $directory -Force){
+ Check (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'Stage reparse refused before descent'
+ if($item.PSIsContainer){$pending.Push($item.FullName)}
+ else{
  $name=[IO.Path]::GetRelativePath($Stage,$item.FullName).Replace('\','/')
  Check ($names.Contains($name) -and $seenStage.Add($name)) 'Unexpected or duplicate staged file'
+ }
  }
 }
 Check ($seenStage.Count -eq $names.Count) 'Missing staged file'
@@ -177,4 +202,4 @@ $desc=(Get-Content -LiteralPath (SafePath (Join-Path $Stage 'description.txt') $
 Check ([string]$props['description'] -ceq $desc) 'Description mismatch'
 foreach($v in $props.Values){$str=("$v" -replace 'https?://[^\s]+','URL');Check ($str -notmatch '(?i)(?<![a-z])[a-z]:[\\/]|C:\\Users|AppData|/home/|/Users/|\.pdb(?:$|\s)|eacPath') 'Nonportable Info path'}
 # No raw source, media bytes, description or external path in returned receipt.
-[pscustomobject]@{status='PASS';packageSha256=(Sha $packageBytes);entries=$seen.Count;exact=$exact;rawImages=$raw;pixels=$pixels;modId=$ModId;version=$ModVersion;tmlVersion=$TmlVersion;modSource=$ExpectedModSource;negativeHeaderChecks=if($NegativeHeaderChecks){3}else{0};negativeEntryChecks=if($NegativeHeaderChecks){7}else{0};manifest=$manifest.ToArray()}
+[pscustomobject]@{status='PASS';packageSha256=(Sha $packageBytes);entries=$seen.Count;exact=$exact;rawImages=$raw;pixels=$pixels;modId=$ModId;version=$ModVersion;tmlVersion=$TmlVersion;modSource=$ExpectedModSource;negativeHeaderChecks=if($NegativeHeaderChecks){3}else{0};negativeEntryChecks=if($NegativeHeaderChecks){7}else{0};negativeNameChecks=if($NegativeHeaderChecks){12}else{0};manifest=$manifest.ToArray()}
