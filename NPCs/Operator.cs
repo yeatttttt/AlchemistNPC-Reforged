@@ -1066,6 +1066,8 @@ namespace AlchemistNPCReforged.NPCs
                 .AddModItemToShop(ThoriumMod, "WhiteDwarfFragment", 100000, () => NPC.downedMoonlord)
                 .AddModItemToShop(ThoriumMod, "CometFragment", 100000, () => NPC.downedMoonlord)
                 .AddModItemToShop(ThoriumMod, "CelestialFragment", 100000, () => NPC.downedMoonlord)
+                .Add(new Item(ModContent.ItemType<Items.Materials.DivineLava>()) { shopCustomPrice = 20000 }, Condition.DownedMechBossAny)
+                .Add(new Item(ModContent.ItemType<Items.Materials.CursedIce>()) { shopCustomPrice = 20000 }, Condition.DownedMechBossAny)
                 .AddModItemToShop(Calamity, "TrueShadowScale", 20000, () => (bool)Calamity.Call("Downed", "hive mind"))
                 .AddModItemToShop(Calamity, "BloodSample", 20000, () => (bool)Calamity.Call("Downed", "perforators"))
                 .AddModItemToShop(Calamity, "EbonianGel", 25000, () => (bool)Calamity.Call("Downed", "slime god"))
