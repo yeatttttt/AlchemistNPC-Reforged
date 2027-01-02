@@ -214,6 +214,22 @@ namespace AlchemistNPCReforged.NPCs
             }
         }
 
+        private static bool CanBuyRainbowFlask()
+        {
+            if (Main.netMode != NetmodeID.SinglePlayer || Main.player == null ||
+                Main.myPlayer < 0 || Main.myPlayer >= Main.player.Length)
+                return false;
+
+            Player player = Main.LocalPlayer;
+            if (player == null || !player.active || player.inventory == null)
+                return false;
+
+            int watcher = ModContent.ItemType<Items.Weapons.WatcherAmulet>();
+            int injector = ModContent.ItemType<Items.Equippable.Autoinjector>();
+            return player.inventory.Any(item => item != null && !item.IsAir && item.stack > 0 &&
+                (item.type == watcher || item.type == injector));
+        }
+
         public override void AddShops()
         {
             ModLoader.TryGetMod("CalamityMod", out Mod Calamity);
@@ -284,6 +300,7 @@ namespace AlchemistNPCReforged.NPCs
                     new Condition("", () => NPC.downedPlantBoss))
                 .Add(new Item(ItemID.FlaskofNanites) { shopCustomPrice = 30000 },
                     new Condition("", () => NPC.downedPlantBoss))
+                .AddModItemToShop<RainbowFlask>(1000000, CanBuyRainbowFlask)
             // IMPLEMENT WHEN WEAKREFERENCES FIXED
             /*
             if (ModLoader.GetMod("AAMod") != null)
