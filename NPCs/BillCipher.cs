@@ -11,6 +11,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.GameContent.Achievements;
 using Terraria.GameContent.Events;
 using Terraria.GameContent.Tile_Entities;
@@ -492,30 +493,23 @@ namespace AlchemistNPCReforged.NPCs
                 modifiers.FinalDamage *= 5;
         }
 
+        public override void ModifyNPCLoot(NPCLoot npcLoot)
+        {
+            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<Items.Misc.BillCipherBag>()));
+
+            var normal = new LeadingConditionRule(new Conditions.NotExpert());
+            normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.GoldenKnuckles>()));
+            normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.WrathOfTheCelestial>()));
+            normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Weapons.LaserCannon>()));
+            normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Equippable.GrapplingHookGunItem>()));
+            normal.OnSuccess(ItemDropRule.Common(ModContent.ItemType<Items.Misc.BillSoul>()));
+            normal.OnSuccess(ItemDropRule.Common(ItemID.PlatinumCoin, 1, 25, 25));
+            npcLoot.Add(normal);
+        }
+
         public override void BossLoot(ref string name, ref int potionType)
         {
             potionType = ItemID.SuperHealingPotion;
-
-            var source = NPC.GetSource_FromAI();
-
-            if (Main.expertMode)
-            {
-                Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<Items.Misc.BillCipherBag>());
-            }
-            else
-            {
-                if (ExternalModCache.GetOrCreateModItem(Mod, "GoldenKnuckles", out var goldenKnuckles) && goldenKnuckles != null)
-                    Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, goldenKnuckles.Type);
-                if (ExternalModCache.GetOrCreateModItem(Mod, "WrathOfTheCelestial", out var wrathOfTheCelestial) && wrathOfTheCelestial != null)
-                    Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, wrathOfTheCelestial.Type);
-                if (ExternalModCache.GetOrCreateModItem(Mod, "LaserCannon", out var laserCannon) && laserCannon != null)
-                    Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, laserCannon.Type);
-                if (ExternalModCache.GetOrCreateModItem(Mod, "GrapplingHookGunItem", out var grapplingHookGunItem) && grapplingHookGunItem != null)
-                    Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, grapplingHookGunItem.Type);
-                if (ExternalModCache.GetOrCreateModItem(Mod, "BillSoul", out var billSoul) && billSoul != null)
-                    Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, billSoul.Type);
-                Item.NewItem(source, (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemID.PlatinumCoin, 25);
-            }
         }
     }
 }
